@@ -1,0 +1,19 @@
+{
+  "schema": "chagok-bora-live-production/v1",
+  "repository": "quddnr0107-lgtm/korean-voice",
+  "branch": "chagok-bora-full-20261129",
+  "source_commit": "b9a687f677a4acfd0c680a39ca60a95ca1155029",
+  "run_id": 46238920005,
+  "staging_release_id": 462153147,
+  "staging_tag": "chagok-bora-365-48k-staging-20261129",
+  "final_tag": "chagok-bora-365-48k-v1-20261129",
+  "status": "running",
+  "language_count": 3,
+  "unique_clips": 13115,
+  "daily_tracks": 1095,
+  "bitrate_kbps": 48,
+  "last_verified_at": "2026-11-29T07:42:00Z",
+  "preflight_tests_passed": 27,
+  "last_observed_parallel_renderers": 37,
+  "site_status": "not_yet_deployed_waiting_for_complete_release"
+}
