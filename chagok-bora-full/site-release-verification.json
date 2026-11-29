@@ -1,0 +1,264 @@
+{
+  "schema": "chagok-bora-site-verification/v1",
+  "source_commit": "b9a687f677a4acfd0c680a39ca60a95ca1155029",
+  "production_run": 46238920005,
+  "jobs": 82,
+  "staging_tar_count": 320,
+  "release_id": 462342992,
+  "assets": [
+    {
+      "name": "chagok-bora-en-365days-48k.zip",
+      "size": 261113687,
+      "digest": "sha256:308212c3fb74581ca1762fef2e1688c008ed617611ce49d051333218a4175dbd",
+      "browser_download_url": "https://github.com/quddnr0107-lgtm/korean-voice/releases/download/chagok-bora-365-48k-v1-20261129/chagok-bora-en-365days-48k.zip"
+    },
+    {
+      "name": "chagok-bora-en-cues.json",
+      "size": 3905668,
+      "digest": "sha256:f8e046b48ac4b6b932fb1b19655d67efb66954ef33616c37f567a78d484b61b9",
+      "browser_download_url": "https://github.com/quddnr0107-lgtm/korean-voice/releases/download/chagok-bora-365-48k-v1-20261129/chagok-bora-en-cues.json"
+    },
+    {
+      "name": "chagok-bora-ja-365days-48k.zip",
+      "size": 316378779,
+      "digest": "sha256:169b1261d1ad14e08b8a0b3736e42773e0eca2e0618dd612b542e253f6c4b681",
+      "browser_download_url": "https://github.com/quddnr0107-lgtm/korean-voice/releases/download/chagok-bora-365-48k-v1-20261129/chagok-bora-ja-365days-48k.zip"
+    },
+    {
+      "name": "chagok-bora-ja-cues.json",
+      "size": 4076830,
+      "digest": "sha256:08334b3237a73f37ce58d553269a97e36ecfc87430610d370eb43fec57bd2a12",
+      "browser_download_url": "https://github.com/quddnr0107-lgtm/korean-voice/releases/download/chagok-bora-365-48k-v1-20261129/chagok-bora-ja-cues.json"
+    },
+    {
+      "name": "chagok-bora-ko-365days-48k.zip",
+      "size": 94950484,
+      "digest": "sha256:141a08cdd6c18cd66c1a9972c8ea47d807c7faccb5a2f6f8bf6aa8a4aaee459c",
+      "browser_download_url": "https://github.com/quddnr0107-lgtm/korean-voice/releases/download/chagok-bora-365-48k-v1-20261129/chagok-bora-ko-365days-48k.zip"
+    },
+    {
+      "name": "chagok-bora-ko-cues.json",
+      "size": 1704927,
+      "digest": "sha256:214058a15c95acf8aac1df71d53a48881a9e19cfb60b662622d948740ac8fc40",
+      "browser_download_url": "https://github.com/quddnr0107-lgtm/korean-voice/releases/download/chagok-bora-365-48k-v1-20261129/chagok-bora-ko-cues.json"
+    },
+    {
+      "name": "chagok-bora-release-summary.json",
+      "size": 3397,
+      "digest": "sha256:41fd6d33d1de8c3458230d805c4b437fd25438b8fa7174f8c6f1727728cda2d6",
+      "browser_download_url": "https://github.com/quddnr0107-lgtm/korean-voice/releases/download/chagok-bora-365-48k-v1-20261129/chagok-bora-release-summary.json"
+    }
+  ],
+  "summary": {
+    "asset_anchor": "5c18cc49d0c1d646059cee9882dad42064f1e600",
+    "asset_anchor_purpose": "audio release tag anchor only",
+    "assets": [
+      {
+        "bytes": 261113687,
+        "compression": "ZIP_STORED",
+        "download_url": "https://github.com/quddnr0107-lgtm/korean-voice/releases/download/chagok-bora-365-48k-v1-20261129/chagok-bora-en-365days-48k.zip",
+        "file": "chagok-bora-en-365days-48k.zip",
+        "sha256": "308212c3fb74581ca1762fef2e1688c008ed617611ce49d051333218a4175dbd"
+      },
+      {
+        "bytes": 3905668,
+        "download_url": "https://github.com/quddnr0107-lgtm/korean-voice/releases/download/chagok-bora-365-48k-v1-20261129/chagok-bora-en-cues.json",
+        "file": "chagok-bora-en-cues.json",
+        "sha256": "f8e046b48ac4b6b932fb1b19655d67efb66954ef33616c37f567a78d484b61b9"
+      },
+      {
+        "bytes": 316378779,
+        "compression": "ZIP_STORED",
+        "download_url": "https://github.com/quddnr0107-lgtm/korean-voice/releases/download/chagok-bora-365-48k-v1-20261129/chagok-bora-ja-365days-48k.zip",
+        "file": "chagok-bora-ja-365days-48k.zip",
+        "sha256": "169b1261d1ad14e08b8a0b3736e42773e0eca2e0618dd612b542e253f6c4b681"
+      },
+      {
+        "bytes": 4076830,
+        "download_url": "https://github.com/quddnr0107-lgtm/korean-voice/releases/download/chagok-bora-365-48k-v1-20261129/chagok-bora-ja-cues.json",
+        "file": "chagok-bora-ja-cues.json",
+        "sha256": "08334b3237a73f37ce58d553269a97e36ecfc87430610d370eb43fec57bd2a12"
+      },
+      {
+        "bytes": 94950484,
+        "compression": "ZIP_STORED",
+        "download_url": "https://github.com/quddnr0107-lgtm/korean-voice/releases/download/chagok-bora-365-48k-v1-20261129/chagok-bora-ko-365days-48k.zip",
+        "file": "chagok-bora-ko-365days-48k.zip",
+        "sha256": "141a08cdd6c18cd66c1a9972c8ea47d807c7faccb5a2f6f8bf6aa8a4aaee459c"
+      },
+      {
+        "bytes": 1704927,
+        "download_url": "https://github.com/quddnr0107-lgtm/korean-voice/releases/download/chagok-bora-365-48k-v1-20261129/chagok-bora-ko-cues.json",
+        "file": "chagok-bora-ko-cues.json",
+        "sha256": "214058a15c95acf8aac1df71d53a48881a9e19cfb60b662622d948740ac8fc40"
+      }
+    ],
+    "bitrate_kbps": 48,
+    "channels": 1,
+    "complete": true,
+    "corpus_sha256": "d4855efb687feb2209244c295c1af535a40c7f26164037fd9ba80031b9f2bcd0",
+    "expected_release_asset_count": 7,
+    "gap_ms": 650,
+    "languages": {
+      "en": {
+        "audio_bytes": 257236377,
+        "audio_seconds": 42837.88,
+        "bundle": "chagok-bora-en-365days-48k.zip",
+        "cues": "chagok-bora-en-cues.json",
+        "days": 365,
+        "levels_per_day": 12,
+        "segments_per_day": 36
+      },
+      "ja": {
+        "audio_bytes": 312330345,
+        "audio_seconds": 52020.44,
+        "bundle": "chagok-bora-ja-365days-48k.zip",
+        "cues": "chagok-bora-ja-cues.json",
+        "days": 365,
+        "levels_per_day": 12,
+        "segments_per_day": 36
+      },
+      "ko": {
+        "audio_bytes": 93273657,
+        "audio_seconds": 15510.76,
+        "bundle": "chagok-bora-ko-365days-48k.zip",
+        "cues": "chagok-bora-ko-cues.json",
+        "days": 365,
+        "levels_per_day": 12,
+        "segments_per_day": 12
+      }
+    },
+    "repository": "quddnr0107-lgtm/korean-voice",
+    "sample_rate": 24000,
+    "schema": "chagok-bora-final-release/v1",
+    "sentences_sha256": "385462b82b404579341dae968486f288ec87ca29b29461eafb1cb8348a065325",
+    "source_commit": "b9a687f677a4acfd0c680a39ca60a95ca1155029",
+    "source_commit_url": "https://github.com/quddnr0107-lgtm/korean-voice/commit/b9a687f677a4acfd0c680a39ca60a95ca1155029",
+    "speaker": "Sohee",
+    "summary_asset": {
+      "download_url": "https://github.com/quddnr0107-lgtm/korean-voice/releases/download/chagok-bora-365-48k-v1-20261129/chagok-bora-release-summary.json",
+      "file": "chagok-bora-release-summary.json"
+    },
+    "tag": "chagok-bora-365-48k-v1-20261129",
+    "total_audio_bytes": 662840379,
+    "total_audio_seconds": 110369.08,
+    "total_day_tracks": 1095,
+    "total_days_per_language": 365,
+    "unique_source_clips": 13115,
+    "voice": "김보라"
+  },
+  "daily_mp3_hashes_verified": 1095,
+  "chromium_samples": [
+    {
+      "file": "chagok-bora-en-day-001.mp3",
+      "samples": 2498880,
+      "sha256": "ea7e1752a45be14df4047372e58a6be7e227ccef048f124fbc335eb3256802c2",
+      "range_verified": true,
+      "chromium": {
+        "samples": 2498880,
+        "channels": 1,
+        "rate": 24000,
+        "state": "running"
+      }
+    },
+    {
+      "file": "chagok-bora-en-day-034.mp3",
+      "samples": 4977600,
+      "sha256": "603803b562fe3039ca5e6c9bf480ee5b3fef114255d56be5cad4fb5a70371c7d",
+      "range_verified": true,
+      "chromium": {
+        "samples": 4977600,
+        "channels": 1,
+        "rate": 24000,
+        "state": "running"
+      }
+    },
+    {
+      "file": "chagok-bora-en-day-365.mp3",
+      "samples": 2639040,
+      "sha256": "35bcd8bda7bdcd3350b90ec1066232d233634c19c6941c8c56b9045b0f68b740",
+      "range_verified": true,
+      "chromium": {
+        "samples": 2639040,
+        "channels": 1,
+        "rate": 24000,
+        "state": "running"
+      }
+    },
+    {
+      "file": "chagok-bora-ja-day-001.mp3",
+      "samples": 2748480,
+      "sha256": "4da7c5c99ca5d03510c9be636b4f1c5a8b7d0b461a027f00e47f475346074872",
+      "range_verified": true,
+      "chromium": {
+        "samples": 2748480,
+        "channels": 1,
+        "rate": 24000,
+        "state": "running"
+      }
+    },
+    {
+      "file": "chagok-bora-ja-day-154.mp3",
+      "samples": 5275200,
+      "sha256": "7c864a04a816a6aa8c22cc7425954d7564f206e38cdb7e4914fda7b2b375a004",
+      "range_verified": true,
+      "chromium": {
+        "samples": 5275200,
+        "channels": 1,
+        "rate": 24000,
+        "state": "running"
+      }
+    },
+    {
+      "file": "chagok-bora-ja-day-365.mp3",
+      "samples": 3360960,
+      "sha256": "70d39e2fe9cac0dacd273ac9f029d851041d09b9794f746f7099ea9ce6a59eea",
+      "range_verified": true,
+      "chromium": {
+        "samples": 3360960,
+        "channels": 1,
+        "rate": 24000,
+        "state": "running"
+      }
+    },
+    {
+      "file": "chagok-bora-ko-day-001.mp3",
+      "samples": 742080,
+      "sha256": "78793d077718daaa8b6d05c9d6eaf49fdee2480ba17e49a469e520cf84e9e4a2",
+      "range_verified": true,
+      "chromium": {
+        "samples": 742080,
+        "channels": 1,
+        "rate": 24000,
+        "state": "running"
+      }
+    },
+    {
+      "file": "chagok-bora-ko-day-329.mp3",
+      "samples": 2038080,
+      "sha256": "30b4aba51c7d5c6bd7c2eb5c5d206fa9403b10ec155a56e94bba9475f023d227",
+      "range_verified": true,
+      "chromium": {
+        "samples": 2038080,
+        "channels": 1,
+        "rate": 24000,
+        "state": "running"
+      }
+    },
+    {
+      "file": "chagok-bora-ko-day-365.mp3",
+      "samples": 974400,
+      "sha256": "2ecef21c31c3885bee8f7807f8cafb8344bebb8f0027bd97457e42093f4bfac5",
+      "range_verified": true,
+      "chromium": {
+        "samples": 974400,
+        "channels": 1,
+        "rate": 24000,
+        "state": "running"
+      }
+    }
+  ],
+  "index_sha256": "f7f7ca9105efaeac840b3fb51c08ad03b10ba921233023564a09afc09cbdef12",
+  "ios_verified": false,
+  "human_listening_performed": false
+}
