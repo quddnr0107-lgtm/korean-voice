@@ -9,8 +9,8 @@ import tempfile
 import threading
 import urllib.request
 import zipfile
-from playwright.sync_api import sync_playwright
 from site_bora_patch import build_day_index, read_sentences
+from publish_batches import GitHub
 
 ROOT = Path(__file__).resolve().parent
 REPO = 'quddnr0107-lgtm/korean-voice'
@@ -20,7 +20,26 @@ RUN = 46238920005
 LANGS = ('en','ja','ko')
 
 def api(path):
-    return json.loads(subprocess.check_output(['gh','api',f'repos/{REPO}/{path}']))
+    # Reuse the checkpoint client's bounded retries and auth-safe redirects.
+    return GitHub(REPO).request('GET', f'/repos/{REPO}/{path}')
+
+def run_jobs():
+    # Large 100-job responses repeatedly returned HTTP 502. Read every smaller page.
+    rows, total = [], None
+    for page in range(1,100):
+        batch = api(f'actions/runs/{RUN}/jobs?filter=latest&per_page=30&page={page}')
+        assert isinstance(batch,dict) and isinstance(batch.get('jobs'),list)
+        count = batch.get('total_count')
+        assert type(count) is int and count >= 0
+        if total is None: total = count
+        assert count == total, 'job count changed during pagination'
+        rows.extend(batch['jobs'])
+        assert len(rows) <= total, 'too many jobs'
+        if len(rows) == total:
+            assert len({row['id'] for row in rows}) == len(rows), 'duplicate job page'
+            return {'jobs':rows,'total_count':total}
+        assert batch['jobs'], 'incomplete job pagination'
+    raise RuntimeError('job pagination limit')
 
 def pages(path):
     out = []
@@ -35,9 +54,10 @@ def sha(path):
     with path.open('rb') as f: return hashlib.file_digest(f,'sha256').hexdigest()
 
 def main():
+    from playwright.sync_api import sync_playwright
     run = api(f'actions/runs/{RUN}')
     assert run['head_sha']==SOURCE and run['status']=='completed' and run['conclusion']=='success'
-    jobs = api(f'actions/runs/{RUN}/jobs?per_page=100')
+    jobs = run_jobs()
     assert jobs['total_count']==len(jobs['jobs'])==82
     assert all(j['conclusion']=='success' for j in jobs['jobs'])
     assert len([j for j in jobs['jobs'] if j['name'].startswith('Bake shard ')])==80
@@ -47,8 +67,7 @@ def main():
     with tempfile.TemporaryDirectory() as temp:
         d=Path(temp)
         origin_path=d/'production-origin.json'
-        with origin_path.open('wb') as f:
-            subprocess.run(['gh','api','-H','Accept: application/octet-stream',f'repos/{REPO}/releases/assets/{origin[0]["id"]}'],stdout=f,check=True)
+        origin_path.write_bytes(GitHub(REPO).download(origin[0]))
         assert sha(origin_path)==origin[0]['digest'].removeprefix('sha256:')
         assert json.loads(origin_path.read_bytes())['source_commit']==SOURCE
         rel=api('releases/tags/'+TAG)
