@@ -1,0 +1,69 @@
+{
+  "schema": "chagok-bora-live-http-verification/v1",
+  "verified_at": "2026-11-29T15:21:31.684005+00:00",
+  "base_url": "https://chagok-english-private.quddnr0107.workers.dev",
+  "version": "chagok-bora-365-48k-v1-20261129",
+  "mode": "finite_read_only_live_checks",
+  "tracks": [
+    {
+      "language": "en",
+      "day": 1,
+      "metadata_status": 200,
+      "audio_status": 200,
+      "bytes": 625341,
+      "sha256": "ea7e1752a45be14df4047372e58a6be7e227ccef048f124fbc335eb3256802c2",
+      "metadata_sha_match": true,
+      "segments": 36,
+      "bitrate_kbps": 48,
+      "sample_rate": 24000,
+      "channels": 1
+    },
+    {
+      "language": "ja",
+      "day": 1,
+      "metadata_status": 200,
+      "audio_status": 200,
+      "bytes": 687693,
+      "sha256": "4da7c5c99ca5d03510c9be636b4f1c5a8b7d0b461a027f00e47f475346074872",
+      "metadata_sha_match": true,
+      "segments": 36,
+      "bitrate_kbps": 48,
+      "sample_rate": 24000,
+      "channels": 1
+    },
+    {
+      "language": "ko",
+      "day": 1,
+      "metadata_status": 200,
+      "audio_status": 200,
+      "bytes": 186141,
+      "sha256": "78793d077718daaa8b6d05c9d6eaf49fdee2480ba17e49a469e520cf84e9e4a2",
+      "metadata_sha_match": true,
+      "segments": 12,
+      "bitrate_kbps": 48,
+      "sample_rate": 24000,
+      "channels": 1
+    }
+  ],
+  "range": {
+    "language": "en",
+    "day": 1,
+    "request": "bytes=0-1023",
+    "status": 206,
+    "bytes": 1024,
+    "content_type": "audio/mpeg",
+    "content_range": "bytes 0-1023/625341",
+    "content_length": "1024",
+    "etag": "\"ea7e1752a45be14df4047372e58a6be7e227ccef048f124fbc335eb3256802c2\"",
+    "passed": true,
+    "header_names_compared_case_insensitively": true
+  },
+  "source_comparison": {
+    "candidate_sha256": "f8dcaeb9c34eefbf4f1a8f2856375048246b3d9b93a18c67b94dc1c0bad19e0e",
+    "prefix_before_day_page_identical": true,
+    "tail_identical_after_removing_expected_audio_router_insertion": true,
+    "html_identical_except_inline_script_and_speech_help": true,
+    "legacy_routes_and_order_handler_code_preserved": true
+  },
+  "human_listening_performed": false
+}
