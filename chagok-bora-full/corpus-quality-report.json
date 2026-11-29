@@ -1,0 +1,41 @@
+{
+  "coverage": {
+    "days": 365,
+    "rows": 4380,
+    "each_day_levels_1_to_12": true
+  },
+  "final_english_word_count_distribution": {
+    "13": 33,
+    "14": 166,
+    "15": 100,
+    "16": 66
+  },
+  "final_english_outside_13_to_17": [],
+  "final_english_repeated_across_days": {},
+  "literal_placeholder_flags": [],
+  "unexpected_script_flags": [],
+  "duplicate_summary": {
+    "en": {
+      "rows": 4380,
+      "unique_texts": 4375,
+      "duplicate_occurrences": 5,
+      "duplicate_groups": 5,
+      "empty_texts": 0
+    },
+    "ja": {
+      "rows": 4380,
+      "unique_texts": 4378,
+      "duplicate_occurrences": 2,
+      "duplicate_groups": 2,
+      "empty_texts": 0
+    },
+    "ko": {
+      "rows": 4380,
+      "unique_texts": 4362,
+      "duplicate_occurrences": 18,
+      "duplicate_groups": 18,
+      "empty_texts": 0
+    }
+  },
+  "content_changed": false
+}

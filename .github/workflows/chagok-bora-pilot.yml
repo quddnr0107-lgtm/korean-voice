@@ -1,0 +1,58 @@
+name: Chagok Bora 48k multilingual pilot
+on:
+  push:
+    branches: [chagok-bora-full-20261129]
+    paths: ['chagok-bora-full/pilot-request.json']
+permissions:
+  contents: read
+concurrency:
+  group: chagok-bora-pilot
+  cancel-in-progress: false
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      HF_HUB_DISABLE_PROGRESS_BARS: '1'
+      DO_NOT_TRACK: '1'
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Verify the complete public curriculum
+        run: |
+          gzip -dk chagok-bora-full/corpus.json.gz
+          python chagok-bora-full/render_corpus.py validate --corpus chagok-bora-full/corpus.json --shards 80 --shard 0
+          python -m unittest discover -s chagok-bora-full -p 'test_render_corpus.py' -v
+      - name: Prepare the existing Bora model
+        run: |
+          bash chagok-bora-full/setup_runtime.sh
+          python chagok-bora-full/render_corpus.py download --model-dir "$RUNNER_TEMP/chagok-bora-model"
+      - name: Render short words and the Korean sentence at 48 kbps
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: |
+          export BORA_HOST_NETNS="$(readlink /proc/self/ns/net)"
+          SAMPLE_IDS="$(python -c "import json; print(','.join(json.load(open('chagok-bora-full/pilot-request.json'))['jobs']))")"
+          timeout --signal=TERM --kill-after=15s 900s \
+            sudo --preserve-env=BORA_HOST_NETNS,GITHUB_REPOSITORY,GITHUB_EVENT_NAME,GITHUB_REF,RUNNER_TEMP,HF_HUB_OFFLINE,TRANSFORMERS_OFFLINE,OMP_NUM_THREADS,MKL_NUM_THREADS,OPENBLAS_NUM_THREADS \
+            unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python)" \
+            chagok-bora-full/render_corpus.py render --corpus chagok-bora-full/corpus.json \
+            --model-dir "$RUNNER_TEMP/chagok-bora-model" --output-dir "$RUNNER_TEMP/chagok-bora-pilot" \
+            --shards 80 --shard 0 --job-ids "$SAMPLE_IDS" --soft-deadline-seconds 800 --max-attempts 2
+      - name: Preserve pilot audio and receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: chagok-bora-48k-pilot-${{ github.run_id }}
+          path: ${{ runner.temp }}/chagok-bora-pilot
+          retention-days: 2
+          if-no-files-found: warn
+

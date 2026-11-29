@@ -1,0 +1,68 @@
+{
+  "source": "current deployed Cloudflare Worker chagok-english-private; embedded dayPage",
+  "source_worker_sha256": "d25b44198e2bd7e32de23b15549346197b629bbd1ba6241778822d9cd8f4b9fa",
+  "source_module_bytes": 321084,
+  "actual_routes": [
+    "/",
+    "/ja",
+    "/ja/"
+  ],
+  "legacy_full_course_excluded": true,
+  "days": 365,
+  "levels_per_day": 12,
+  "total_rows": 4380,
+  "spoken_text_fields": {
+    "en": "en",
+    "ja": "ja",
+    "ko": "ko_spoken_text"
+  },
+  "english_sequence": [
+    "en",
+    "ko",
+    "en"
+  ],
+  "japanese_sequence": [
+    "ja",
+    "ko",
+    "ja"
+  ],
+  "repeat_target_uses_same_audio_asset": true,
+  "inter_utterance_gap_ms": 650,
+  "repeats_whole_set_after_level_12": true,
+  "korean_text_source": "meanings(day)[step]",
+  "additional_korean_spoken_explanations": 0,
+  "non_spoken_ui": [
+    "topic",
+    "day and level labels",
+    "status and button text",
+    "help and instructions"
+  ],
+  "source_playback_expression": "const text=phase===1?meanings(day)[step]:set.lines[step];",
+  "language_statistics": {
+    "en": {
+      "rows": 4380,
+      "unique_texts": 4375,
+      "duplicate_occurrences": 5,
+      "duplicate_groups": 5,
+      "empty_texts": 0
+    },
+    "ja": {
+      "rows": 4380,
+      "unique_texts": 4378,
+      "duplicate_occurrences": 2,
+      "duplicate_groups": 2,
+      "empty_texts": 0
+    },
+    "ko": {
+      "rows": 4380,
+      "unique_texts": 4362,
+      "duplicate_occurrences": 18,
+      "duplicate_groups": 18,
+      "empty_texts": 0
+    }
+  },
+  "base_speech_slots": 13140,
+  "unique_synthesis_jobs": 13115,
+  "total_playback_events_one_round_both_courses": 26280,
+  "sentences_sha256": "385462b82b404579341dae968486f288ec87ca29b29461eafb1cb8348a065325"
+}
