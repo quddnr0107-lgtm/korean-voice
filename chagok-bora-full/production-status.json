@@ -12,8 +12,12 @@
   "unique_clips": 13115,
   "daily_tracks": 1095,
   "bitrate_kbps": 48,
-  "last_verified_at": "2026-11-29T07:42:00Z",
+  "last_verified_at": "2026-11-29T07:55:00Z",
   "preflight_tests_passed": 27,
-  "last_observed_parallel_renderers": 37,
-  "site_status": "not_yet_deployed_waiting_for_complete_release"
+  "last_observed_parallel_renderers": 40,
+  "site_status": "patch_prepared_and_reviewed_waiting_for_complete_release",
+  "durable_checkpoint_packs": 1,
+  "durable_clip_lower_bound": 50,
+  "checkpoint_digest_verified": true,
+  "site_fixture_tests_passed": 24
 }
