@@ -1,0 +1,116 @@
+name: Chagok Bora all 365 days at 48 kbps
+on:
+  push:
+    branches: [chagok-bora-full-20261129]
+    paths: ['chagok-bora-full/request.json']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: chagok-bora-full-production-v1
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      staging_tag: ${{ steps.plan.outputs.staging_tag }}
+      final_tag: ${{ steps.plan.outputs.final_tag }}
+      asset_anchor: ${{ steps.plan.outputs.asset_anchor }}
+      source_commit: ${{ steps.plan.outputs.source_commit }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Verify generation, checkpoint recovery, and final packaging
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --yes --no-install-recommends ffmpeg
+          python -m unittest discover -s chagok-bora-full -p 'test_*.py' -v
+      - name: Check approved pilot and prepare the complete queue
+        id: plan
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python chagok-bora-full/plan_full.py
+  bake:
+    needs: plan
+    name: Bake shard ${{ matrix.shard }} of 80
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 40
+      matrix:
+        shard: ${{ fromJson(needs.plan.outputs.matrix) }}
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      HF_HUB_DISABLE_PROGRESS_BARS: '1'
+      DO_NOT_TRACK: '1'
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Prepare the approved CPU voice
+        run: |
+          bash chagok-bora-full/setup_runtime.sh
+          python chagok-bora-full/render_corpus.py download --model-dir "$RUNNER_TEMP/chagok-bora-model"
+      - name: Render this shard and save immutable checkpoints
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: bash chagok-bora-full/run_shard.sh "${{ matrix.shard }}" "${{ needs.plan.outputs.staging_tag }}"
+      - name: Preserve any remaining verified clips
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -f "$RUNNER_TEMP/chagok-bora-clips/checkpoint-state.json" ]; then
+            python chagok-bora-full/publish_batches.py publish --repo "$GITHUB_REPOSITORY" \
+              --tag "${{ needs.plan.outputs.staging_tag }}" --corpus chagok-bora-full/corpus.json.gz \
+              --directory "$RUNNER_TEMP/chagok-bora-clips" --shard "${{ matrix.shard }}" --shards 80 --batch-size 50 --final
+          fi
+  assemble:
+    needs: [plan, bake]
+    name: Verify all clips and assemble 1095 daily tracks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Prepare the audio codec
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --yes --no-install-recommends ffmpeg
+      - name: Restore all verified sentence checkpoints
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python chagok-bora-full/publish_batches.py restore --repo "$GITHUB_REPOSITORY" \
+            --tag "${{ needs.plan.outputs.staging_tag }}" --corpus chagok-bora-full/corpus.json.gz \
+            --directory "$RUNNER_TEMP/chagok-bora-clips" --shard -1 --shards 80
+          python -c "import json,os; p=os.path.join(os.environ['RUNNER_TEMP'],'chagok-bora-clips','checkpoint-state.json'); s=json.load(open(p)); assert len(s['published_ids'])==13115, 'Incomplete sentence coverage'"
+      - name: Assemble all English Japanese and Korean days
+        run: |
+          python chagok-bora-full/assemble_days.py --corpus chagok-bora-full/corpus.json.gz \
+            --sentences chagok-bora-full/sentences.json.gz --clips-dir "$RUNNER_TEMP/chagok-bora-clips" \
+            --output-dir "$RUNNER_TEMP/chagok-bora-days" --gap-ms 650 --bitrate 48k
+      - name: Publish only complete verified 48 kbps bundles
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python chagok-bora-full/finalize_release.py --input-dir "$RUNNER_TEMP/chagok-bora-days" \
+            --output-dir "$RUNNER_TEMP/chagok-bora-final" --corpus chagok-bora-full/corpus.json.gz \
+            --sentences chagok-bora-full/sentences.json.gz --repo "$GITHUB_REPOSITORY" \
+            --tag "${{ needs.plan.outputs.final_tag }}" --asset-anchor "${{ needs.plan.outputs.asset_anchor }}" \
+            --source-commit "${{ needs.plan.outputs.source_commit }}" --publish
+
