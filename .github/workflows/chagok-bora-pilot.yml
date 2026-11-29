@@ -29,10 +29,10 @@ jobs:
         run: |
           gzip -dk chagok-bora-full/corpus.json.gz
           python chagok-bora-full/render_corpus.py validate --corpus chagok-bora-full/corpus.json --shards 80 --shard 0
-          python -m unittest discover -s chagok-bora-full -p 'test_render_corpus.py' -v
       - name: Prepare the existing Bora model
         run: |
           bash chagok-bora-full/setup_runtime.sh
+          python -m unittest discover -s chagok-bora-full -p 'test_render_corpus.py' -v
           python chagok-bora-full/render_corpus.py download --model-dir "$RUNNER_TEMP/chagok-bora-model"
       - name: Render short words and the Korean sentence at 48 kbps
         env:
