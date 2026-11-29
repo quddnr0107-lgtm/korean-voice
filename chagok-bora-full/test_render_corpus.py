@@ -72,6 +72,30 @@ class CheckpointTests(unittest.TestCase):
             receipt.unlink()
             self.assertIsNone(render.verify_clip(out, job))
 
+    def test_one_exact_source_uses_verified_seed_without_changing_other_jobs(self):
+        job = dict(id="30ac3aa69bc08a9d7508e9b1ea93b9e780372e937647041aa943389f3ca4bb42",
+                   language="Japanese", text="水。")
+        recovered = render.recipe_for("Japanese", job)
+        original = render.recipe_for("Japanese")
+        self.assertEqual(recovered["seed"], 7319)
+        self.assertEqual({k: v for k, v in recovered.items() if k != "seed"},
+                         {k: v for k, v in original.items() if k != "seed"})
+        for changed in (dict(job, id="another-id"), dict(job, text="水"),
+                        dict(job, language="Korean"),
+                        dict(id="long-en", language="English", text="Mom, can I have some cold water?")):
+            self.assertEqual(render.seed_for(changed), 5192)
+            self.assertEqual(render.recipe_for(changed["language"], changed)["seed"], 5192)
+        self.assertEqual(render.recipe_for("Korean")["seed"], 5192)
+        with tempfile.TemporaryDirectory() as directory:
+            row = self.write(directory, job)
+            self.assertEqual(row["seed"], 7319)
+            self.assertEqual(row["recipe"]["seed"], 7319)
+            self.assertIsNotNone(render.verify_clip(directory, job))
+            # Even a self-consistent old recipe hash cannot validate this one recovered source.
+            row.update(seed=5192, recipe=original, recipe_sha256=render.digest(original))
+            Path(directory, job["id"] + ".receipt.json").write_text(json.dumps(row))
+            self.assertIsNone(render.verify_clip(directory, job))
+
     def test_failed_clip_does_not_stop_other_jobs_and_resume_reuses_completed_clips(self):
         jobs = [dict(id="a", language="English", text="Water."),
                 dict(id="b", language="Japanese", text="お水。"),

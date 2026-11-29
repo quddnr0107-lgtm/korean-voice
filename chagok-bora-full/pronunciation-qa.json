@@ -1,0 +1,42 @@
+{
+  "schema": "chagok-bora-pronunciation-qa/v1",
+  "format": {
+    "bitrate_kbps": 48,
+    "sample_rate": 24000,
+    "channels": 1
+  },
+  "human_listening_performed": false,
+  "asr_full_corpus_verified": false,
+  "initial_pilot_run": 46237068330,
+  "trial_run": 46238178305,
+  "approved_long_samples": {
+    "English": "Mom, can I have some cold water, please, before we leave for soccer practice?",
+    "Japanese": "お母さん、サッカーの練習に出かける前に、冷たいお水を少しもらえる？",
+    "Korean": "엄마, 축구 연습하러 가기 전에 찬물 좀 주시겠어요?"
+  },
+  "japanese_short_word": {
+    "id": "30ac3aa69bc08a9d7508e9b1ea93b9e780372e937647041aa943389f3ca4bb42",
+    "source_text": "水。",
+    "actual_spoken_text": "水。",
+    "seed": 7319,
+    "instruct_changed": false,
+    "asr": "水",
+    "trial_mp3_sha256": "ea96f2bd1a62d1f28b98b0925d885ac86c4bce16026c7204857bca40510d31b5"
+  },
+  "korean_short_word": {
+    "id": "e55a34fee3df6f459e9de984609086f9d99e48914724e5548457f2afb76e6a53",
+    "source_text": "물.",
+    "seed": 5192,
+    "status": "machine_transcript_inconclusive",
+    "asr_passed": false,
+    "original_small_asr": "불",
+    "original_turbo_asr": "불",
+    "trial_asr": [
+      "볼",
+      "blue",
+      "뭐"
+    ],
+    "repeat_control": "Four actual repetitions produced five to twenty-two recognized repetitions; the recognizer was unstable in this control. No actual pronunciation conclusion is asserted.",
+    "decision": "Preserve the existing Korean rendering recipe and retain the review limitation; do not mark ASR passed."
+  }
+}

@@ -1,13 +1,11 @@
 {
   "schema": "chagok-bora-pilot-request/v1",
-  "request_id": "chagok-bora-pilot-48k-20261129-02",
+  "request_id": "chagok-bora-pilot-48k-20261129-03-ja-correction",
   "jobs": [
-    "b71e2e735ad830fa2e32111716d3db6d5454af12740ab7f4731821f820c97913",
-    "30ac3aa69bc08a9d7508e9b1ea93b9e780372e937647041aa943389f3ca4bb42",
-    "e55a34fee3df6f459e9de984609086f9d99e48914724e5548457f2afb76e6a53",
-    "6f631e72ff99cb490db94d4e6b51ee2071e27b4c88a1f742937238bc1f924b3d"
+    "30ac3aa69bc08a9d7508e9b1ea93b9e780372e937647041aa943389f3ca4bb42"
   ],
   "bitrate": "48k",
   "channels": 1,
-  "sample_rate": 24000
+  "sample_rate": 24000,
+  "purpose": "Verify the exact original-style Japanese short-word seed override in the production renderer"
 }

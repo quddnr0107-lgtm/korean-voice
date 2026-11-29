@@ -34,7 +34,7 @@ jobs:
           bash chagok-bora-full/setup_runtime.sh
           python -m unittest discover -s chagok-bora-full -p 'test_render_corpus.py' -v
           python chagok-bora-full/render_corpus.py download --model-dir "$RUNNER_TEMP/chagok-bora-model"
-      - name: Render short words and the Korean sentence at 48 kbps
+      - name: Verify the corrected short-word production recipe at 48 kbps
         env:
           HF_HUB_OFFLINE: '1'
           TRANSFORMERS_OFFLINE: '1'

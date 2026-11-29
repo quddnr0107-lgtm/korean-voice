@@ -26,6 +26,12 @@ ROOT = Path(__file__).resolve().parents[1]
 MODEL = "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice"
 REVISION = "0c0e3051f131929182e2c023b9537f8b1c68adfe"
 SEED, SAMPLE_RATE, MAX_NEW_TOKENS = 5192, 24000, 1100
+# A single confirmed pronunciation recovery; all three source identity fields
+# must match. The original text, voice, instruction, and sampling stay intact.
+SEED_OVERRIDES = {
+    ("30ac3aa69bc08a9d7508e9b1ea93b9e780372e937647041aa943389f3ca4bb42",
+     "Japanese", "水。"): 7319,
+}
 LANGUAGES = {"English", "Japanese", "Korean"}
 ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,119}\Z")
 HASH_RE = re.compile(r"[0-9a-f]{64}\Z")
@@ -74,10 +80,18 @@ def style_for(language):
                          "Speak " + language + " to one learner.", 1)
 
 
-def recipe_for(language):
+def seed_for(job=None):
+    if job is None:
+        return SEED
+    key = (job.get("id"), job.get("language"), job.get("text"))
+    return SEED_OVERRIDES.get(key, SEED)
+
+
+def recipe_for(language, job=None):
+    require(job is None or job.get("language") == language, "recipe_language_mismatch")
     return dict(schema="chagok-bora-recipe/v1", model=MODEL, model_revision=REVISION,
                 speaker="Sohee", language=language, instruct=style_for(language),
-                seed=SEED, sampling=dict(SAMPLING, max_new_tokens=MAX_NEW_TOKENS),
+                seed=seed_for(job), sampling=dict(SAMPLING, max_new_tokens=MAX_NEW_TOKENS),
                 device="cpu", dtype="float32", attention="sdpa", cpu_threads=4,
                 cpu_interop_threads=1, packages=PACKAGES,
                 sample_rate=SAMPLE_RATE, channels=1, codec="libmp3lame",
@@ -181,7 +195,7 @@ def verify_clip(directory, job, decode=True):
         if not regular(receipt_path) or receipt_path.stat().st_size > 128 * 1024:
             return None
         row = json.loads(receipt_path.read_text(encoding="utf-8"))
-        recipe = recipe_for(job["language"])
+        recipe = recipe_for(job["language"], job)
         require(row.get("schema") == "chagok-bora-clip/v1" and row.get("status") == "ready",
                 "receipt_schema_or_status")
         require(all(row.get(key) == job[key] for key in ("id", "language", "text")),
@@ -189,6 +203,7 @@ def verify_clip(directory, job, decode=True):
         require(row.get("source_sha256") == source_hash(job)
                 and row.get("recipe_sha256") == digest(recipe)
                 and row.get("recipe") == recipe, "receipt_recipe_mismatch")
+        require(row.get("seed", recipe["seed"]) == recipe["seed"], "receipt_seed_mismatch")
         require(row.get("mp3_file") == mp3.name and regular(mp3)
                 and row.get("mp3_bytes") == mp3.stat().st_size
                 and bool(HASH_RE.fullmatch(str(row.get("mp3_sha256", ""))))
@@ -209,10 +224,11 @@ def verify_clip(directory, job, decode=True):
 
 def checkpoint_receipt(job, output, stats, eos, elapsed, attempt, assets_digest):
     mp3 = Path(output) / (job["id"] + ".mp3")
-    recipe = recipe_for(job["language"])
+    recipe = recipe_for(job["language"], job)
     row = dict(schema="chagok-bora-clip/v1", status="ready", id=job["id"],
                language=job["language"], text=job["text"], source_sha256=source_hash(job),
                recipe=recipe, recipe_sha256=digest(recipe),
+               seed=recipe["seed"],
                model_asset_manifest_sha256=assets_digest, mp3_file=mp3.name,
                mp3_sha256=file_hash(mp3), mp3_bytes=mp3.stat().st_size,
                signal=stats, eos=eos, generation_seconds=elapsed,
@@ -273,7 +289,7 @@ class OriginalBora:
         signal.alarm(480)
         try:
             with original.quiet_native(), torch.inference_mode():
-                torch.manual_seed(SEED)
+                torch.manual_seed(seed_for(job))
                 waves, rate = model.generate_custom_voice(text=job["text"],
                     language=job["language"], speaker="Sohee", instruct=style_for(job["language"]),
                     **SAMPLING, max_new_tokens=MAX_NEW_TOKENS)
