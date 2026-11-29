@@ -1,0 +1,11 @@
+{
+  "schema": "chagok-bora-pronunciation-request/v1",
+  "request_id": "chagok-bora-pronunciation-20261129-01",
+  "source_texts": {
+    "ko": "물.",
+    "ja": "水。"
+  },
+  "candidate_count": 6,
+  "production_eligible": false,
+  "bitrate": "48k"
+}

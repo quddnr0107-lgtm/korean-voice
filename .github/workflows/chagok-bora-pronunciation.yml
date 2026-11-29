@@ -1,0 +1,56 @@
+name: Chagok Bora targeted pronunciation trial
+on:
+  push:
+    branches: [chagok-bora-full-20261129]
+    paths: ['chagok-bora-full/pronunciation-request.json']
+permissions:
+  contents: read
+concurrency:
+  group: chagok-bora-pronunciation-trial
+  cancel-in-progress: false
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      HF_HUB_DISABLE_PROGRESS_BARS: '1'
+      DO_NOT_TRACK: '1'
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Verify the complete public curriculum
+        run: |
+          gzip -dk chagok-bora-full/corpus.json.gz
+          python chagok-bora-full/render_corpus.py validate --corpus chagok-bora-full/corpus.json --shards 80 --shard 0
+      - name: Prepare the existing Bora model
+        run: |
+          bash chagok-bora-full/setup_runtime.sh
+          python -m unittest discover -s chagok-bora-full -p 'test_render_corpus.py' -v
+          python chagok-bora-full/render_corpus.py download --model-dir "$RUNNER_TEMP/chagok-bora-model"
+      - name: Compare six targeted short-word candidates
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: |
+          export BORA_HOST_NETNS="$(readlink /proc/self/ns/net)"
+          timeout --signal=TERM --kill-after=15s 900s \
+            sudo --preserve-env=BORA_HOST_NETNS,GITHUB_REPOSITORY,GITHUB_EVENT_NAME,GITHUB_REF,RUNNER_TEMP,HF_HUB_OFFLINE,TRANSFORMERS_OFFLINE,OMP_NUM_THREADS,MKL_NUM_THREADS,OPENBLAS_NUM_THREADS \
+            unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python)" \
+            chagok-bora-full/pronunciation_trial.py --corpus chagok-bora-full/corpus.json \
+            --model-dir "$RUNNER_TEMP/chagok-bora-model" --output-dir "$RUNNER_TEMP/chagok-bora-pronunciation-trial"
+      - name: Preserve pronunciation diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: chagok-bora-pronunciation-trial-${{ github.run_id }}
+          path: ${{ runner.temp }}/chagok-bora-pronunciation-trial
+          retention-days: 2
+          if-no-files-found: warn
+
