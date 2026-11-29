@@ -1,0 +1,28 @@
+{
+  "schema": "chagok-bora-full-request/v1",
+  "request_id": "chagok-bora-365-en-ja-ko-48k-20261129-01",
+  "corpus_sha256": "d4855efb687feb2209244c295c1af535a40c7f26164037fd9ba80031b9f2bcd0",
+  "sentences_sha256": "385462b82b404579341dae968486f288ec87ca29b29461eafb1cb8348a065325",
+  "renderer_sha256": "d432352c17fc38bd97c45cb1a9ab8ca185ef0696344d2815c840af20649e4eb3",
+  "shards": 80,
+  "max_parallel": 40,
+  "pilot_run_id": 46238671389,
+  "pilot_commit": "9ddfeea45914c05d65c1d3fc7fc88810eec22c4b",
+  "staging_tag": "chagok-bora-365-48k-staging-20261129",
+  "final_tag": "chagok-bora-365-48k-v1-20261129",
+  "asset_anchor": "5c18cc49d0c1d646059cee9882dad42064f1e600",
+  "audio": {
+    "format": "mp3",
+    "bitrate_kbps": 48,
+    "channels": 1,
+    "sample_rate": 24000
+  },
+  "scope": {
+    "days": 365,
+    "levels_per_day": 12,
+    "source_slots": 13140,
+    "unique_clips": 13115,
+    "daily_tracks": 1095
+  },
+  "user_authorization": "2026-11-29 conversation: 전체 다 구워 한글도; 저용량으로하자 48?"
+}

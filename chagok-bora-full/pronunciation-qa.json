@@ -38,5 +38,11 @@
     ],
     "repeat_control": "Four actual repetitions produced five to twenty-two recognized repetitions; the recognizer was unstable in this control. No actual pronunciation conclusion is asserted.",
     "decision": "Preserve the existing Korean rendering recipe and retain the review limitation; do not mark ASR passed."
+  },
+  "corrected_production_pilot": {
+    "run_id": 46238671389,
+    "commit": "9ddfeea45914c05d65c1d3fc7fc88810eec22c4b",
+    "success": true,
+    "identical_to_ASR_checked_trial_sha256": "ea96f2bd1a62d1f28b98b0925d885ac86c4bce16026c7204857bca40510d31b5"
   }
 }

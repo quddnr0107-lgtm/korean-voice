@@ -113,7 +113,7 @@ def check_pair(job, receipt_raw, mp3_raw):
     require(receipt.get("id") == ident and receipt.get("language") == job["language"]
             and receipt.get("text") == job["text"], "receipt_source_mismatch")
     require(receipt.get("source_sha256") == sha(source), "receipt_source_hash_mismatch")
-    expected_recipe = recipe_for(job["language"])
+    expected_recipe = recipe_for(job["language"], job)
     require(receipt.get("recipe") == expected_recipe
             and receipt.get("recipe_sha256") == recipe_digest(expected_recipe)
             and expected_recipe.get("bitrate") == "48k", "receipt_recipe_mismatch")

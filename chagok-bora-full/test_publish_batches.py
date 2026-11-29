@@ -16,7 +16,7 @@ from render_corpus import digest, recipe_for, source_hash
 
 
 def write_fixture(directory, job, raw=b"test-mp3-byte-fixture" * 100):
-    recipe = recipe_for(job["language"])
+    recipe = recipe_for(job["language"], job)
     receipt = {
         "schema": "chagok-bora-clip/v1", "status": "ready", **job,
         "source_sha256": source_hash(job), "recipe": recipe, "recipe_sha256": digest(recipe),
@@ -61,6 +61,27 @@ class Checkpoints(unittest.TestCase):
         path.write_bytes(p.encoded(receipt))
         with self.assertRaisesRegex(ValueError, "recipe_mismatch"):
             p.make_archive(self.source, 0, 1, 0, [self.job], self.directory)
+
+    def test_japanese_water_override_receipt_publishes_and_restores(self):
+        job = {"id": "30ac3aa69bc08a9d7508e9b1ea93b9e780372e937647041aa943389f3ca4bb42",
+               "language": "Japanese", "text": "水。"}
+        receipt = write_fixture(self.directory, job)
+        self.assertEqual(receipt["recipe"]["seed"], 7319)
+        name, raw, manifest = p.make_archive(self.source, 0, 1, 0, [job], self.directory)
+        restored, files = p.unpack_archive(name, raw, self.source, {job["id"]: job}, 1, 0)
+        self.assertEqual(restored, manifest)
+        self.assertEqual(json.loads(files[job["id"] + ".receipt.json"])["recipe"]["seed"], 7319)
+
+    def test_japanese_water_old_default_seed_receipt_rejected(self):
+        job = {"id": "30ac3aa69bc08a9d7508e9b1ea93b9e780372e937647041aa943389f3ca4bb42",
+               "language": "Japanese", "text": "水。"}
+        receipt = write_fixture(self.directory, job)
+        receipt["recipe"] = recipe_for(job["language"])
+        self.assertEqual(receipt["recipe"]["seed"], 5192)
+        receipt["recipe_sha256"] = digest(receipt["recipe"])
+        (self.directory / (job["id"] + ".receipt.json")).write_bytes(p.encoded(receipt))
+        with self.assertRaisesRegex(ValueError, "receipt_recipe_mismatch"):
+            p.make_archive(self.source, 0, 1, 0, [job], self.directory)
 
     def test_archive_hash_mismatch_rejected(self):
         name, raw, _ = p.make_archive(self.source, 0, 1, 0, [self.job], self.directory)
