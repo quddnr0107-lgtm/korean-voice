@@ -26,7 +26,7 @@ The daily English and Japanese pages use the selected one-handed radio design: a
 
 ## Rebuild
 
-Download the current Worker module privately to `source-worker.mjs`, then run:
+To reproduce this release, use the privately retained pre-change Worker as `source-worker.mjs` (SHA-256 `f8dcaeb9c34eefbf4f1a8f2856375048246b3d9b93a18c67b94dc1c0bad19e0e`), then run:
 
 ```sh
 python build_radio.py source-worker.mjs
@@ -37,6 +37,6 @@ node --test radio-playback-test.mjs
 node radio-route-test.mjs
 ```
 
-The builder accepts only the recorded baseline SHA. Inspect a newer deployment before updating that guard. Keep the complete Worker and its settings out of this public repository. Upload only after confirming the live baseline and preserve all current bindings/settings; verify the downloaded source hash again after upload.
+The builder accepts only that recorded baseline. A download taken after this release has the new UI already; inspect and deliberately adapt the patch before applying it to a newer source. Keep the complete Worker and its settings out of this public repository. Upload only after confirming the live baseline and preserve all current bindings/settings; verify the downloaded source hash again after upload.
 
 This change does not start another audio-generation run or enable monitoring.

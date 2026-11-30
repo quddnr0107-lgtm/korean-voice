@@ -1,0 +1,38 @@
+{
+  "schema": "chagok-radio-build/v1",
+  "site_urls": [
+    "https://chagok-english-private.quddnr0107.workers.dev/",
+    "https://chagok-english-private.quddnr0107.workers.dev/ja"
+  ],
+  "deployed_at": "2026-11-30T01:32:45.51468Z",
+  "deployment_id": "2190926ec4354062b93a280e7912b9fa",
+  "proof_commit": "52dfefd4d5e7e7f8ca3bcff5efe71d5abeb79e9f",
+  "baseline_worker_sha256": "f8dcaeb9c34eefbf4f1a8f2856375048246b3d9b93a18c67b94dc1c0bad19e0e",
+  "worker_sha256": "65f30a588567ecfe8dfc742854c187066b201eda114c513316217276b3f59467",
+  "page_sha256": "1f546fdf4606c931809d82d23815cd0739f1268645cdeccc66ca33619b55b260",
+  "page_bytes": 91490,
+  "worker_bytes": 716649,
+  "only_daily_page_changed": true,
+  "audio_version": "chagok-bora-365-48k-v1-20261129",
+  "readback_matches": true,
+  "settings_and_bindings_preserved": true,
+  "verification": {
+    "original_sentences_preserved": 8760,
+    "node_playback_tests_passed": 14,
+    "route_comparisons_passed": 10,
+    "live_browser": {
+      "browser": "Chromium",
+      "english_playback_observed": true,
+      "japanese_playback_observed": true,
+      "japanese_repeat_observed": true,
+      "pause_observed": true,
+      "speed_change_observed": true,
+      "step_12_selection_observed": true,
+      "language_switch_observed": true,
+      "original_settings_restored": true,
+      "desktop_long_phrase_layout_verified": true,
+      "ios_device_tested": false
+    }
+  },
+  "monitoring_enabled": false
+}
