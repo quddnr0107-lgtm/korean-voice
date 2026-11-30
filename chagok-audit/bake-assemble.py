@@ -10,7 +10,7 @@ c = importlib.import_module("bake-common")
 from assemble_days import verified_pcm, write_track
 
 
-def assemble_day(rows, jobs, clips, output, profile, cache):
+def assemble_day(rows, jobs, clips, output, profile, cache, clip_reader=None):
     c.require(profile in c.PROFILES and len(rows) == c.LEVELS
               and [row["level"] for row in rows] == list(range(1, c.LEVELS + 1))
               and len({row["day"] for row in rows}) == 1, "day_coverage_invalid")
@@ -24,7 +24,7 @@ def assemble_day(rows, jobs, clips, output, profile, cache):
             ident = row["synthesis_key"][slot]
             c.require(ident in jobs and jobs[ident]["text"] == text
                       and jobs[ident]["language"] == c.LANGUAGES[lang], "segment_source_invalid")
-            audio = verified_pcm(clips, jobs[ident], cache)
+            audio = (clip_reader or verified_pcm)(clips, jobs[ident], cache)
             end = cursor + len(audio) // 2
             positions.append(len(cues))
             cues.append(dict(day=day, level=row["level"], position_in_level=position,
@@ -41,7 +41,7 @@ def assemble_day(rows, jobs, clips, output, profile, cache):
     return track
 
 
-def run(data_dir, clips_dir, output_dir, profiles=c.PROFILES, day_start=1, day_end=c.DAYS):
+def run(data_dir, clips_dir, output_dir, profiles=c.PROFILES, day_start=1, day_end=c.DAYS, clip_reader=None):
     _, plan, jobs, _, table = c.verify_plan(data_dir)
     c.require(profiles and len(set(profiles)) == len(profiles)
               and set(profiles) <= set(c.PROFILES), "profiles_invalid")
@@ -66,7 +66,7 @@ def run(data_dir, clips_dir, output_dir, profiles=c.PROFILES, day_start=1, day_e
         rows = [table[(day, level)] for level in range(1, c.LEVELS + 1)]
         cache = {}
         for profile in profiles:
-            track = assemble_day(rows, jobs, clips_dir, output, profile, cache)
+            track = assemble_day(rows, jobs, clips_dir, output, profile, cache, clip_reader=clip_reader)
             manifest = manifests[profile]
             manifest["tracks"].append(track)
             c.write_json(output / f"chagok-bora-{profile}-cues.json", manifest)
