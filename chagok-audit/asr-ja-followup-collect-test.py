@@ -158,6 +158,16 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(len({row["key"] for row in result["results"]}), 52)
         self.assertEqual(sum(row["input_kind"] == "candidate" for row in result["results"]), 1)
 
+    def test_queued_remaining_matrix_preserves_only_completed_smoke_evidence(self):
+        self.make_artifact(0)
+        self.cache["runs"]["321"]["run"].update(status="queued", conclusion=None)
+        result = self.collect()
+        self.assertEqual(result["recognized"], 51)
+        self.assertEqual(len(result["missing_keys"]), 1)
+        self.assertEqual(result["artifacts"][0]["run_status"], "queued")
+        self.assertFalse(result["complete"])
+        self.assertFalse(result["publication_allowed"])
+
     def test_missing_shard_and_unsealed_raw_files_are_never_fabricated(self):
         _, rows, _ = self.make_artifact(0, orphan=True)
         result = self.collect()

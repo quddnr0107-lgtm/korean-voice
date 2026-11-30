@@ -1,0 +1,146 @@
+name: Chagok independent English and Korean follow-up evidence
+on:
+  push:
+    branches: [chagok-bora-full-20261129]
+    paths: ['chagok-audit/asr-enko-followup-request.json']
+permissions:
+  # Draft checkpoint downloads need contents:write; only prepare receives it.
+  contents: write
+  actions: read
+concurrency:
+  group: chagok-enko-followup-evidence
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    # The first real shard checks model loading and the actual wheel API before
+    # the remaining workers are allowed to start; its evidence is kept once.
+    timeout-minutes: 120
+    outputs:
+      matrix: ${{ steps.plan.outputs.remaining_matrix }}
+      max_parallel: ${{ steps.plan.outputs.max_parallel }}
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Rebuild the unchanged reviewed manuscript
+        run: |
+          node chagok-audit/build-reviewed-corpus.mjs
+          python chagok-audit/bake-plan.py prepare --sentences chagok-audit/reviewed-sentences.json \
+            --old-corpus chagok-bora-full/corpus.json.gz \
+            --reviewed-sha256 "$(python -c 'import json; print(json.load(open("chagok-audit/asr-enko-followup-request.json"))["reviewed_input_sha256"])')" \
+            --output-dir chagok-audit/bake-data
+      - name: Check source pins model settings partitioning and deferred inputs
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install --yes --no-install-recommends ffmpeg
+          fi
+          python chagok-audit/asr-enko-followup-test.py -v
+      - name: Plan only the explicitly requested English and Korean sources
+        id: plan
+        run: |
+          python chagok-audit/asr-enko-followup.py plan --data-dir chagok-audit/bake-data \
+            --request chagok-audit/asr-enko-followup-request.json
+      - name: Restore the first shard for a real model and runtime check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python chagok-audit/asr-enko-followup.py prepare --data-dir chagok-audit/bake-data \
+            --request chagok-audit/asr-enko-followup-request.json --shard 0 \
+            --clips-dir "$RUNNER_TEMP/enko-followup-clips" --evidence-dir "$RUNNER_TEMP/enko-followup-evidence"
+      - name: Install pinned wheels and verify the real FP32 model files
+        run: |
+          python chagok-audit/asr-enko-followup.py requirements > "$RUNNER_TEMP/enko-followup-requirements.txt"
+          python -m pip install --disable-pip-version-check --no-deps --only-binary=:all: --require-hashes \
+            -r "$RUNNER_TEMP/enko-followup-requirements.txt"
+          python chagok-audit/asr-enko-followup.py download-models --model-dir "$RUNNER_TEMP/enko-followup-model"
+      - name: Complete the first real shard offline before starting the remaining matrix
+        env:
+          OMP_NUM_THREADS: '4'
+          MKL_NUM_THREADS: '4'
+          OPENBLAS_NUM_THREADS: '4'
+        run: |
+          timeout --signal=TERM --kill-after=30s 5700s \
+            sudo --preserve-env=GITHUB_SHA,GITHUB_RUN_ID,RUNNER_TEMP,OMP_NUM_THREADS,MKL_NUM_THREADS,OPENBLAS_NUM_THREADS \
+            unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python)" \
+            chagok-audit/asr-enko-followup.py transcribe --data-dir chagok-audit/bake-data \
+            --request chagok-audit/asr-enko-followup-request.json --clips-dir "$RUNNER_TEMP/enko-followup-clips" \
+            --evidence-dir "$RUNNER_TEMP/enko-followup-evidence" --model-dir "$RUNNER_TEMP/enko-followup-model" \
+            --soft-deadline-seconds 5400
+          python -c 'import json,os; s=json.load(open(os.environ["RUNNER_TEMP"]+"/enko-followup-evidence/results/summary.json")); assert s["recognized"] > 0 and s["processing_complete"] and not s["statuses"].get("error"), "Real-model smoke did not recognize any eligible audio"'
+      - name: Preserve first-shard evidence even if the real runtime check fails
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: chagok-enko-followup-s0-${{ github.run_id }}
+          path: ${{ runner.temp }}/enko-followup-evidence/
+          compression-level: 6
+          retention-days: 14
+          if-no-files-found: warn
+  recognize:
+    needs: plan
+    if: ${{ needs.plan.outputs.shards != '1' }}
+    name: Independent English and Korean shard ${{ matrix.shard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJson(needs.plan.outputs.max_parallel) }}
+      matrix:
+        shard: ${{ fromJson(needs.plan.outputs.matrix) }}
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Rebuild the unchanged reviewed manuscript and prepare FFmpeg
+        run: |
+          node chagok-audit/build-reviewed-corpus.mjs
+          python chagok-audit/bake-plan.py prepare --sentences chagok-audit/reviewed-sentences.json \
+            --old-corpus chagok-bora-full/corpus.json.gz \
+            --reviewed-sha256 "$(python -c 'import json; print(json.load(open("chagok-audit/asr-enko-followup-request.json"))["reviewed_input_sha256"])')" \
+            --output-dir chagok-audit/bake-data
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install --yes --no-install-recommends ffmpeg
+          fi
+      - name: Restore the selected exact baseline MP3s from reused and delta checkpoints
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python chagok-audit/asr-enko-followup.py prepare --data-dir chagok-audit/bake-data \
+            --request chagok-audit/asr-enko-followup-request.json --shard "${{ matrix.shard }}" \
+            --clips-dir "$RUNNER_TEMP/enko-followup-clips" --evidence-dir "$RUNNER_TEMP/enko-followup-evidence"
+      - name: Install the three exactly pinned CPU runtime wheels
+        run: |
+          python chagok-audit/asr-enko-followup.py requirements > "$RUNNER_TEMP/enko-followup-requirements.txt"
+          python -m pip install --disable-pip-version-check --no-deps --only-binary=:all: --require-hashes \
+            -r "$RUNNER_TEMP/enko-followup-requirements.txt"
+      - name: Download and hash-check only the two official FP32 model files
+        run: |
+          python chagok-audit/asr-enko-followup.py download-models --model-dir "$RUNNER_TEMP/enko-followup-model"
+      - name: Produce audio-only follow-up transcripts offline without credentials
+        run: |
+          timeout --signal=TERM --kill-after=30s 5700s \
+            sudo --preserve-env=GITHUB_SHA,GITHUB_RUN_ID,RUNNER_TEMP,OMP_NUM_THREADS,MKL_NUM_THREADS,OPENBLAS_NUM_THREADS \
+            unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python)" \
+            chagok-audit/asr-enko-followup.py transcribe --data-dir chagok-audit/bake-data \
+            --request chagok-audit/asr-enko-followup-request.json --clips-dir "$RUNNER_TEMP/enko-followup-clips" \
+            --evidence-dir "$RUNNER_TEMP/enko-followup-evidence" --model-dir "$RUNNER_TEMP/enko-followup-model" \
+            --soft-deadline-seconds 5400
+      - name: Preserve supplemental evidence and explicit deferrals without approvals
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: chagok-enko-followup-s${{ matrix.shard }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/enko-followup-evidence/
+          compression-level: 6
+          retention-days: 14
+          if-no-files-found: warn

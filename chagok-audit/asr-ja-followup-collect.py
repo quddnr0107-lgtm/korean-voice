@@ -188,7 +188,11 @@ def collect(data_dir, followup_path, request_path, output_dir, cache_path=None):
         run = api.request("GET", f"/repos/{f.REPOSITORY}/actions/runs/{run_id}")
         c.require(run.get("id") == run_id and run.get("head_sha") == commit
                   and run.get("repository", {}).get("full_name", "").lower() == f.REPOSITORY.lower()
-                  and run.get("path") == WORKFLOW and run.get("status") in ("in_progress", "completed"),
+                  # GitHub can report queued again after the completed smoke
+                  # shard while the remaining matrix waits for runner slots.
+                  # Accept only individually sealed artifacts below; a queued
+                  # run itself supplies no missing results or approval.
+                  and run.get("path") == WORKFLOW and run.get("status") in ("queued", "in_progress", "completed"),
                   "ja_collect_run_identity")
         assets = []
         for page in range(1, 5):
