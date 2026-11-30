@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f7faff">
+<title>차곡차곡 365 · 한 손 라디오</title>
+<style>
+:root{color-scheme:light dark;--bg:#f7faff;--ink:#293f61;--muted:#647992;--accent:#3e649e;--on:#fff;--line:#dfe7f4;--soft:#e7effa;--paper:#fff;--shadow:0 8px 32px #27456b08}
+*{box-sizing:border-box}
+html{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+button,select,input{font:inherit}
+button,a,select,input{-webkit-tap-highlight-color:transparent}
+button,select,a{touch-action:manipulation}
+button{cursor:pointer}
+button:disabled{cursor:wait;opacity:.7}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+button:active:not(:disabled){transform:translateY(1px)}
+a{color:inherit}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* The dock has its own row. Only the reading region scrolls, so no sentence is hidden behind the controls. */
+.radio-app{width:100%;max-width:620px;height:100vh;height:100dvh;min-height:100svh;margin:0 auto;padding:16px 24px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:0}
+.radio-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;min-height:48px}
+.radio-brand{margin:0;font-size:18px;line-height:1.4;font-weight:650;letter-spacing:-.8px;white-space:nowrap}
+.radio-brand span{margin-left:3px;color:var(--muted);font-size:12px;letter-spacing:0;font-weight:450}
+.radio-language{min-height:44px;max-width:125px;border:1px solid var(--line);border-radius:13px;padding:8px 11px;color:var(--ink);background:var(--paper);font-size:13px}
+.radio-main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--line) transparent;display:flex;flex-direction:column;padding:0 2px;overscroll-behavior-y:contain}
+.radio-meta{flex:none;text-align:center;padding:22px 0 8px}
+#day{display:block;color:var(--muted);font-size:11px;letter-spacing:1px;font-variant-numeric:tabular-nums}
+#topic{margin:7px 0 0;font-size:17px;font-weight:550;letter-spacing:-.4px}
+.radio-stage{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:26px;padding:32px 3px 34px;min-height:min-content}
+.radio-step{display:flex;justify-content:center;align-items:center;gap:7px;min-height:44px;max-width:100%;padding:8px 12px;color:var(--muted);border:0;border-radius:12px;background:transparent;font-size:12px;font-variant-numeric:tabular-nums}
+.radio-step:hover{background:var(--soft)}
+.radio-step svg{width:13px;height:13px;flex:none}
+.radio-step .radio-separator{color:var(--line);margin:0 2px}
+#line{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;column-gap:18px;row-gap:23px;max-width:100%;width:100%;margin:0;text-align:center;font-weight:500}
+.radio-unit{display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;min-width:0;max-width:100%;flex:0 1 auto}
+.radio-source{max-width:100%;font-size:clamp(25px,5.8vw,32px);line-height:1.4;letter-spacing:-.5px;font-weight:500;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;border-bottom:2px solid transparent;padding-bottom:2px;transition:color 200ms,border-color 200ms}
+.radio-gloss{max-width:100%;font-size:13px;line-height:1.5;color:var(--muted);font-weight:400;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.15px;transition:color 200ms}
+#line[data-long="true"]{column-gap:16px;row-gap:20px}
+#line[data-long="true"] .radio-source{font-size:clamp(20px,5.2vw,25px);letter-spacing:-.35px}
+#line[data-long="true"] .radio-gloss{font-size:12px}
+/* A long permission phrase can occur even in an otherwise short sentence. */
+#line .radio-unit[data-wide="true"] .radio-source{font-size:clamp(20px,5.2vw,26px);letter-spacing:-.35px}
+body[data-playing="true"]:not([data-phase="ko"]) .radio-source{border-bottom-color:var(--line)}
+body[data-playing="true"][data-phase="ko"] .radio-gloss{color:var(--accent);font-weight:600}
+.radio-wave{height:36px;display:flex;align-items:center;justify-content:center;gap:5px;color:var(--accent);flex:none}
+.radio-wave i{display:block;width:4px;height:var(--bar,20px);border-radius:5px;background:currentColor;opacity:.35;transform:scaleY(.35)}
+body[data-playing="true"] .radio-wave i{animation:radio-wave 1100ms ease-in-out infinite;animation-delay:var(--delay,0ms);opacity:.65}
+#progress{display:block;appearance:none;-webkit-appearance:none;width:64px;height:3px;margin:0 auto;color:var(--accent);accent-color:var(--accent);border:0;border-radius:8px;background:var(--soft);overflow:hidden}
+#progress::-webkit-progress-bar{background:var(--soft);border-radius:8px}
+#progress::-webkit-progress-value{background:var(--accent);border-radius:8px;transition:width 240ms}
+#progress::-moz-progress-bar{background:var(--accent);border-radius:8px}
+.radio-dock{position:sticky;bottom:0;z-index:2;flex:none;padding:15px 14px 5px;border:1px solid var(--line);border-radius:24px;background:var(--paper);box-shadow:var(--shadow)}
+#status{margin:0 0 11px;min-height:20px;text-align:center;font-size:12px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere}
+.radio-play{display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;width:100%;padding:14px 16px;border:0;border-radius:16px;background:var(--accent);color:var(--on);font-size:16px;font-weight:600;line-height:1.4}
+.radio-play svg{width:19px;height:19px;flex:none}
+.radio-pause-icon{display:none}
+body[data-running="true"] .radio-play-icon{display:none}
+body[data-running="true"] .radio-pause-icon{display:block}
+.radio-tools{display:flex;align-items:center;justify-content:center;gap:24px;margin-top:4px}
+.radio-quiet{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 5px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:12px;line-height:1.4}
+.radio-quiet:hover{color:var(--ink)}
+.radio-quiet svg{width:14px;height:14px;flex:none}
+#speechHelp{margin:12px 0 2px;font-size:12px;color:var(--muted);text-align:center}
+#speechHelp p{margin:0}
+.radio-sheet{width:calc(100% - 24px);max-width:520px;max-height:calc(100dvh - 40px);margin:auto auto max(12px,env(safe-area-inset-bottom));padding:20px;border:1px solid var(--line);border-radius:25px;background:var(--paper);color:var(--ink);box-shadow:0 16px 60px #10294422;overflow:auto;overscroll-behavior:contain}
+.radio-sheet::backdrop{background:#13253c40;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.radio-sheet-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:12px}
+.radio-sheet-head h2{font-size:18px;font-weight:600;letter-spacing:-.4px;margin:0}
+.radio-close{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:13px;background:var(--soft);color:var(--ink)}
+.radio-close svg{width:18px;height:18px}
+.radio-setting{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:66px;font-size:14px}
+.radio-setting+.radio-setting{border-top:1px solid var(--line)}
+.radio-setting select{min-height:44px;max-width:50%;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink)}
+.radio-setting input{width:22px;height:22px;accent-color:var(--accent);cursor:pointer;flex:none;margin:10px 0 10px 10px}
+.radio-links{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.radio-links a{display:block;padding:11px 0;font-size:12px;color:var(--muted);text-decoration:none;text-underline-offset:3px}
+.radio-links a:hover{text-decoration:underline;color:var(--ink)}
+.radio-sheet-note{margin:0 0 16px;font-size:12px;color:var(--muted)}
+#list{list-style:none;padding:0;margin:0;display:grid;gap:7px;counter-reset:step}
+#list li{counter-increment:step;border:1px solid transparent;border-radius:14px}
+#list li[aria-current="step"]{background:var(--soft);border-color:var(--line)}
+#list button{width:100%;min-height:60px;display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:8px;padding:12px 11px;border:0;border-radius:13px;background:transparent;color:var(--ink);text-align:left;line-height:1.55;font-size:14px;overflow-wrap:anywhere}
+#list button::before{content:counter(step,decimal-leading-zero);grid-row:1 / 3;color:var(--muted);font-size:11px;line-height:2;font-variant-numeric:tabular-nums}
+#list button span,#list button div{grid-column:2;min-width:0}
+#list button .radio-list-gloss,#list button [lang="ko"]{margin-top:5px;font-size:12px;color:var(--muted)}
+@keyframes radio-wave{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+@media(min-width:700px){.radio-app{padding-top:28px;padding-bottom:24px}.radio-header{padding:0 4px}.radio-meta{padding-top:30px}.radio-stage{padding-top:40px;padding-bottom:42px}.radio-dock{padding:17px 18px 7px;border-radius:26px}.radio-source{font-size:34px}#line[data-long="true"] .radio-source{font-size:26px}}
+@media(max-width:360px){.radio-app{padding-left:16px;padding-right:16px}.radio-brand{font-size:17px}.radio-language{max-width:110px;padding-left:8px;padding-right:8px}.radio-meta{padding-top:18px}.radio-stage{gap:22px;padding-left:0;padding-right:0}#line{column-gap:15px;row-gap:21px}#line[data-long="true"]{column-gap:14px;row-gap:18px}.radio-source{font-size:25px}#line[data-long="true"] .radio-source{font-size:20px}.radio-gloss{font-size:12px}.radio-dock{padding-left:12px;padding-right:12px}.radio-sheet{padding:16px}}
+@media(prefers-color-scheme:dark){:root{--bg:#1b293d;--ink:#e9efff;--muted:#adbbd1;--accent:#b8d0f7;--on:#263e63;--line:#3e4d66;--soft:#304568;--paper:#283b56;--shadow:0 8px 32px #00000014}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body data-running="false" data-playing="false" data-phase="en">
+<div class="radio-app">
+  <header class="radio-header">
+    <p class="radio-brand">차곡차곡 <span>365</span></p>
+    <label class="sr-only" for="languageSelect">학습 언어</label>
+    <select class="radio-language" id="languageSelect"><option value="en">영어</option><option value="ja">일본어</option></select>
+  </header>
+  <main class="radio-main" id="radioMain">
+    <div class="radio-meta"><small id="day">DAY 1 / 365</small><h1 id="topic">오늘의 문장</h1></div>
+    <section class="radio-stage" aria-label="지금 듣는 문장">
+      <button type="button" class="radio-step" id="stepsOpen" aria-haspopup="dialog" aria-controls="stepsDialog">
+        <span id="stepLabel">1 / 12 단계</span><span class="radio-separator" aria-hidden="true">·</span><span id="roundLabel">1번째 반복</span>
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7 5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span id="age" class="sr-only"></span>
+      <h2 id="line" lang="en"></h2>
+      <p id="meaning" lang="ko" hidden></p>
+      <div class="radio-wave" aria-hidden="true"><i style="--bar:15px;--delay:-90ms"></i><i style="--bar:25px;--delay:-370ms"></i><i style="--bar:34px;--delay:-620ms"></i><i style="--bar:23px;--delay:-240ms"></i><i style="--bar:16px;--delay:-480ms"></i></div>
+      <progress id="progress" value="1" max="12" aria-label="오늘의 단계">1 / 12</progress>
+    </section>
+  </main>
+  <footer class="radio-dock">
+    <p id="status" role="status" aria-live="polite" aria-atomic="true">영어 → 한국어 뜻 → 영어</p>
+    <button class="radio-play" id="play" type="button">
+      <svg class="radio-play-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6 3.7c0-.8.9-1.3 1.6-.9l9.2 6.3a1.1 1.1 0 0 1 0 1.8l-9.2 6.3c-.7.5-1.6 0-1.6-.9V3.7Z"/></svg>
+      <svg class="radio-pause-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="5" y="3" width="3.5" height="14" rx="1"/><rect x="11.5" y="3" width="3.5" height="14" rx="1"/></svg>
+      <span id="playLabel">오늘 문장 듣기</span>
+    </button>
+    <div class="radio-tools">
+      <button class="radio-quiet" id="restart" type="button"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 7a6.5 6.5 0 1 1-.4 5M4 3v4h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>처음부터</button>
+      <button class="radio-quiet" id="settingsOpen" type="button" aria-haspopup="dialog" aria-controls="settingsDialog"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 14h14M7 3v6M13 11v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>듣기 설정</button>
+    </div>
+    <div id="speechHelp" hidden><p>잠시 후 재생을 다시 눌러 주세요. 앱 안에서는 외부 브라우저로 열어 주세요.</p></div>
+  </footer>
+</div>
+<dialog class="radio-sheet" id="settingsDialog" aria-labelledby="settingsTitle">
+  <div class="radio-sheet-head"><h2 id="settingsTitle">듣기 설정</h2><form method="dialog"><button class="radio-close" id="settingsClose" value="close" aria-label="듣기 설정 닫기"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></form></div>
+  <label class="radio-setting" for="bilingual"><span>한국어 뜻도 듣기</span><input id="bilingual" type="checkbox" checked></label>
+  <label class="radio-setting" for="speed"><span>듣는 속도</span><select id="speed"><option value=".75">느리게 · 0.75×</option><option value=".9" selected>보통 · 0.9×</option><option value="1.1">빠르게 · 1.1×</option></select></label>
+  <nav class="radio-links" aria-label="더 보기"><a href="/?full=1" id="fullCourseLink">전체 음원과 대본</a><a href="/talk">다정한 말</a><a href="/workbook">가족 대화 워크북</a></nav>
+</dialog>
+<dialog class="radio-sheet" id="stepsDialog" aria-labelledby="stepsTitle">
+  <div class="radio-sheet-head"><h2 id="stepsTitle">오늘의 12단계</h2><form method="dialog"><button class="radio-close" id="stepsClose" value="close" aria-label="단계 목록 닫기"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></form></div>
+  <p class="radio-sheet-note">듣고 싶은 문장을 골라 보세요.</p>
+  <ol id="list" lang="en"></ol>
+</dialog>
+<!-- RADIO_SCRIPT -->
+</body>
+</html>

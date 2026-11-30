@@ -1,0 +1,17 @@
+{
+  "sentences_per_language": 4380,
+  "languages": {
+    "en": {
+      "units": 12271,
+      "maximum_source_characters": 25,
+      "originals_preserved": true,
+      "untranslated": 0
+    },
+    "ja": {
+      "units": 15521,
+      "maximum_source_characters": 12,
+      "originals_preserved": true,
+      "untranslated": 0
+    }
+  }
+}

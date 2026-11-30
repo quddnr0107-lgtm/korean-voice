@@ -1,0 +1,982 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f7faff">
+<title>차곡차곡 365 · 한 손 라디오</title>
+<style>
+:root{color-scheme:light dark;--bg:#f7faff;--ink:#293f61;--muted:#647992;--accent:#3e649e;--on:#fff;--line:#dfe7f4;--soft:#e7effa;--paper:#fff;--shadow:0 8px 32px #27456b08}
+*{box-sizing:border-box}
+html{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+button,select,input{font:inherit}
+button,a,select,input{-webkit-tap-highlight-color:transparent}
+button,select,a{touch-action:manipulation}
+button{cursor:pointer}
+button:disabled{cursor:wait;opacity:.7}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+button:active:not(:disabled){transform:translateY(1px)}
+a{color:inherit}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* The dock has its own row. Only the reading region scrolls, so no sentence is hidden behind the controls. */
+.radio-app{width:100%;max-width:620px;height:100vh;height:100dvh;min-height:100svh;margin:0 auto;padding:16px 24px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:0}
+.radio-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;min-height:48px}
+.radio-brand{margin:0;font-size:18px;line-height:1.4;font-weight:650;letter-spacing:-.8px;white-space:nowrap}
+.radio-brand span{margin-left:3px;color:var(--muted);font-size:12px;letter-spacing:0;font-weight:450}
+.radio-language{min-height:44px;max-width:125px;border:1px solid var(--line);border-radius:13px;padding:8px 11px;color:var(--ink);background:var(--paper);font-size:13px}
+.radio-main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--line) transparent;display:flex;flex-direction:column;padding:0 2px;overscroll-behavior-y:contain}
+.radio-meta{flex:none;text-align:center;padding:22px 0 8px}
+#day{display:block;color:var(--muted);font-size:11px;letter-spacing:1px;font-variant-numeric:tabular-nums}
+#topic{margin:7px 0 0;font-size:17px;font-weight:550;letter-spacing:-.4px}
+.radio-stage{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:26px;padding:32px 3px 34px;min-height:min-content}
+.radio-step{display:flex;justify-content:center;align-items:center;gap:7px;min-height:44px;max-width:100%;padding:8px 12px;color:var(--muted);border:0;border-radius:12px;background:transparent;font-size:12px;font-variant-numeric:tabular-nums}
+.radio-step:hover{background:var(--soft)}
+.radio-step svg{width:13px;height:13px;flex:none}
+.radio-step .radio-separator{color:var(--line);margin:0 2px}
+#line{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;column-gap:18px;row-gap:23px;max-width:100%;width:100%;margin:0;text-align:center;font-weight:500}
+.radio-unit{display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;min-width:0;max-width:100%;flex:0 1 auto}
+.radio-source{max-width:100%;font-size:clamp(25px,5.8vw,32px);line-height:1.4;letter-spacing:-.5px;font-weight:500;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;border-bottom:2px solid transparent;padding-bottom:2px;transition:color 200ms,border-color 200ms}
+.radio-gloss{max-width:100%;font-size:13px;line-height:1.5;color:var(--muted);font-weight:400;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.15px;transition:color 200ms}
+#line[data-long="true"]{column-gap:16px;row-gap:20px}
+#line[data-long="true"] .radio-source{font-size:clamp(20px,5.2vw,25px);letter-spacing:-.35px}
+#line[data-long="true"] .radio-gloss{font-size:12px}
+/* A long permission phrase can occur even in an otherwise short sentence. */
+#line .radio-unit[data-wide="true"] .radio-source{font-size:clamp(20px,5.2vw,26px);letter-spacing:-.35px}
+body[data-playing="true"]:not([data-phase="ko"]) .radio-source{border-bottom-color:var(--line)}
+body[data-playing="true"][data-phase="ko"] .radio-gloss{color:var(--accent);font-weight:600}
+.radio-wave{height:36px;display:flex;align-items:center;justify-content:center;gap:5px;color:var(--accent);flex:none}
+.radio-wave i{display:block;width:4px;height:var(--bar,20px);border-radius:5px;background:currentColor;opacity:.35;transform:scaleY(.35)}
+body[data-playing="true"] .radio-wave i{animation:radio-wave 1100ms ease-in-out infinite;animation-delay:var(--delay,0ms);opacity:.65}
+#progress{display:block;appearance:none;-webkit-appearance:none;width:64px;height:3px;margin:0 auto;color:var(--accent);accent-color:var(--accent);border:0;border-radius:8px;background:var(--soft);overflow:hidden}
+#progress::-webkit-progress-bar{background:var(--soft);border-radius:8px}
+#progress::-webkit-progress-value{background:var(--accent);border-radius:8px;transition:width 240ms}
+#progress::-moz-progress-bar{background:var(--accent);border-radius:8px}
+.radio-dock{position:sticky;bottom:0;z-index:2;flex:none;padding:15px 14px 5px;border:1px solid var(--line);border-radius:24px;background:var(--paper);box-shadow:var(--shadow)}
+#status{margin:0 0 11px;min-height:20px;text-align:center;font-size:12px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere}
+.radio-play{display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;width:100%;padding:14px 16px;border:0;border-radius:16px;background:var(--accent);color:var(--on);font-size:16px;font-weight:600;line-height:1.4}
+.radio-play svg{width:19px;height:19px;flex:none}
+.radio-pause-icon{display:none}
+body[data-running="true"] .radio-play-icon{display:none}
+body[data-running="true"] .radio-pause-icon{display:block}
+.radio-tools{display:flex;align-items:center;justify-content:center;gap:24px;margin-top:4px}
+.radio-quiet{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 5px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:12px;line-height:1.4}
+.radio-quiet:hover{color:var(--ink)}
+.radio-quiet svg{width:14px;height:14px;flex:none}
+#speechHelp{margin:12px 0 2px;font-size:12px;color:var(--muted);text-align:center}
+#speechHelp p{margin:0}
+.radio-sheet{width:calc(100% - 24px);max-width:520px;max-height:calc(100dvh - 40px);margin:auto auto max(12px,env(safe-area-inset-bottom));padding:20px;border:1px solid var(--line);border-radius:25px;background:var(--paper);color:var(--ink);box-shadow:0 16px 60px #10294422;overflow:auto;overscroll-behavior:contain}
+.radio-sheet::backdrop{background:#13253c40;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.radio-sheet-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:12px}
+.radio-sheet-head h2{font-size:18px;font-weight:600;letter-spacing:-.4px;margin:0}
+.radio-close{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:13px;background:var(--soft);color:var(--ink)}
+.radio-close svg{width:18px;height:18px}
+.radio-setting{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:66px;font-size:14px}
+.radio-setting+.radio-setting{border-top:1px solid var(--line)}
+.radio-setting select{min-height:44px;max-width:50%;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink)}
+.radio-setting input{width:22px;height:22px;accent-color:var(--accent);cursor:pointer;flex:none;margin:10px 0 10px 10px}
+.radio-links{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.radio-links a{display:block;padding:11px 0;font-size:12px;color:var(--muted);text-decoration:none;text-underline-offset:3px}
+.radio-links a:hover{text-decoration:underline;color:var(--ink)}
+.radio-sheet-note{margin:0 0 16px;font-size:12px;color:var(--muted)}
+#list{list-style:none;padding:0;margin:0;display:grid;gap:7px;counter-reset:step}
+#list li{counter-increment:step;border:1px solid transparent;border-radius:14px}
+#list li[aria-current="step"]{background:var(--soft);border-color:var(--line)}
+#list button{width:100%;min-height:60px;display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:8px;padding:12px 11px;border:0;border-radius:13px;background:transparent;color:var(--ink);text-align:left;line-height:1.55;font-size:14px;overflow-wrap:anywhere}
+#list button::before{content:counter(step,decimal-leading-zero);grid-row:1 / 3;color:var(--muted);font-size:11px;line-height:2;font-variant-numeric:tabular-nums}
+#list button span,#list button div{grid-column:2;min-width:0}
+#list button .radio-list-gloss,#list button [lang="ko"]{margin-top:5px;font-size:12px;color:var(--muted)}
+@keyframes radio-wave{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+@media(min-width:700px){.radio-app{padding-top:28px;padding-bottom:24px}.radio-header{padding:0 4px}.radio-meta{padding-top:30px}.radio-stage{padding-top:40px;padding-bottom:42px}.radio-dock{padding:17px 18px 7px;border-radius:26px}.radio-source{font-size:34px}#line[data-long="true"] .radio-source{font-size:26px}}
+@media(max-width:360px){.radio-app{padding-left:16px;padding-right:16px}.radio-brand{font-size:17px}.radio-language{max-width:110px;padding-left:8px;padding-right:8px}.radio-meta{padding-top:18px}.radio-stage{gap:22px;padding-left:0;padding-right:0}#line{column-gap:15px;row-gap:21px}#line[data-long="true"]{column-gap:14px;row-gap:18px}.radio-source{font-size:25px}#line[data-long="true"] .radio-source{font-size:20px}.radio-gloss{font-size:12px}.radio-dock{padding-left:12px;padding-right:12px}.radio-sheet{padding:16px}}
+@media(prefers-color-scheme:dark){:root{--bg:#1b293d;--ink:#e9efff;--muted:#adbbd1;--accent:#b8d0f7;--on:#263e63;--line:#3e4d66;--soft:#304568;--paper:#283b56;--shadow:0 8px 32px #00000014}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body data-running="false" data-playing="false" data-phase="en">
+<div class="radio-app">
+  <header class="radio-header">
+    <p class="radio-brand">차곡차곡 <span>365</span></p>
+    <label class="sr-only" for="languageSelect">학습 언어</label>
+    <select class="radio-language" id="languageSelect"><option value="en">영어</option><option value="ja">일본어</option></select>
+  </header>
+  <main class="radio-main" id="radioMain">
+    <div class="radio-meta"><small id="day">DAY 1 / 365</small><h1 id="topic">오늘의 문장</h1></div>
+    <section class="radio-stage" aria-label="지금 듣는 문장">
+      <button type="button" class="radio-step" id="stepsOpen" aria-haspopup="dialog" aria-controls="stepsDialog">
+        <span id="stepLabel">1 / 12 단계</span><span class="radio-separator" aria-hidden="true">·</span><span id="roundLabel">1번째 반복</span>
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7 5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span id="age" class="sr-only"></span>
+      <h2 id="line" lang="en"></h2>
+      <p id="meaning" lang="ko" hidden></p>
+      <div class="radio-wave" aria-hidden="true"><i style="--bar:15px;--delay:-90ms"></i><i style="--bar:25px;--delay:-370ms"></i><i style="--bar:34px;--delay:-620ms"></i><i style="--bar:23px;--delay:-240ms"></i><i style="--bar:16px;--delay:-480ms"></i></div>
+      <progress id="progress" value="1" max="12" aria-label="오늘의 단계">1 / 12</progress>
+    </section>
+  </main>
+  <footer class="radio-dock">
+    <p id="status" role="status" aria-live="polite" aria-atomic="true">영어 → 한국어 뜻 → 영어</p>
+    <button class="radio-play" id="play" type="button">
+      <svg class="radio-play-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6 3.7c0-.8.9-1.3 1.6-.9l9.2 6.3a1.1 1.1 0 0 1 0 1.8l-9.2 6.3c-.7.5-1.6 0-1.6-.9V3.7Z"/></svg>
+      <svg class="radio-pause-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="5" y="3" width="3.5" height="14" rx="1"/><rect x="11.5" y="3" width="3.5" height="14" rx="1"/></svg>
+      <span id="playLabel">오늘 문장 듣기</span>
+    </button>
+    <div class="radio-tools">
+      <button class="radio-quiet" id="restart" type="button"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 7a6.5 6.5 0 1 1-.4 5M4 3v4h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>처음부터</button>
+      <button class="radio-quiet" id="settingsOpen" type="button" aria-haspopup="dialog" aria-controls="settingsDialog"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 14h14M7 3v6M13 11v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>듣기 설정</button>
+    </div>
+    <div id="speechHelp" hidden><p>잠시 후 재생을 다시 눌러 주세요. 앱 안에서는 외부 브라우저로 열어 주세요.</p></div>
+  </footer>
+</div>
+<dialog class="radio-sheet" id="settingsDialog" aria-labelledby="settingsTitle">
+  <div class="radio-sheet-head"><h2 id="settingsTitle">듣기 설정</h2><form method="dialog"><button class="radio-close" id="settingsClose" value="close" aria-label="듣기 설정 닫기"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></form></div>
+  <label class="radio-setting" for="bilingual"><span>한국어 뜻도 듣기</span><input id="bilingual" type="checkbox" checked></label>
+  <label class="radio-setting" for="speed"><span>듣는 속도</span><select id="speed"><option value=".75">느리게 · 0.75×</option><option value=".9" selected>보통 · 0.9×</option><option value="1.1">빠르게 · 1.1×</option></select></label>
+  <nav class="radio-links" aria-label="더 보기"><a href="/?full=1" id="fullCourseLink">전체 음원과 대본</a><a href="/talk">다정한 말</a><a href="/workbook">가족 대화 워크북</a></nav>
+</dialog>
+<dialog class="radio-sheet" id="stepsDialog" aria-labelledby="stepsTitle">
+  <div class="radio-sheet-head"><h2 id="stepsTitle">오늘의 12단계</h2><form method="dialog"><button class="radio-close" id="stepsClose" value="close" aria-label="단계 목록 닫기"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></form></div>
+  <p class="radio-sheet-note">듣고 싶은 문장을 골라 보세요.</p>
+  <ol id="list" lang="en"></ol>
+</dialog>
+<script>
+
+const specials=[
+['물 부탁하기',['Water.','Some water.','Some water, please.','Cold water, please.','Some cold water, please.','Can I have water?','Can I have some water?','Can I have some cold water?','Can I have some cold water, please?','Mom, can I have some cold water, please?','Mom, can I have some cold water before we leave?','Mom, can I have some cold water, please, before we leave for soccer practice?']],
+['길 찾기',['Help.','Help, please.','I need help.','I need some help.','I need help finding something.','I need help finding my way.','I need help finding my way back.','I need help finding my way back there.','I need help finding my way back to the hotel.','I need help finding my way back to our hotel, please.','I need help finding my way back to the hotel where we stayed.','I need help finding my way back to the hotel where my family is staying.']]
+];
+const groups=[
+['간식 나누기','apple peach plum pear banana mango orange apricot nectarine kiwi melon papaya fig lemon lime cherry date grape strawberry blueberry blackberry raspberry cranberry pineapple pomegranate coconut persimmon guava grapefruit tangerine clementine mandarin avocado','a|Look, A|I see A|I have A|I have A here|I brought A today|I brought A to share|I brought A to share today|I brought A to share with you|I brought A to share with you today|I brought A to share with you after lunch|I brought A to share with you after we finish eating our lunch'],
+['동물 관찰','fox bear wolf owl rabbit squirrel deer moose raccoon otter beaver badger hedgehog mole bat mouse elk bison lynx hare weasel skunk porcupine chipmunk opossum marmot stoat wolverine coyote bobcat cougar vole shrew','a|Look, A|There is A|I can see A|I can see A outside|I can see A over there|I can see A near the trees|I can see A near those tall trees|I can see A moving near those tall trees|I can see A moving quietly near those tall trees|I can see A moving quietly near those tall trees outside|From here, I can see A moving quietly near those tall trees outside'],
+['그림 그리기','boat castle tower house bridge train bus truck plane rocket balloon kite crown chair table cup bowl spoon fork plate clock lamp shoe sock hat scarf coat dress shirt skirt boot glove ring','a|Draw A|Please draw A|Can you draw A|Can you draw A here|Can you draw A for me|Can you draw A on paper|Can you draw A on this paper|Can you draw A on this paper first|Can you draw A on this paper with me|Can you draw A on this paper with my pencil|Can you draw A on this paper with my pencil while I watch'],
+['음식 맛보기','rice soup pasta bread cheese yogurt oatmeal cereal toast butter honey jam popcorn pudding chocolate salsa hummus couscous quinoa porridge tofu spinach broccoli cabbage lettuce celery corn squash kale parsley basil ginger garlic','Some x|Try some x|Please try some x|May I try some x|May I try a little x|May I try a little x today|May I try a little more x today|May I try a little more x with lunch|May I try a little more x with my lunch|May I try a little more x with my lunch today|May I try a little more x with my lunch at school|May I try a little more x with my lunch at school tomorrow'],
+['도구 찾기','pencil pen crayon marker ruler notebook eraser binder folder brush stamp stencil sticker envelope postcard bookmark clipboard calendar journal notepad highlighter sharpener calculator stapler easel sketchbook paintbrush compass magnet map chart label poster','My x|My blue x|Here is my x|Here is my blue x|I found my blue x|I found my blue x today|I found my blue x at school|I found my blue x at school today|I found my blue x at school this morning|I found my blue x at school before class today|I found my blue x at school before our class started|I finally found my blue x at school just before our first class started'],
+['새 찾아보기','robin sparrow finch swan goose duck gull eagle hawk falcon heron crane stork parrot pigeon dove crow raven thrush warbler wren swallow swift puffin penguin pelican flamingo toucan peacock turkey quail pheasant kingfisher','a|Spot A|I spotted A|I just spotted A|I just spotted A here|I just spotted A nearby today|I just spotted A in the picture|I just spotted A in this big picture|I just spotted A in this big picture book|I just spotted A in this big picture book today|I just spotted A in this big picture book about birds|I just spotted A in this big picture book about birds from around the world'],
+['함께 가기','park library bakery museum zoo aquarium beach lake pool playground garden market farm station harbor airport theater stadium school gym rink mall bookstore cafe restaurant hotel campsite waterfall pond pier plaza playgrounds docks','The x|Visit the x|Please visit the x|Let us visit the x|Can we visit the x|Can we go to the x|Can we go to the x today|Can we go to the x together today|Can we go to the x after breakfast today|Can we go to the x together after breakfast today|Can we go to the x together after we finish breakfast|Can we go to the x together after we finish eating breakfast this morning'],
+['색 고르기','red blue green yellow purple orange pink brown gray white black gold silver violet indigo teal turquoise navy coral peach lilac lavender mint burgundy maroon beige ivory cream bronze copper magenta crimson scarlet','Choose x|Choose x today|I choose x|I like x best|I like x the best|I like x for this picture|I like x for this picture today|I like x for the sky in pictures|I might use x for the sky in this picture|I might use x for the sky in my next picture|I might use x for the sky in my next picture too|I think I might use x for the sky in my next picture of home'],
+['가방 챙기기','towel bottle swimsuit comb toothbrush jacket sweater raincoat umbrella blanket pillow wallet phone charger camera flashlight whistle compass rope scarf cap vest poncho bandage ticket passport key watch bracelet necklace mask fan pouch','My x|My own x|Pack my x|Please pack my x|Please pack my x today|Please pack my x for me|Please pack my x in my bag|Please pack my x in my bag today|Please pack my x in my little bag today|Please pack my x in my little bag before lunch|Please pack my x in my little bag before we leave|Please pack my x in my little bag before we leave the house this morning'],
+['바닷속 탐험','whale dolphin shark turtle seal walrus squid octopus crab lobster clam oyster mussel scallop shrimp prawn jellyfish starfish seahorse stingray manta eel tuna cod salmon herring sardine anchovy flounder halibut swordfish marlin barracuda','a|Look, A|That is A|I can identify A|I can identify A now|I can identify A by sight|I can identify A in a book|I can identify A in my new book|I can identify A in my new picture book|I can identify A in my new book about the sea|I can already identify A in my new book about the sea|I can already identify A in my new picture book about life in the sea'],
+['몸 움직이기','jump hop skip run walk dance march crawl spin stretch wave clap nod blink smile laugh sing hum swim skate ski paddle climb swing slide roll kick throw catch bow turn tiptoe jog','We x|We can x|Can we x|Can we x together|Can we x together today|Can we x together again today|Can we x together one more time|Can we x together just one more time|Can we x together just one more time today|Can we x together just one more time before dinner|Can we x together just one more time before we go|Can we x together just one more time before we go back home for dinner']
+];
+function setFor(day){
+if(day<=2)return {topic:specials[day-1][0],lines:specials[day-1][1]};
+const [topic,words,templates]=groups[(day-3)%groups.length],word=words.split(' ')[Math.floor((day-3)/groups.length)];
+const cap=s=>s[0].toUpperCase()+s.slice(1),article=(/^[aeiou]/.test(word)?'an ':'a ')+word;
+const expanded=templates.split('|').map(t=>{let s=t==='a'?article:t.replace(/\bA\b/g,article).replace(/\bx\b/g,word);return cap(s)+(/^(can|may) /i.test(s)?'?':'.')});
+return {topic,lines:[cap(word)+'.',...expanded.slice(0,10),expanded[11]]}}
+
+const koSpecial=[
+'물.|물 조금.|물 좀 주세요.|찬물 주세요.|찬물 조금 주세요.|물 마셔도 돼요?|물 좀 마셔도 돼요?|찬물 좀 마셔도 돼요?|찬물 좀 주시겠어요?|엄마, 찬물 좀 주시겠어요?|엄마, 우리 출발하기 전에 찬물 좀 마셔도 돼요?|엄마, 축구 연습하러 가기 전에 찬물 좀 주시겠어요?',
+'도움.|도와주세요.|도움이 필요해요.|도움이 좀 필요해요.|뭘 찾고 있는데 좀 도와주세요.|길을 찾고 있는데 좀 도와주세요.|돌아가는 길을 찾도록 도와주세요.|그곳으로 돌아가는 길을 찾도록 도와주세요.|호텔로 돌아가는 길을 찾도록 도와주세요.|저희 호텔로 돌아가는 길을 좀 알려 주시겠어요?|우리가 묵었던 호텔로 돌아가는 길을 찾도록 도와주세요.|우리 가족이 묵고 있는 호텔로 돌아가는 길을 찾도록 도와주세요.'];
+const vocab=[
+'사과 복숭아 자두 배 바나나 망고 오렌지 살구 천도복숭아 키위 멜론 파파야 무화과 레몬 라임 체리 대추야자 포도 딸기 블루베리 블랙베리 라즈베리 크랜베리 파인애플 석류 코코넛 감 구아바 자몽 탄제린 클레멘타인 만다린 아보카도',
+'여우 곰 늑대 올빼미 토끼 다람쥐 사슴 말코손바닥사슴 라쿤 수달 비버 오소리 고슴도치 두더지 박쥐 생쥐 와피티사슴 들소 스라소니 산토끼 족제비 스컹크 호저 줄무늬다람쥐 주머니쥐 마멋 북방족제비 울버린 코요테 붉은스라소니 퓨마 들쥐 땃쥐',
+'배 성 탑 집 다리 기차 버스 트럭 비행기 로켓 풍선 연 왕관 의자 탁자 컵 그릇 숟가락 포크 접시 시계 램프 신발 양말 모자 목도리 외투 원피스 셔츠 치마 부츠 장갑 반지',
+'밥 수프 파스타 빵 치즈 요구르트 오트밀 시리얼 토스트 버터 꿀 잼 팝콘 푸딩 초콜릿 살사소스 후무스 쿠스쿠스 퀴노아 죽 두부 시금치 브로콜리 양배추 양상추 셀러리 옥수수 호박 케일 파슬리 바질 생강 마늘',
+'연필 펜 크레용 마커 자 공책 지우개 바인더 서류철 붓 도장 스텐실 스티커 봉투 엽서 책갈피 클립보드 달력 일기장 메모장 형광펜 연필깎이 계산기 스테이플러 이젤 스케치북 붓 나침반 자석 지도 도표 라벨 포스터',
+'울새 참새 되새 백조 거위 오리 갈매기 독수리 매 송골매 왜가리 두루미 황새 앵무새 집비둘기 산비둘기 까마귀 큰까마귀 지빠귀 솔새 굴뚝새 제비 칼새 퍼핀 펭귄 펠리컨 홍학 큰부리새 공작 칠면조 메추라기 꿩 물총새',
+'공원 도서관 빵집 박물관 동물원 수족관 해변 호수 수영장 놀이터 정원 시장 농장 역 항구 공항 극장 경기장 학교 체육관 스케이트장 쇼핑몰 서점 카페 식당 호텔 야영장 폭포 연못 부두 광장 놀이터들 선착장들',
+'빨간색 파란색 초록색 노란색 보라색 주황색 분홍색 갈색 회색 흰색 검은색 금색 은색 제비꽃색 남색 청록색 옥색 감색 산호색 복숭아색 라일락색 연보라색 민트색 버건디색 적갈색 베이지색 상아색 크림색 청동색 구리색 자홍색 진홍색 다홍색',
+'수건 물병 수영복 빗 칫솔 재킷 스웨터 비옷 우산 담요 베개 지갑 휴대폰 충전기 카메라 손전등 호루라기 나침반 밧줄 목도리 모자 조끼 판초 반창고 표 여권 열쇠 손목시계 팔찌 목걸이 마스크 부채 주머니',
+'고래 돌고래 상어 거북이 물범 바다코끼리 오징어 문어 게 바닷가재 조개 굴 홍합 가리비 새우 왕새우 해파리 불가사리 해마 가오리 쥐가오리 뱀장어 참치 대구 연어 청어 정어리 멸치 가자미 넙치 황새치 청새치 꼬치고기',
+'점프하기 한발뛰기 깡충뛰기 달리기 걷기 춤추기 행진하기 기어가기 빙글돌기 기지개켜기 손흔들기 손뼉치기 고개끄덕이기 눈깜빡이기 미소짓기 웃기 노래하기 흥얼거리기 수영하기 스케이트타기 스키타기 노젓기 오르기 그네타기 미끄러지기 구르기 발로차기 던지기 받기 인사하기 몸돌리기 발끝으로걷기 조깅하기'];
+const frames=[
+'x 하나.|봐, x 하나야.|x 하나가 보여.|나한테 x 하나 있어.|여기 x 하나 있어.|오늘 x 하나 가져왔어.|나눠 먹으려고 x 하나 가져왔어.|오늘 나눠 먹으려고 x 하나 가져왔어.|너랑 나눠 먹으려고 x 하나 가져왔어.|오늘 너랑 나눠 먹으려고 x 하나 가져왔어.|우리 점심 다 먹고 너랑 나눠 먹으려고 x 하나 가져왔어.',
+'x 한 마리.|봐, x 한 마리야.|x 한 마리가 있어.|x 한 마리가 보여.|밖에 x 한 마리가 보여.|저쪽에 x 한 마리가 보여.|나무 근처에 x 한 마리가 보여.|저 키 큰 나무들 근처에 x 한 마리가 보여.|저 키 큰 나무들 근처에서 x 한 마리가 움직이는 게 보여.|저 키 큰 나무들 근처에서 x 한 마리가 조용히 움직이는 게 보여.|여기서 보니까 밖에 있는 저 키 큰 나무들 근처에서 x 한 마리가 조용히 움직이고 있어.',
+'x 하나.|X 그려 봐.|X 그려 주세요.|X 그려 줄래?|여기에 X 그려 줄래?|나를 위해 X 그려 줄래?|종이에 X 그려 줄래?|이 종이에 X 그려 줄래?|이 종이에 먼저 X 그려 줄래?|나랑 같이 이 종이에 X 그려 볼래?|내가 보는 동안 내 연필로 이 종이에 X 그려 줄래?',
+'x 조금.|x 좀 먹어 봐.|x 좀 드셔 보세요.|x 좀 맛봐도 돼요?|x 조금만 맛봐도 돼요?|오늘 x 조금만 맛봐도 돼요?|오늘 x 조금 더 먹어 봐도 돼요?|점심 먹을 때 x 조금 더 먹어 봐도 돼요?|제가 점심 먹을 때 x 조금 더 먹어 봐도 돼요?|오늘 제가 점심 먹을 때 x 조금 더 먹어 봐도 돼요?|내일 학교에서 점심 먹을 때 x 조금 더 먹어 봐도 돼요?',
+'내 x.|내 파란색 x.|여기 내 x 있어.|여기 내 파란색 x 있어.|내 파란색 X 찾았어.|오늘 내 파란색 X 찾았어.|학교에서 내 파란색 X 찾았어.|오늘 학교에서 내 파란색 X 찾았어.|오늘 아침 학교에서 내 파란색 X 찾았어.|오늘 수업 전에 학교에서 내 파란색 X 찾았어.|첫 수업이 시작되기 직전에 학교에서 드디어 내 파란색 X 찾았어.',
+'x 한 마리.|X 찾아봐.|X 발견했어.|방금 X 발견했어.|방금 여기서 X 발견했어.|오늘 바로 이 근처에서 X 발견했어.|방금 그림에서 X 발견했어.|방금 이 커다란 그림에서 X 발견했어.|방금 이 커다란 그림책에서 X 발견했어.|오늘 이 커다란 그림책에서 방금 X 발견했어.|세계 곳곳의 새를 소개하는 이 커다란 그림책에서 방금 X 발견했어.',
+'그 x.|x에 가 봐.|x에 한번 가 보세요.|우리 x에 가 보자.|우리 x에 가 봐도 돼요?|우리 x에 가도 돼요?|오늘 우리 x에 가도 돼요?|오늘 우리 함께 x에 가도 돼요?|오늘 아침 먹고 우리 x에 가도 돼요?|오늘 아침 먹고 우리 함께 x에 가도 돼요?|오늘 아침밥을 다 먹고 우리 함께 x에 가도 돼요?',
+'X 골라 봐.|오늘은 X 골라 봐.|나는 X 고를래.|나는 Y 제일 좋아.|나는 Y 가장 마음에 들어.|이 그림에는 Y 마음에 들어.|오늘 이 그림에는 Y 마음에 들어.|그림 속 하늘에는 Y 마음에 들어.|이 그림의 하늘은 x으로 칠할까 해.|다음 그림의 하늘은 x으로 칠할까 해.|다음에 우리 집을 그릴 때는 하늘을 x으로 칠해 볼까 해.',
+'내 x.|나만의 x.|내 X 챙겨 줘.|내 X 챙겨 주세요.|오늘 내 X 챙겨 주세요.|나 대신 내 X 챙겨 주세요.|내 가방에 내 X 넣어 주세요.|오늘 내 가방에 내 X 넣어 주세요.|오늘 내 작은 가방에 내 X 넣어 주세요.|점심 전에 내 작은 가방에 내 X 넣어 주세요.|오늘 아침 집을 나서기 전에 내 작은 가방에 내 X 넣어 주세요.',
+'x 한 마리.|봐, x 한 마리야.|저건 x 한 마리야.|나는 X 알아볼 수 있어.|이제 나는 X 알아볼 수 있어.|나는 보기만 해도 X 알아볼 수 있어.|나는 책에서 X 알아볼 수 있어.|나는 내 새 책에서 X 알아볼 수 있어.|나는 내 새 그림책에서 X 알아볼 수 있어.|나는 바다에 관한 내 새 책에서 X 알아볼 수 있어.|나는 바닷속 생물을 소개하는 내 새 그림책에서 벌써 X 알아볼 수 있어.'];
+const verbs='점프해|한 발로 뛰어|깡충깡충 뛰어|달려|걸어|춤춰|행진해|기어가|빙글 돌아|기지개를 켜|손을 흔들어|손뼉을 쳐|고개를 끄덕여|눈을 깜빡여|미소 지어|웃어|노래해|흥얼거려|수영해|스케이트를 타|스키를 타|노를 저어|올라가|그네를 타|미끄러져|굴러|발로 차|던져|받아|고개 숙여 인사해|몸을 돌려|발끝으로 걸어|조깅해'.split('|');
+const abilities='점프할|한 발로 뛸|깡충깡충 뛸|달릴|걸을|춤출|행진할|기어갈|빙글 돌|기지개를 켤|손을 흔들|손뼉을 칠|고개를 끄덕일|눈을 깜빡일|미소 지을|웃을|노래할|흥얼거릴|수영할|스케이트를 탈|스키를 탈|노를 저을|올라갈|그네를 탈|미끄러질|구를|발로 찰|던질|받을|고개 숙여 인사할|몸을 돌릴|발끝으로 걸을|조깅할'.split('|');
+function meanings(d){if(d<=2)return koSpecial[d-1].split('|');const g=(d-3)%11,i=Math.floor((d-3)/11),word=vocab[g].split(' ')[i],final=(word.charCodeAt(word.length-1)-44032)%28;
+if(g===10){const v=verbs[i],a=abilities[i];return [word,'우리는 '+v+'.','우리는 '+a+' 수 있어.',...['우리','우리 같이','오늘 우리 같이','오늘 우리 다시 같이','우리 같이 한 번 더','우리 같이 딱 한 번만 더','오늘 우리 같이 딱 한 번만 더','저녁 먹기 전에 우리 같이 딱 한 번만 더','저녁 먹으러 집에 돌아가기 전에 우리 같이 딱 한 번만 더'].map(p=>p+' '+v+'도 돼요?')]}
+return [word,...frames[g].split('|').map(s=>s.replace(/x으로/g,word+(final&&final!==8?'으로':'로')).replace(/X/g,word+(final?'을':'를')).replace(/Y/g,word+(final?'이':'가')).replace(/x/g,word))]}
+
+const jaFirst=[
+'水。|お水を少し。|お水を少しください。|冷たいお水をください。|冷たいお水を少しください。|お水を飲んでもいい？|お水を少し飲んでもいい？|冷たいお水を少し飲んでもいい？|冷たいお水を少しもらえますか？|お母さん、冷たいお水を少しもらえる？|お母さん、出かける前に冷たいお水を少し飲んでもいい？|お母さん、サッカーの練習に出かける前に、冷たいお水を少しもらえる？',
+'助け。|助けてください。|助けが必要です。|少し手を貸してください。|探しているものがあるので、手を貸してください。|道が分からないので、教えてください。|帰り道を教えてください。|そこへ戻る道を教えてください。|ホテルへ戻る道を教えてください。|私たちのホテルへ戻る道を教えてもらえますか？|私たちが泊まったホテルへ戻る道を教えてください。|家族が泊まっているホテルへ戻る道を教えてください。'];
+const jaWords=[
+'りんご 桃 プラム 梨 バナナ マンゴー オレンジ あんず ネクタリン キウイ メロン パパイヤ いちじく レモン ライム さくらんぼ デーツ ぶどう いちご ブルーベリー ブラックベリー ラズベリー クランベリー パイナップル ざくろ ココナッツ 柿 グアバ グレープフルーツ タンジェリン クレメンティン マンダリン アボカド',
+'キツネ クマ オオカミ フクロウ ウサギ リス シカ ヘラジカ アライグマ カワウソ ビーバー アナグマ ハリネズミ モグラ コウモリ ネズミ ワピチ バイソン オオヤマネコ ノウサギ イタチ スカンク ヤマアラシ シマリス オポッサム マーモット オコジョ クズリ コヨーテ ボブキャット ピューマ ハタネズミ トガリネズミ',
+'船 お城 塔 家 橋 電車 バス トラック 飛行機 ロケット 風船 たこ 王冠 椅子 テーブル カップ お椀 スプーン フォーク お皿 時計 ランプ 靴 靴下 帽子 マフラー コート ワンピース シャツ スカート ブーツ 手袋 指輪',
+'ご飯 スープ パスタ パン チーズ ヨーグルト オートミール シリアル トースト バター はちみつ ジャム ポップコーン プリン チョコレート サルサソース フムス クスクス キヌア おかゆ 豆腐 ほうれん草 ブロッコリー キャベツ レタス セロリ とうもろこし カボチャ ケール パセリ バジル ショウガ ニンニク',
+'鉛筆 ペン クレヨン マーカー 定規 ノート 消しゴム バインダー ファイル 筆 スタンプ ステンシル シール 封筒 はがき しおり クリップボード カレンダー 日記帳 メモ帳 蛍光ペン 鉛筆削り 電卓 ホチキス イーゼル スケッチブック 絵筆 コンパス 磁石 地図 図表 ラベル ポスター',
+'コマドリ スズメ フィンチ ハクチョウ ガチョウ カモ カモメ ワシ タカ ハヤブサ サギ ツル コウノトリ オウム ハト キジバト カラス ワタリガラス ツグミ ムシクイ ミソサザイ ツバメ アマツバメ ニシツノメドリ ペンギン ペリカン フラミンゴ オオハシ クジャク 七面鳥 ウズラ キジ カワセミ',
+'公園 図書館 パン屋 博物館 動物園 水族館 海辺 湖 プール 遊び場 庭 市場 農場 駅 港 空港 劇場 スタジアム 学校 体育館 スケート場 ショッピングモール 本屋 カフェ レストラン ホテル キャンプ場 滝 池 桟橋 広場 いくつかの遊び場 船着き場',
+'赤 青 緑 黄色 紫 オレンジ色 ピンク 茶色 灰色 白 黒 金色 銀色 すみれ色 藍色 青緑色 ターコイズブルー 紺色 サンゴ色 桃色 ライラック色 ラベンダー色 ミント色 ワイン色 赤茶色 ベージュ 象牙色 クリーム色 青銅色 銅色 マゼンタ 深紅 朱色',
+'タオル 水筒 水着 くし 歯ブラシ ジャケット セーター レインコート 傘 毛布 枕 財布 携帯電話 充電器 カメラ 懐中電灯 笛 方位磁針 ロープ マフラー 帽子 ベスト ポンチョ 絆創膏 チケット パスポート 鍵 腕時計 ブレスレット ネックレス マスク うちわ ポーチ',
+'クジラ イルカ サメ カメ アザラシ セイウチ イカ タコ カニ ロブスター 二枚貝 カキ ムール貝 ホタテ エビ クルマエビ クラゲ ヒトデ タツノオトシゴ アカエイ マンタ ウナギ マグロ タラ サケ ニシン イワシ カタクチイワシ カレイ オヒョウ メカジキ マカジキ オニカマス'];
+const jaFrames=[
+'xを一つ|見て、xだよ|xが一つ見えるよ|xを一つ持っているよ|ここにxが一つあるよ|今日はxを一つ持ってきたよ|分けて食べようと思って、xを一つ持ってきたよ|今日は分けて食べようと思って、xを一つ持ってきたよ|君と分けて食べようと思って、xを一つ持ってきたよ|今日は君と分けて食べようと思って、xを一つ持ってきたよ|お昼ご飯を食べ終わったら君と分けて食べようと思って、xを一つ持ってきたよ',
+'xがいる|見て、xだよ|あそこにxがいるよ|xが見えるよ|外にxが見えるよ|向こうにxが見えるよ|木のそばにxが見えるよ|あの背の高い木のそばにxが見えるよ|あの背の高い木のそばでxが動いているのが見えるよ|あの背の高い木のそばでxが静かに動いているのが見えるよ|ここから、外のあの背の高い木のそばでxが静かに動いているのが見えるよ',
+'xを一つ|xを描いて|xを描いてください|xを描いてくれる？|ここにxを描いてくれる？|私のためにxを描いてくれる？|紙にxを描いてくれる？|この紙にxを描いてくれる？|まずこの紙にxを描いてくれる？|一緒にこの紙にxを描いてくれる？|私が見ている間に、私の鉛筆でこの紙にxを描いてくれる？',
+'xを少し|xを少し味見してみて|xを少し味見してみてください|xを味見してもいい？|xをちょっとだけ味見してもいい？|今日、xをちょっとだけ味見してもいい？|今日、xをもう少し食べてもいい？|お昼にxをもう少し食べてもいい？|自分のお昼ご飯と一緒にxをもう少し食べてもいい？|今日のお昼ご飯と一緒にxをもう少し食べてもいい？|明日、学校でお昼ご飯を食べるときに、xをもう少し食べてもいい？',
+'私のx|私の青いx|ここに私のxがあるよ|ここに私の青いxがあるよ|私の青いxが見つかったよ|今日、私の青いxが見つかったよ|学校で私の青いxが見つかったよ|今日、学校で私の青いxが見つかったよ|今朝、学校で私の青いxが見つかったよ|今日、授業の前に学校で私の青いxが見つかったよ|最初の授業が始まる直前に、学校でやっと私の青いxが見つかったよ',
+'xが一羽|xを見つけてみて|xを見つけたよ|たった今、xを見つけたよ|たった今、ここでxを見つけたよ|今日、すぐ近くでxを見つけたよ|たった今、絵の中にxを見つけたよ|たった今、この大きな絵の中にxを見つけたよ|たった今、この大きな絵本の中にxを見つけたよ|今日、この大きな絵本の中に、たった今xを見つけたよ|世界中の鳥を紹介するこの大きな絵本の中に、たった今xを見つけたよ',
+'あのx|xに行ってみて|xに行ってみてください|xに行ってみよう|xに行ってみてもいい？|xに行ってもいい？|今日、xに行ってもいい？|今日、一緒にxに行ってもいい？|今日、朝ご飯のあとでxに行ってもいい？|今日、朝ご飯のあとで一緒にxに行ってもいい？|今朝、朝ご飯を食べ終わったら、一緒にxに行ってもいい？',
+'xを選んで|今日はxを選んで|私はxを選ぶよ|私はxが一番好き|私が一番気に入っているのはxだよ|この絵にはxがいいな|今日のこの絵にはxがいいな|絵の中の空にはxがいいな|この絵の空はxで塗ろうかな|次の絵の空はxで塗ろうかな|次にうちの絵を描くときは、空をxで塗ってみようかな',
+'私のx|私専用のx|私のxを用意して|私のxを用意してください|今日、私のxを用意してください|私の代わりにxを用意してください|私のかばんにxを入れてください|今日、私のかばんにxを入れてください|今日、私の小さなかばんにxを入れてください|お昼の前に、私の小さなかばんにxを入れてください|今朝、家を出る前に、私の小さなかばんにxを入れてください',
+'xがいる|見て、xだよ|あれはxだよ|私はxを見分けられるよ|もうxを見分けられるよ|見るだけでxだと分かるよ|本の中のxを見分けられるよ|私の新しい本の中のxを見分けられるよ|私の新しい絵本の中のxを見分けられるよ|海についての私の新しい本の中で、xを見分けられるよ|海の生き物を紹介する私の新しい絵本の中で、もうxを見分けられるよ'];
+const actions='ジャンプする 片足で跳ぶ スキップする 走る 歩く 踊る 行進する はう くるりと回る 伸びをする 手を振る 手をたたく うなずく まばたきする ほほえむ 笑う 歌う 鼻歌を歌う 泳ぐ スケートをする スキーをする パドルでこぐ よじ登る ブランコに乗る 滑る 転がる 蹴る 投げる 受け取る おじぎする 振り向く つま先で歩く ジョギングする'.split(' ');
+const te='ジャンプして 片足で跳んで スキップして 走って 歩いて 踊って 行進して はって くるりと回って 伸びをして 手を振って 手をたたいて うなずいて まばたきして ほほえんで 笑って 歌って 鼻歌を歌って 泳いで スケートをして スキーをして パドルでこいで よじ登って ブランコに乗って 滑って 転がって 蹴って 投げて 受け取って おじぎして 振り向いて つま先で歩いて ジョギングして'.split(' ');
+function japanese(d){
+ if(d<=2)return jaFirst[d-1].split('|');
+ const g=(d-3)%11,i=Math.floor((d-3)/11);
+ if(g===10)return [actions[i]+'。','私たちは'+actions[i]+'。','私たちは'+actions[i]+'ことができるよ。',...['','一緒に','今日、一緒に','今日また一緒に','もう一回一緒に','あと一回だけ一緒に','今日、あと一回だけ一緒に','夕ご飯の前に、あと一回だけ一緒に','夕ご飯を食べに家に帰る前に、あと一回だけ一緒に'].map(p=>p+te[i]+'もいい？')];
+ const word=jaWords[g].split(' ')[i];
+ return [word+'。',...jaFrames[g].split('|').map(s=>s.replaceAll('x',word)+(s.endsWith('？')?'':'。'))]
+}
+
+const isJa=/^\/ja\/?$/.test(location.pathname);
+const language=isJa?'일본어':'영어', target=isJa?'ja':'en';
+function lesson(d){const set=setFor(d);return isJa?{topic:set.topic,lines:japanese(d)}:set}
+const el=id=>document.getElementById(id);
+const kst=()=>Math.floor((Date.now()+9*3600000)/86400000);
+let first=kst();try{const key='chagok-ladder-start-v1',n=Number(localStorage.getItem(key));if(Number.isInteger(n)&&n>0&&n<=first)first=n;localStorage.setItem(key,String(first))}catch{}
+const currentDay=()=>1+(kst()-first)%365;
+let day=currentDay(),set=lesson(day),step=0,round=1,running=false,token=0,timer,utterance;
+let phase=0;
+document.title='차곡차곡 365 · '+language+' 한 손 라디오';
+el('line').lang=target;el('list').lang=target;
+if(isJa)el('fullCourseLink').href='/ja?full=1';
+el('status').textContent=language+' → 한국어 뜻 → '+language;
+
+// Injected after the existing day/step/round/phase declarations; no manuscript is duplicated.
+const boraVersion = 'chagok-bora-365-48k-v1-20261129';
+const boraSentencesSHA = '385462b82b404579341dae968486f288ec87ca29b29461eafb1cb8348a065325';
+const boraAudio = new Audio();
+boraAudio.preload = 'auto';
+boraAudio.hidden = true;
+boraAudio.setAttribute('playsinline', '');
+document.body.appendChild(boraAudio);
+let boraContext, boraDecodedDay, boraController, boraUnlockURL, watchdog;
+
+// Phrase-aligned Korean reading aids. The original manuscript remains the source of truth.
+// A pair is [original English phrase, Korean meaning in English reading order].
+const radioEnSpecial = [
+  [
+    'Water.~물.',
+    'Some water.~물 조금.',
+    'Some water,~물 조금을|please.~부탁해요.',
+    'Cold water,~차가운 물을|please.~부탁해요.',
+    'Some cold water,~차가운 물 조금을|please.~부탁해요.',
+    'Can I have~제가 받아도 될까요?|water?~물을?',
+    'Can I have~제가 받아도 될까요?|some water?~물 조금을?',
+    'Can I have~제가 받아도 될까요?|some cold water?~차가운 물 조금을?',
+    'Can I have~제가 받을 수 있을까요?|some cold water,~차가운 물 조금을|please?~부탁드려요?',
+    'Mom,~엄마,|can I have~제가 받을 수 있을까요?|some cold water,~차가운 물 조금을|please?~부탁드려요?',
+    'Mom,~엄마,|can I have~제가 받아도 될까요?|some cold water~차가운 물 조금을|before we leave?~우리가 출발하기 전에?',
+    'Mom,~엄마,|can I have~제가 받을 수 있을까요?|some cold water,~차가운 물 조금을|please,~부탁드려요,|before we leave~우리가 출발하기 전에|for soccer practice?~축구 연습을 하러?'
+  ],
+  [
+    'Help.~도움.',
+    'Help,~도와주세요,|please.~부탁해요.',
+    'I need help.~저는 도움이 필요해요.',
+    'I need some help.~저는 도움이 좀 필요해요.',
+    'I need help~저는 도움이 필요해요|finding something.~무언가를 찾는 데.',
+    'I need help~저는 도움이 필요해요|finding my way.~제 길을 찾는 데.',
+    'I need help~저는 도움이 필요해요|finding my way back.~돌아가는 길을 찾는 데.',
+    'I need help~저는 도움이 필요해요|finding my way back~돌아가는 길을 찾는 데|there.~그곳으로.',
+    'I need help~저는 도움이 필요해요|finding my way back~돌아가는 길을 찾는 데|to the hotel.~그 호텔로.',
+    'I need help~저는 도움이 필요해요|finding my way back~돌아가는 길을 찾는 데|to our hotel,~저희 호텔로|please.~부탁해요.',
+    'I need help~저는 도움이 필요해요|finding my way back~돌아가는 길을 찾는 데|to the hotel~그 호텔로|where we stayed.~우리가 묵었던.',
+    'I need help~저는 도움이 필요해요|finding my way back~돌아가는 길을 찾는 데|to the hotel~그 호텔로|where my family~제 가족이 그곳에서|is staying.~묵고 있는.'
+  ]
+];
+
+// Entries follow the twelve existing English frames, including the unused frame 11.
+// Placeholders stay within noun phrases so articles and nouns wrap together.
+const radioEnFrames = [
+  [
+    'A~{n}',
+    'Look,~봐,|A~{n}',
+    'I see~내 눈에 보여|A~{s}',
+    'I have~나는 가지고 있어|A~{o}',
+    'I have~나는 가지고 있어|A~{o}|here~여기에',
+    'I brought~나는 가져왔어|A~{o}|today~오늘',
+    'I brought~나는 가져왔어|A~{o}|to share~나눠 먹으려고',
+    'I brought~나는 가져왔어|A~{o}|to share~나눠 먹으려고|today~오늘',
+    'I brought~나는 가져왔어|A~{o}|to share~나눠 먹으려고|with you~너와',
+    'I brought~나는 가져왔어|A~{o}|to share~나눠 먹으려고|with you~너와|today~오늘',
+    'I brought~나는 가져왔어|A~{o}|to share~나눠 먹으려고|with you~너와|after lunch~점심 식사 후에',
+    'I brought~나는 가져왔어|A~{o}|to share~나눠 먹으려고|with you~너와|after we finish eating~우리가 다 먹은 뒤에|our lunch~우리 점심을'
+  ],
+  [
+    'A~{n}',
+    'Look,~봐,|A~{n}',
+    'There is~있어|A~{s}',
+    'I can see~나는 볼 수 있어|A~{o}',
+    'I can see~나는 볼 수 있어|A~{o}|outside~밖에',
+    'I can see~나는 볼 수 있어|A~{o}|over there~저쪽에',
+    'I can see~나는 볼 수 있어|A~{o}|near the trees~나무들 근처에',
+    'I can see~나는 볼 수 있어|A~{o}|near those tall trees~저 키 큰 나무들 근처에',
+    'I can see~나는 볼 수 있어|A~{s}|moving~움직이는 것을|near those tall trees~저 키 큰 나무들 근처에서',
+    'I can see~나는 볼 수 있어|A~{s}|moving quietly~조용히 움직이는 것을|near those tall trees~저 키 큰 나무들 근처에서',
+    'I can see~나는 볼 수 있어|A~{s}|moving quietly~조용히 움직이는 것을|near those tall trees~저 키 큰 나무들 근처에서|outside~밖에',
+    'From here,~여기에서,|I can see~나는 볼 수 있어|A~{s}|moving quietly~조용히 움직이는 것을|near those tall trees~저 키 큰 나무들 근처에서|outside~밖에'
+  ],
+  [
+    'A~{n}',
+    'Draw~그려 봐|A~{o}',
+    'Please draw~그려 주세요|A~{o}',
+    'Can you draw~그려 줄래?|A~{o}',
+    'Can you draw~그려 줄래?|A~{o}|here~여기에',
+    'Can you draw~그려 줄래?|A~{o}|for me~나를 위해',
+    'Can you draw~그려 줄래?|A~{o}|on paper~종이에',
+    'Can you draw~그려 줄래?|A~{o}|on this paper~이 종이에',
+    'Can you draw~그려 줄래?|A~{o}|on this paper~이 종이에|first~먼저',
+    'Can you draw~그려 줄래?|A~{o}|on this paper~이 종이에|with me~나와 함께',
+    'Can you draw~그려 줄래?|A~{o}|on this paper~이 종이에|with my pencil~내 연필로',
+    'Can you draw~그려 줄래?|A~{o}|on this paper~이 종이에|with my pencil~내 연필로|while I watch~내가 보는 동안'
+  ],
+  [
+    'Some x~{n} 조금',
+    'Try~맛봐|some x~{o} 조금',
+    'Please try~맛봐 주세요|some x~{o} 조금',
+    'May I try~제가 맛봐도 될까요?|some x~{o} 조금',
+    'May I try~제가 맛봐도 될까요?|a little x~{o} 조금만',
+    'May I try~제가 맛봐도 될까요?|a little x~{o} 조금만|today~오늘',
+    'May I try~제가 맛봐도 될까요?|a little more x~{o} 조금 더|today~오늘',
+    'May I try~제가 맛봐도 될까요?|a little more x~{o} 조금 더|with lunch~점심 식사와 함께',
+    'May I try~제가 맛봐도 될까요?|a little more x~{o} 조금 더|with my lunch~제 점심 식사와 함께',
+    'May I try~제가 맛봐도 될까요?|a little more x~{o} 조금 더|with my lunch~제 점심 식사와 함께|today~오늘',
+    'May I try~제가 맛봐도 될까요?|a little more x~{o} 조금 더|with my lunch~제 점심 식사와 함께|at school~학교에서',
+    'May I try~제가 맛봐도 될까요?|a little more x~{o} 조금 더|with my lunch~제 점심 식사와 함께|at school~학교에서|tomorrow~내일'
+  ],
+  [
+    'My x~내 {n}',
+    'My blue x~내 파란색 {n}',
+    'Here is~여기 있어|my x~내 {s}',
+    'Here is~여기 있어|my blue x~내 파란색 {s}',
+    'I found~나는 찾았어|my blue x~내 파란색 {o}',
+    'I found~나는 찾았어|my blue x~내 파란색 {o}|today~오늘',
+    'I found~나는 찾았어|my blue x~내 파란색 {o}|at school~학교에서',
+    'I found~나는 찾았어|my blue x~내 파란색 {o}|at school~학교에서|today~오늘',
+    'I found~나는 찾았어|my blue x~내 파란색 {o}|at school~학교에서|this morning~오늘 아침에',
+    'I found~나는 찾았어|my blue x~내 파란색 {o}|at school~학교에서|before class~수업 전에|today~오늘',
+    'I found~나는 찾았어|my blue x~내 파란색 {o}|at school~학교에서|before our class started~우리 수업이 시작되기 전에',
+    'I finally found~나는 드디어 찾았어|my blue x~내 파란색 {o}|at school~학교에서|just before~바로 직전에|our first class started~우리 첫 수업이 시작되기'
+  ],
+  [
+    'A~{n}',
+    'Spot~찾아봐|A~{o}',
+    'I spotted~나는 발견했어|A~{o}',
+    'I just spotted~나는 방금 발견했어|A~{o}',
+    'I just spotted~나는 방금 발견했어|A~{o}|here~여기서',
+    'I just spotted~나는 방금 발견했어|A~{o}|nearby~근처에서|today~오늘',
+    'I just spotted~나는 방금 발견했어|A~{o}|in the picture~그 그림에서',
+    'I just spotted~나는 방금 발견했어|A~{o}|in this big picture~이 큰 그림에서',
+    'I just spotted~나는 방금 발견했어|A~{o}|in this big picture book~이 큰 그림책에서',
+    'I just spotted~나는 방금 발견했어|A~{o}|in this big picture book~이 큰 그림책에서|today~오늘',
+    'I just spotted~나는 방금 발견했어|A~{o}|in this big picture book~이 큰 그림책에서|about birds~새에 관한',
+    'I just spotted~나는 방금 발견했어|A~{o}|in this big picture book~이 큰 그림책에서|about birds~새에 관한|from around the world~세계 곳곳에서 온'
+  ],
+  [
+    'The x~그 {n}',
+    'Visit~가 봐|the x~그 {n}에',
+    'Please visit~가 보세요|the x~그 {n}에',
+    'Let us visit~우리 가 보자|the x~그 {n}에',
+    'Can we visit~우리 가 봐도 될까요?|the x~그 {n}에',
+    'Can we go~우리 가도 될까요?|to the x~그 {n}에',
+    'Can we go~우리 가도 될까요?|to the x~그 {n}에|today~오늘',
+    'Can we go~우리 가도 될까요?|to the x~그 {n}에|together~함께|today~오늘',
+    'Can we go~우리 가도 될까요?|to the x~그 {n}에|after breakfast~아침 식사 후에|today~오늘',
+    'Can we go~우리 가도 될까요?|to the x~그 {n}에|together~함께|after breakfast~아침 식사 후에|today~오늘',
+    'Can we go~우리 가도 될까요?|to the x~그 {n}에|together~함께|after we finish breakfast~우리가 아침 식사를 마친 뒤에',
+    'Can we go~우리 가도 될까요?|to the x~그 {n}에|together~함께|after we finish eating~우리가 다 먹은 뒤에|breakfast~아침밥을|this morning~오늘 아침에'
+  ],
+  [
+    'Choose~골라 봐|x~{o}',
+    'Choose~골라 봐|x~{o}|today~오늘',
+    'I choose~나는 고를래|x~{o}',
+    'I like~나는 좋아해|x~{o}|best~제일',
+    'I like~나는 좋아해|x~{o}|the best~가장',
+    'I like~나는 좋아해|x~{o}|for this picture~이 그림에 쓸 색으로',
+    'I like~나는 좋아해|x~{o}|for this picture~이 그림에 쓸 색으로|today~오늘',
+    'I like~나는 좋아해|x~{o}|for the sky~하늘을 칠할 색으로|in pictures~그림 속의',
+    'I might use~나는 써 볼까 해|x~{o}|for the sky~하늘을 칠하는 데|in this picture~이 그림 속의',
+    'I might use~나는 써 볼까 해|x~{o}|for the sky~하늘을 칠하는 데|in my next picture~내 다음 그림 속의',
+    'I might use~나는 써 볼까 해|x~{o}|for the sky~하늘을 칠하는 데|in my next picture~내 다음 그림 속의|too~또',
+    'I think~내 생각에는|I might use~나는 써 볼까 해|x~{o}|for the sky~하늘을 칠하는 데|in my next picture~내 다음 그림 속의|of home~우리 집을 그린'
+  ],
+  [
+    'My x~내 {n}',
+    'My own x~나만의 {n}',
+    'Pack~챙겨 줘|my x~내 {o}',
+    'Please pack~챙겨 주세요|my x~내 {o}',
+    'Please pack~챙겨 주세요|my x~내 {o}|today~오늘',
+    'Please pack~챙겨 주세요|my x~내 {o}|for me~나를 위해',
+    'Please pack~넣어 주세요|my x~내 {o}|in my bag~내 가방에',
+    'Please pack~넣어 주세요|my x~내 {o}|in my bag~내 가방에|today~오늘',
+    'Please pack~넣어 주세요|my x~내 {o}|in my little bag~내 작은 가방에|today~오늘',
+    'Please pack~넣어 주세요|my x~내 {o}|in my little bag~내 작은 가방에|before lunch~점심 식사 전에',
+    'Please pack~넣어 주세요|my x~내 {o}|in my little bag~내 작은 가방에|before we leave~우리가 출발하기 전에',
+    'Please pack~넣어 주세요|my x~내 {o}|in my little bag~내 작은 가방에|before we leave~우리가 떠나기 전에|the house~집을|this morning~오늘 아침에'
+  ],
+  [
+    'A~{n}',
+    'Look,~봐,|A~{n}',
+    'That is~저것은|A~{c}',
+    'I can identify~나는 알아볼 수 있어|A~{o}',
+    'I can identify~나는 알아볼 수 있어|A~{o}|now~이제',
+    'I can identify~나는 알아볼 수 있어|A~{o}|by sight~보는 것만으로',
+    'I can identify~나는 알아볼 수 있어|A~{o}|in a book~책에서',
+    'I can identify~나는 알아볼 수 있어|A~{o}|in my new book~내 새 책에서',
+    'I can identify~나는 알아볼 수 있어|A~{o}|in my new picture book~내 새 그림책에서',
+    'I can identify~나는 알아볼 수 있어|A~{o}|in my new book~내 새 책에서|about the sea~바다에 관한',
+    'I can already identify~나는 이미 알아볼 수 있어|A~{o}|in my new book~내 새 책에서|about the sea~바다에 관한',
+    'I can already identify~나는 이미 알아볼 수 있어|A~{o}|in my new picture book~내 새 그림책에서|about life in the sea~바닷속 생물에 관한'
+  ],
+  [
+    'We x~우리는 {v}',
+    'We can x~우리는 {a} 수 있어',
+    'Can we x~우리 {v}도 될까요?',
+    'Can we x~우리 {v}도 될까요?|together~함께',
+    'Can we x~우리 {v}도 될까요?|together~함께|today~오늘',
+    'Can we x~우리 {v}도 될까요?|together~함께|again~다시|today~오늘',
+    'Can we x~우리 {v}도 될까요?|together~함께|one more time~한 번 더',
+    'Can we x~우리 {v}도 될까요?|together~함께|just one more time~딱 한 번만 더',
+    'Can we x~우리 {v}도 될까요?|together~함께|just one more time~딱 한 번만 더|today~오늘',
+    'Can we x~우리 {v}도 될까요?|together~함께|just one more time~딱 한 번만 더|before dinner~저녁 식사 전에',
+    'Can we x~우리 {v}도 될까요?|together~함께|just one more time~딱 한 번만 더|before we go~우리가 가기 전에',
+    'Can we x~우리 {v}도 될까요?|together~함께|just one more time~딱 한 번만 더|before we go back home~우리가 집에 돌아가기 전에|for dinner~저녁 식사를 하러'
+  ]
+];
+
+function radioEnglishChunks(d, level) {
+  if (!Number.isInteger(d) || d < 1 || d > 365 || !Number.isInteger(level) || level < 0 || level > 11) {
+    throw new RangeError('Invalid day or step for English reading aids');
+  }
+  if (d <= 2) return radioEnSpecial[d - 1][level].split('|').map(unit => unit.split('~'));
+  const g = (d - 3) % 11, i = Math.floor((d - 3) / 11);
+  const word = groups[g][1].split(' ')[i], ko = vocab[g].split(' ')[i];
+  const final = (ko.charCodeAt(ko.length - 1) - 44032) % 28;
+  const forms = {n:ko, o:ko+(final?'을':'를'), s:ko+(final?'이':'가'), c:ko+(final?'이야':'야'), v:verbs[i], a:abilities[i]};
+  if (level === 0) return [[setFor(d).lines[0], ko]];
+  const article = (/^[aeiou]/.test(word) ? 'an ' : 'a ') + word;
+  const frame = radioEnFrames[g][level === 11 ? 11 : level - 1];
+  const chunks = frame.split('|').map(unit => {
+    const [source, gloss] = unit.split('~');
+    return [source.replace(/\bA\b/g,article).replace(/\bx\b/g,word), gloss.replace(/\{([noscva])\}/g,(_,key)=>forms[key])];
+  });
+  chunks[0][0] = chunks[0][0][0].toUpperCase() + chunks[0][0].slice(1);
+  const punctuation = /^(can|may) /i.test(chunks[0][0]) ? '?' : '.';
+  chunks[chunks.length - 1][0] += punctuation;
+  return chunks;
+}
+
+// Meaning-aligned Japanese chunks. Joining source chunks reconstructs the recorded manuscript exactly.
+// {w}: noun; {o}: object; {s}: subject; {r}: means; {c}: casual copula; {q}: quoted copula.
+const radioJaSpecials = [
+ [
+  '水。~물.',
+  'お水を~물을|少し。~조금.',
+  'お水を~물을|少し~조금|ください。~주세요.',
+  '冷たい~차가운|お水を~물을|ください。~주세요.',
+  '冷たい~차가운|お水を~물을|少し~조금|ください。~주세요.',
+  'お水を~물을|飲んでもいい？~마셔도 돼?',
+  'お水を~물을|少し~조금|飲んでもいい？~마셔도 돼?',
+  '冷たい~차가운|お水を~물을|少し~조금|飲んでもいい？~마셔도 돼?',
+  '冷たい~차가운|お水を~물을|少し~조금|もらえますか？~받을 수 있을까요?',
+  'お母さん、~엄마,|冷たい~차가운|お水を~물을|少し~조금|もらえる？~받을 수 있어?',
+  'お母さん、~엄마,|出かける前に~나가기 전에|冷たい~차가운|お水を~물을|少し~조금|飲んでもいい？~마셔도 돼?',
+  'お母さん、~엄마,|サッカーの練習に~축구 연습하러|出かける前に、~나가기 전에,|冷たい~차가운|お水を~물을|少し~조금|もらえる？~받을 수 있어?'
+ ],
+ [
+  '助け。~도움.',
+  '助けてください。~도와주세요.',
+  '助けが~도움이|必要です。~필요해요.',
+  '少し~조금|手を貸してください。~도와주세요.',
+  '探しているものが~찾고 있는 것이|あるので、~있어서,|手を貸してください。~도와주세요.',
+  '道が~길을|分からないので、~모르겠어서,|教えてください。~알려 주세요.',
+  '帰り道を~돌아가는 길을|教えてください。~알려 주세요.',
+  'そこへ~그곳으로|戻る道を~돌아가는 길을|教えてください。~알려 주세요.',
+  'ホテルへ~호텔로|戻る道を~돌아가는 길을|教えてください。~알려 주세요.',
+  '私たちの~우리의|ホテルへ~호텔로|戻る道を~돌아가는 길을|教えてもらえますか？~알려 주실 수 있나요?',
+  '私たちが~우리가|泊まったホテルへ~묵었던 호텔로|戻る道を~돌아가는 길을|教えてください。~알려 주세요.',
+  '家族が~가족이|泊まっている~묵고 있는|ホテルへ~호텔로|戻る道を~돌아가는 길을|教えてください。~알려 주세요.'
+ ]
+];
+const radioJaTemplates = [
+ [
+  'xを~{o}|一つ~하나',
+  '見て、~봐,|xだよ~{c}',
+  'xが~{s}|一つ~하나|見えるよ~보여',
+  'xを~{o}|一つ~하나|持っているよ~가지고 있어',
+  'ここに~여기에|xが~{s}|一つ~하나|あるよ~있어',
+  '今日は~오늘은|xを~{o}|一つ~하나|持ってきたよ~가져왔어',
+  '分けて~나눠서|食べようと思って、~먹으려고 생각해서,|xを~{o}|一つ~하나|持ってきたよ~가져왔어',
+  '今日は~오늘은|分けて~나눠서|食べようと思って、~먹으려고 생각해서,|xを~{o}|一つ~하나|持ってきたよ~가져왔어',
+  '君と~너와|分けて~나눠서|食べようと思って、~먹으려고 생각해서,|xを~{o}|一つ~하나|持ってきたよ~가져왔어',
+  '今日は~오늘은|君と~너와|分けて~나눠서|食べようと思って、~먹으려고 생각해서,|xを~{o}|一つ~하나|持ってきたよ~가져왔어',
+  'お昼ご飯を~점심밥을|食べ終わったら~다 먹고 나면|君と~너와|分けて~나눠서|食べようと思って、~먹으려고 생각해서,|xを~{o}|一つ~하나|持ってきたよ~가져왔어'
+ ],
+ [
+  'xが~{s}|いる~있어',
+  '見て、~봐,|xだよ~{c}',
+  'あそこに~저기에|xが~{s}|いるよ~있어',
+  'xが~{s}|見えるよ~보여',
+  '外に~밖에|xが~{s}|見えるよ~보여',
+  '向こうに~저쪽에|xが~{s}|見えるよ~보여',
+  '木のそばに~나무 곁에|xが~{s}|見えるよ~보여',
+  'あの~저|背の高い~키가 큰|木のそばに~나무 곁에|xが~{s}|見えるよ~보여',
+  'あの~저|背の高い~키가 큰|木のそばで~나무 곁에서|xが~{s}|動いているのが~움직이고 있는 게|見えるよ~보여',
+  'あの~저|背の高い~키가 큰|木のそばで~나무 곁에서|xが~{s}|静かに~조용히|動いているのが~움직이고 있는 게|見えるよ~보여',
+  'ここから、~여기에서,|外の~바깥의|あの~저|背の高い~키가 큰|木のそばで~나무 곁에서|xが~{s}|静かに~조용히|動いているのが~움직이고 있는 게|見えるよ~보여'
+ ],
+ [
+  'xを~{o}|一つ~하나',
+  'xを~{o}|描いて~그려 줘',
+  'xを~{o}|描いてください~그려 주세요',
+  'xを~{o}|描いてくれる？~그려 줄래?',
+  'ここに~여기에|xを~{o}|描いてくれる？~그려 줄래?',
+  '私のために~나를 위해|xを~{o}|描いてくれる？~그려 줄래?',
+  '紙に~종이에|xを~{o}|描いてくれる？~그려 줄래?',
+  'この紙に~이 종이에|xを~{o}|描いてくれる？~그려 줄래?',
+  'まず~먼저|この紙に~이 종이에|xを~{o}|描いてくれる？~그려 줄래?',
+  '一緒に~함께|この紙に~이 종이에|xを~{o}|描いてくれる？~그려 줄래?',
+  '私が~내가|見ている間に、~보고 있는 동안,|私の鉛筆で~내 연필로|この紙に~이 종이에|xを~{o}|描いてくれる？~그려 줄래?'
+ ],
+ [
+  'xを~{o}|少し~조금',
+  'xを~{o}|少し~조금|味見してみて~맛봐 봐',
+  'xを~{o}|少し~조금|味見してみてください~맛봐 주세요',
+  'xを~{o}|味見してもいい？~맛봐도 돼?',
+  'xを~{o}|ちょっとだけ~조금만|味見してもいい？~맛봐도 돼?',
+  '今日、~오늘,|xを~{o}|ちょっとだけ~조금만|味見してもいい？~맛봐도 돼?',
+  '今日、~오늘,|xを~{o}|もう少し~조금 더|食べてもいい？~먹어도 돼?',
+  'お昼に~점심에|xを~{o}|もう少し~조금 더|食べてもいい？~먹어도 돼?',
+  '自分の~내|お昼ご飯と一緒に~점심밥과 함께|xを~{o}|もう少し~조금 더|食べてもいい？~먹어도 돼?',
+  '今日の~오늘의|お昼ご飯と一緒に~점심밥과 함께|xを~{o}|もう少し~조금 더|食べてもいい？~먹어도 돼?',
+  '明日、~내일,|学校で~학교에서|お昼ご飯を~점심밥을|食べるときに、~먹을 때,|xを~{o}|もう少し~조금 더|食べてもいい？~먹어도 돼?'
+ ],
+ [
+  '私の~나의|x~{w}',
+  '私の~나의|青い~파란|x~{w}',
+  'ここに~여기에|私の~나의|xが~{s}|あるよ~있어',
+  'ここに~여기에|私の~나의|青い~파란|xが~{s}|あるよ~있어',
+  '私の~나의|青い~파란|xが~{s}|見つかったよ~발견됐어',
+  '今日、~오늘,|私の~나의|青い~파란|xが~{s}|見つかったよ~발견됐어',
+  '学校で~학교에서|私の~나의|青い~파란|xが~{s}|見つかったよ~발견됐어',
+  '今日、~오늘,|学校で~학교에서|私の~나의|青い~파란|xが~{s}|見つかったよ~발견됐어',
+  '今朝、~오늘 아침,|学校で~학교에서|私の~나의|青い~파란|xが~{s}|見つかったよ~발견됐어',
+  '今日、~오늘,|授業の前に~수업 전에|学校で~학교에서|私の~나의|青い~파란|xが~{s}|見つかったよ~발견됐어',
+  '最初の授業が~첫 수업이|始まる直前に、~시작되기 직전에,|学校で~학교에서|やっと~드디어|私の~나의|青い~파란|xが~{s}|見つかったよ~발견됐어'
+ ],
+ [
+  'xが~{s}|一羽~한 마리',
+  'xを~{o}|見つけてみて~찾아봐',
+  'xを~{o}|見つけたよ~발견했어',
+  'たった今、~바로 지금,|xを~{o}|見つけたよ~발견했어',
+  'たった今、~바로 지금,|ここで~여기서|xを~{o}|見つけたよ~발견했어',
+  '今日、~오늘,|すぐ近くで~바로 근처에서|xを~{o}|見つけたよ~발견했어',
+  'たった今、~바로 지금,|絵の中に~그림 속에서|xを~{o}|見つけたよ~발견했어',
+  'たった今、~바로 지금,|この大きな~이 커다란|絵の中に~그림 속에서|xを~{o}|見つけたよ~발견했어',
+  'たった今、~바로 지금,|この大きな~이 커다란|絵本の中に~그림책 속에서|xを~{o}|見つけたよ~발견했어',
+  '今日、~오늘,|この大きな~이 커다란|絵本の中に、~그림책 속에서,|たった今~바로 지금|xを~{o}|見つけたよ~발견했어',
+  '世界中の鳥を~전 세계의 새를|紹介する~소개하는|この大きな~이 커다란|絵本の中に、~그림책 속에서,|たった今~바로 지금|xを~{o}|見つけたよ~발견했어'
+ ],
+ [
+  'あの~저|x~{w}',
+  'xに~{w}에|行ってみて~가 봐',
+  'xに~{w}에|行ってみてください~가 보세요',
+  'xに~{w}에|行ってみよう~가 보자',
+  'xに~{w}에|行ってみてもいい？~가 봐도 돼?',
+  'xに~{w}에|行ってもいい？~가도 돼?',
+  '今日、~오늘,|xに~{w}에|行ってもいい？~가도 돼?',
+  '今日、~오늘,|一緒に~함께|xに~{w}에|行ってもいい？~가도 돼?',
+  '今日、~오늘,|朝ご飯のあとで~아침밥을 먹은 뒤에|xに~{w}에|行ってもいい？~가도 돼?',
+  '今日、~오늘,|朝ご飯のあとで~아침밥을 먹은 뒤에|一緒に~함께|xに~{w}에|行ってもいい？~가도 돼?',
+  '今朝、~오늘 아침,|朝ご飯を~아침밥을|食べ終わったら、~다 먹고 나면,|一緒に~함께|xに~{w}에|行ってもいい？~가도 돼?'
+ ],
+ [
+  'xを~{o}|選んで~골라 줘',
+  '今日は~오늘은|xを~{o}|選んで~골라 줘',
+  '私は~나는|xを~{o}|選ぶよ~고를게',
+  '私は~나는|xが~{s}|一番好き~가장 좋아',
+  '私が~내가|一番~가장|気に入っているのは~마음에 들어 하는 건|xだよ~{c}',
+  'この絵には~이 그림에는|xが~{s}|いいな~좋겠다',
+  '今日の~오늘의|この絵には~이 그림에는|xが~{s}|いいな~좋겠다',
+  '絵の中の~그림 속의|空には~하늘에는|xが~{s}|いいな~좋겠다',
+  'この絵の~이 그림의|空は~하늘은|xで~{r}|塗ろうかな~칠할까',
+  '次の絵の~다음 그림의|空は~하늘은|xで~{r}|塗ろうかな~칠할까',
+  '次に~다음에|うちの絵を~우리 집 그림을|描くときは、~그릴 때는,|空を~하늘을|xで~{r}|塗ってみようかな~칠해 볼까'
+ ],
+ [
+  '私の~나의|x~{w}',
+  '私専用の~나만 쓰는|x~{w}',
+  '私の~나의|xを~{o}|用意して~준비해 줘',
+  '私の~나의|xを~{o}|用意してください~준비해 주세요',
+  '今日、~오늘,|私の~나의|xを~{o}|用意してください~준비해 주세요',
+  '私の代わりに~나 대신|xを~{o}|用意してください~준비해 주세요',
+  '私のかばんに~내 가방에|xを~{o}|入れてください~넣어 주세요',
+  '今日、~오늘,|私のかばんに~내 가방에|xを~{o}|入れてください~넣어 주세요',
+  '今日、~오늘,|私の小さなかばんに~내 작은 가방에|xを~{o}|入れてください~넣어 주세요',
+  'お昼の前に、~점심 전에,|私の小さなかばんに~내 작은 가방에|xを~{o}|入れてください~넣어 주세요',
+  '今朝、~오늘 아침,|家を出る前に、~집을 나서기 전에,|私の小さなかばんに~내 작은 가방에|xを~{o}|入れてください~넣어 주세요'
+ ],
+ [
+  'xが~{s}|いる~있어',
+  '見て、~봐,|xだよ~{c}',
+  'あれは~저것은|xだよ~{c}',
+  '私は~나는|xを~{o}|見分けられるよ~구별할 수 있어',
+  'もう~이미|xを~{o}|見分けられるよ~구별할 수 있어',
+  '見るだけで~보기만 해도|xだと~{q}|分かるよ~알 수 있어',
+  '本の中の~책 속의|xを~{o}|見分けられるよ~구별할 수 있어',
+  '私の~나의|新しい~새로운|本の中の~책 속의|xを~{o}|見分けられるよ~구별할 수 있어',
+  '私の~나의|新しい~새로운|絵本の中の~그림책 속의|xを~{o}|見分けられるよ~구별할 수 있어',
+  '海についての~바다에 관한|私の~나의|新しい~새로운|本の中で、~책 속에서,|xを~{o}|見分けられるよ~구별할 수 있어',
+  '海の生き物を~바다의 생물을|紹介する~소개하는|私の~나의|新しい~새로운|絵本の中で、~그림책 속에서,|もう~이미|xを~{o}|見分けられるよ~구별할 수 있어'
+ ]
+];
+const radioJaActionPrefixes = [
+ '',
+ '一緒に~함께',
+ '今日、~오늘,|一緒に~함께',
+ '今日~오늘|また~다시|一緒に~함께',
+ 'もう一回~한 번 더|一緒に~함께',
+ 'あと一回だけ~딱 한 번만 더|一緒に~함께',
+ '今日、~오늘,|あと一回だけ~딱 한 번만 더|一緒に~함께',
+ '夕ご飯の前に、~저녁밥 먹기 전에,|あと一回だけ~딱 한 번만 더|一緒に~함께',
+ '夕ご飯を食べに~저녁밥 먹으러|家に帰る前に、~집에 돌아가기 전에,|あと一回だけ~딱 한 번만 더|一緒に~함께'
+];
+function radioJaParse(spec) { return spec ? spec.split('|').map(pair => pair.split('~')) : []; }
+function radioJapaneseChunks(d, level) {
+ if (!Number.isInteger(d) || d < 1 || d > 365 || !Number.isInteger(level) || level < 0 || level > 11) throw new RangeError('Invalid Japanese lesson');
+ if (d <= 2) return radioJaParse(radioJaSpecials[d - 1][level]);
+ const g = (d - 3) % 11, i = Math.floor((d - 3) / 11), ko = vocab[g].split(' ')[i];
+ if (g === 10) {
+  // Korean forms follow the Japanese action, including more precise readings for よじ登る and 振り向く.
+  const action = i === 22 ? ['기어오르기', '기어올라', '기어오를'] : i === 30 ? ['뒤돌아보기', '뒤돌아봐', '뒤돌아볼'] : [ko, verbs[i], abilities[i]];
+  if (level === 0) return [[actions[i] + '。', action[0] + '.']];
+  if (level === 1) return [['私たちは', '우리는'], [actions[i] + '。', action[1] + '.']];
+  if (level === 2) return [['私たちは', '우리는'], [actions[i], action[2]], ['ことができるよ。', '수 있어.']];
+  return [...radioJaParse(radioJaActionPrefixes[level - 3]), [te[i] + 'もいい？', action[1] + '도 돼?']];
+ }
+ const ja = jaWords[g].split(' ')[i];
+ if (level === 0) return [[ja + '。', ko + '.']];
+ const final = (ko.charCodeAt(ko.length - 1) - 44032) % 28;
+ const forms = {w: ko, o: ko + (final ? '을' : '를'), s: ko + (final ? '이' : '가'), r: ko + (final && final !== 8 ? '으로' : '로'), c: ko + (final ? '이야' : '야'), q: ko + (final ? '이라고' : '라고')};
+ const parts = radioJaParse(radioJaTemplates[g][level - 1]).map(([source, gloss]) => [source.replaceAll('x', ja), gloss.replace(/\{([wosrcq])\}/g, (_, key) => forms[key])]);
+ const last = parts[parts.length - 1];
+ if (!last[0].endsWith('？')) { last[0] += '。'; last[1] += '.'; }
+ return parts;
+}
+
+// The reading view follows real audio events; no estimated word timing is used.
+let radioAudioPlaying = false, radioRenderedKey = '', radioListDay = 0;
+
+function radioSetPlayback(playing) {
+  radioAudioPlaying = Boolean(playing && running);
+  document.body.dataset.playing = String(radioAudioPlaying);
+  document.body.dataset.phase = phase === 1 ? 'ko' : target;
+}
+
+function radioBuildList() {
+  if (radioListDay === day) return;
+  radioListDay = day;
+  const ko = meanings(day);
+  el('list').replaceChildren(...set.lines.map((text, index) => {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.step = String(index);
+    const source = document.createElement('span');
+    source.textContent = text;
+    const gloss = document.createElement('span');
+    gloss.className = 'radio-list-gloss';
+    gloss.lang = 'ko';
+    gloss.textContent = ko[index];
+    button.append(source, gloss);
+    button.onclick = () => radioJumpTo(index);
+    item.appendChild(button);
+    return item;
+  }));
+}
+
+function show() {
+  document.body.dataset.running = String(running);
+  radioSetPlayback(radioAudioPlaying);
+  el('day').textContent = 'DAY ' + String(day).padStart(3, '0') + ' / 365';
+  el('topic').textContent = set.topic;
+  el('age').textContent = (step + 1) + '단계, ' + round + '번째 반복';
+  el('stepLabel').textContent = (step + 1) + ' / 12 단계';
+  el('roundLabel').textContent = round + '번째 반복';
+  el('progress').value = step + 1;
+  el('progress').textContent = (step + 1) + ' / 12';
+  el('progress').setAttribute('aria-valuetext', '12단계 중 ' + (step + 1) + '단계');
+  const key = day + ':' + step;
+  if (key !== radioRenderedKey) {
+    radioRenderedKey = key;
+    const chunks = isJa ? radioJapaneseChunks(day, step) : radioEnglishChunks(day, step);
+    const line = el('line');
+    line.dataset.long = String(chunks.length > 4 || set.lines[step].length > (isJa ? 30 : 65));
+    line.replaceChildren(...chunks.map(([sourceText, glossText]) => {
+      const unit = document.createElement('span');
+      unit.className = 'radio-unit';
+      unit.dataset.wide = String(sourceText.length >= (isJa ? 10 : 21));
+      const source = document.createElement('span');
+      source.className = 'radio-source';
+      source.textContent = sourceText;
+      const gloss = document.createElement('span');
+      gloss.className = 'radio-gloss';
+      gloss.lang = 'ko';
+      gloss.textContent = glossText;
+      unit.append(source, gloss);
+      return unit;
+    }));
+    el('meaning').textContent = meanings(day)[step];
+    el('radioMain').scrollTop = 0;
+  }
+  radioBuildList();
+  Array.from(el('list').children).forEach((item, index) => {
+    if (index === step) item.setAttribute('aria-current', 'step');
+    else item.removeAttribute('aria-current');
+  });
+  el('playLabel').textContent = running ? '잠시 멈추기' : (step || round > 1 || phase ? '계속 듣기' : '오늘 문장 듣기');
+  el('play').setAttribute('aria-pressed', String(running));
+}
+
+function radioJumpTo(index) {
+  if (!Number.isInteger(index) || index < 0 || index > 11) return;
+  const resume = running;
+  stop();
+  refresh();
+  step = index;
+  phase = 0;
+  show();
+  el('stepsDialog').close();
+  el('status').textContent = (step + 1) + '단계입니다.';
+  if (resume) start();
+}
+
+function radioInit() {
+  el('languageSelect').value = target;
+  document.body.dataset.language = target;
+  el('languageSelect').onchange = () => {
+    stop();
+    location.href = el('languageSelect').value === 'ja' ? '/ja' : '/';
+  };
+  for (const name of ['settings', 'steps']) {
+    const dialog = el(name + 'Dialog'), open = el(name + 'Open');
+    open.onclick = () => dialog.showModal();
+    el(name + 'Close').onclick = event => { event.preventDefault(); dialog.close(); };
+    dialog.addEventListener('close', () => open.focus());
+  }
+  el('speed').onchange = () => {
+    const rate = Number(el('speed').value);
+    if ([0.75, 0.9, 1.1].includes(rate) && running && !boraAudio.loop) boraAudio.playbackRate = rate;
+  };
+  // Buffering and pauses stop the motion immediately, including native interruptions.
+  boraAudio.addEventListener('waiting', () => radioSetPlayback(false));
+  boraAudio.addEventListener('pause', () => radioSetPlayback(false));
+}
+
+
+function boraWav(samples, start = 0, end = samples.length) {
+  const raw = new ArrayBuffer(44 + (end - start) * 2), view = new DataView(raw);
+  const word = (offset, value) => { for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i)); };
+  word(0, 'RIFF'); view.setUint32(4, raw.byteLength - 8, true); word(8, 'WAVE'); word(12, 'fmt ');
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, 24000, true); view.setUint32(28, 48000, true); view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true); word(36, 'data'); view.setUint32(40, raw.byteLength - 44, true);
+  for (let i = start; i < end; i++) {
+    const value = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(44 + (i - start) * 2, Math.round(value * (value < 0 ? 32768 : 32767)), true);
+  }
+  return new Blob([raw], {type: 'audio/wav'});
+}
+
+function boraUnlock() {
+  // This function runs synchronously inside the Play/change/restart gesture, before any fetch awaits.
+  const Context = window.AudioContext || window.webkitAudioContext;
+  const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!Context || !Offline || !window.crypto?.subtle) throw new Error('이 브라우저에서는 김보라 음원을 재생할 수 없습니다. 기본 브라우저로 열어 주세요.');
+  if (!boraContext || boraContext.state === 'closed') boraContext = new Context();
+  const resumed = boraContext.resume();
+  const silence = boraContext.createBufferSource();
+  silence.buffer = boraContext.createBuffer(1, 1, boraContext.sampleRate);
+  silence.connect(boraContext.destination); silence.start();
+  if (!boraUnlockURL) boraUnlockURL = URL.createObjectURL(boraWav(new Float32Array(2400)));
+  boraAudio.onended = null; boraAudio.onerror = null; boraAudio.onplaying = null;
+  boraAudio.src = boraUnlockURL;
+  boraAudio.loop = true; boraAudio.playbackRate = 1;
+  // Reuse this exact element: mobile Safari's playback grant is per media element.
+  const played = boraAudio.play();
+  return Promise.all([resumed, played]);
+}
+
+function boraDiscardDay() {
+  if (boraDecodedDay) for (const url of boraDecodedDay.urls.values()) URL.revokeObjectURL(url);
+  boraDecodedDay = null;
+}
+
+function clearSpeechTimers() { clearTimeout(timer); clearTimeout(watchdog); }
+function stop() {
+  running = false; radioSetPlayback(false); token++; clearSpeechTimers();
+  boraController?.abort(); boraController = null;
+  boraAudio.onended = null; boraAudio.onerror = null; boraAudio.onplaying = null;
+  boraAudio.pause(); boraAudio.loop = false;
+  show();
+}
+function refresh() {
+  const next = currentDay();
+  if (next !== day) { day = next; set = lesson(day); phase = 0; step = 0; round = 1; boraDiscardDay(); show(); }
+}
+function speechProblem(message) { stop(); el('status').textContent = message; el('speechHelp').hidden = false; }
+const boraCheckClient = (condition, message = '김보라 음원과 오늘의 문장 정보가 맞지 않습니다. 잠시 후 다시 시도해 주세요.') => {
+  if (!condition) throw new Error(message);
+};
+async function boraReadClient(response, limit) {
+  const declared = response.headers.get('Content-Length');
+  if (!(declared === null || /^\d+$/.test(declared) && Number(declared) <= limit)) {
+    await response.body?.cancel(); boraCheckClient(false);
+  }
+  boraCheckClient(response.body);
+  const reader = response.body.getReader(), chunks = [];
+  let size = 0;
+  try {
+    for (;;) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      size += value.byteLength; boraCheckClient(size <= limit); chunks.push(value);
+    }
+  } catch (error) { await reader.cancel().catch(() => {}); throw error; }
+  const raw = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) { raw.set(chunk, offset); offset += chunk.byteLength; }
+  return raw;
+}
+async function boraResponse(response) {
+  if (response.ok) return response;
+  let message;
+  try { message = JSON.parse(new TextDecoder().decode(await boraReadClient(response, 4096))).message; } catch {}
+  throw new Error(typeof message === 'string' && message.length < 250 ? message
+    : '김보라 음원을 불러오지 못했습니다. 잠시 후 재생을 다시 눌러 주세요.');
+}
+
+async function boraLoadDay(requestedDay, lang, signal) {
+  const prefix = '/audio/bora/' + boraVersion + '/' + lang + '/day-' + String(requestedDay).padStart(3, '0');
+  const metadataResponse = await boraResponse(await fetch(prefix + '.json', {signal, cache: 'force-cache'}));
+  const metadata = JSON.parse(new TextDecoder().decode(await boraReadClient(metadataResponse, 256 * 1024)));
+  const track = metadata.track;
+  boraCheckClient(metadata.schema === 'chagok-bora-site-day/v1' && metadata.version === boraVersion
+    && metadata.sentences_sha256 === boraSentencesSHA && metadata.language === lang
+    && metadata.gap_ms === 650 && metadata.audio_url === prefix + '.mp3'
+    && track?.day === requestedDay && track.language === lang && track.sample_rate === 24000
+    && track.channels === 1 && track.bitrate_kbps === 48 && Number.isSafeInteger(track.samples)
+    && track.samples > 0 && track.samples <= 24000 * 900
+    && Number.isSafeInteger(track.bytes) && track.bytes >= 500 && track.bytes <= 8 * 1024 * 1024
+    && /^[a-f0-9]{64}$/.test(track.sha256) && Array.isArray(track.segments) && track.segments.length === 36);
+  let cursor = 0;
+  for (let i = 0; i < 36; i++) {
+    const cue = track.segments[i], position = i % 3, level = Math.floor(i / 3);
+    boraCheckClient(cue.day === requestedDay && cue.level === level + 1 && cue.position_in_level === position
+      && cue.language === (position === 1 ? 'ko' : lang) && cue.start_sample === cursor
+      && Number.isSafeInteger(cue.end_sample) && cue.end_sample > cursor && cue.end_sample <= track.samples);
+    cursor = cue.end_sample + 15600;
+  }
+  boraCheckClient(cursor === track.samples);
+  const response = await boraResponse(await fetch(prefix + '.mp3', {signal, cache: 'force-cache'}));
+  const raw = await boraReadClient(response, track.bytes);
+  boraCheckClient(raw.byteLength === track.bytes);
+  const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', raw)), b => b.toString(16).padStart(2, '0')).join('');
+  boraCheckClient(hash === track.sha256);
+  if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+  const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  const decoder = new Offline(1, 1, 24000);
+  const buffer = await decoder.decodeAudioData(raw.buffer);
+  if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+  boraCheckClient(buffer.sampleRate === 24000 && buffer.numberOfChannels === 1 && buffer.length === track.samples,
+    '이 브라우저에서 음원 구간을 정확히 읽지 못했습니다. 기본 브라우저에서 다시 열어 주세요.');
+  return {day: requestedDay, lang, track, buffer, urls: new Map()};
+}
+
+async function speak(unlock = Promise.resolve()) {
+  refresh(); if (!running) return;
+  radioSetPlayback(false);
+  const id = ++token, requestedDay = day, requestedTarget = target;
+  const alive = () => id === token && running;
+  const controller = new AbortController();
+  boraController?.abort(); boraController = controller;
+  // Attach a handler immediately so a synchronous gesture denial never becomes an unhandled rejection.
+  const permission = Promise.resolve(unlock);
+  permission.catch(() => {});
+  el('status').textContent = '김보라 음원 준비 중…';
+  watchdog = setTimeout(() => { if (alive()) speechProblem('음원 연결이 지연되고 있습니다. 재생을 다시 눌러 주세요.'); }, 45000);
+  try {
+    const existing = boraDecodedDay?.day === requestedDay && boraDecodedDay.lang === requestedTarget;
+    const [loaded] = await Promise.all([existing ? boraDecodedDay : boraLoadDay(requestedDay, requestedTarget, controller.signal), permission]);
+    if (!alive() || controller.signal.aborted) return;
+    clearTimeout(watchdog); boraController = null;
+    if (currentDay() !== requestedDay) { refresh(); speak(); return; }
+    if (boraDecodedDay !== loaded) { boraDiscardDay(); boraDecodedDay = loaded; }
+    const cue = loaded.track.segments[step * 3 + phase];
+    const key = cue.level + ':' + cue.language + ':' + (cue.end_sample - cue.start_sample);
+    let blobURL = loaded.urls.get(key);
+    if (!blobURL) {
+      blobURL = URL.createObjectURL(boraWav(loaded.buffer.getChannelData(0), cue.start_sample, cue.end_sample));
+      loaded.urls.set(key, blobURL);
+    }
+    if (!alive()) return;
+    boraAudio.pause(); boraAudio.loop = false; boraAudio.src = blobURL;
+    boraAudio.preservesPitch = true;
+    if ('webkitPreservesPitch' in boraAudio) boraAudio.webkitPreservesPitch = true;
+    boraAudio.playbackRate = Number(el('speed').value) || 1;
+    const label = phase === 1 ? '한국어' : language;
+    boraAudio.onplaying = () => {
+      if (!alive()) return;
+      clearTimeout(watchdog);
+      radioSetPlayback(true);
+      el('status').textContent = '김보라 · ' + label + (phase === 2 ? ' 다시 듣는 중' : ' 듣는 중');
+      watchdog = setTimeout(() => { if (alive()) speechProblem('음원이 중단됐습니다. 이어 듣기를 눌러 주세요.'); }, 120000);
+    };
+    boraAudio.onended = () => {
+      if (!alive()) return;
+      radioSetPlayback(false);
+      const ended = ++token; clearTimeout(watchdog);
+      timer = setTimeout(() => {
+        if (ended !== token || !running) return;
+        if (el('bilingual').checked && phase < 2) phase++;
+        else { phase = 0; if (++step === 12) { step = 0; round++; } }
+        refresh(); show(); speak();
+      }, 650);
+    };
+    boraAudio.onerror = () => { if (alive()) speechProblem('김보라 음원을 재생하지 못했습니다. 재생을 다시 눌러 주세요.'); };
+    watchdog = setTimeout(() => { if (alive()) speechProblem('음원 재생을 시작하지 못했습니다. 재생을 다시 눌러 주세요.'); }, 10000);
+    await boraAudio.play();
+  } catch (error) {
+    if (!alive()) return;
+    speechProblem(error.name === 'NotAllowedError'
+      ? '브라우저가 재생을 허용하지 않았습니다. 재생을 다시 누르거나 기본 브라우저로 열어 주세요.'
+      : error.name === 'AbortError'
+        ? '음원 연결이 지연되고 있습니다. 재생을 다시 눌러 주세요.'
+        : error.message || '김보라 음원을 불러오지 못했습니다. 재생을 다시 눌러 주세요.');
+  }
+}
+
+function start() {
+  refresh();
+  let unlock;
+  try { unlock = boraUnlock(); } catch (error) { speechProblem(error.message); return; }
+  el('speechHelp').hidden = true; running = true; show(); speak(unlock);
+}
+el('play').onclick = () => { if (running) { stop(); el('status').textContent = '잠시 멈췄습니다.'; } else start(); };
+el('restart').onclick = () => { const resume = running; stop(); phase = 0; step = 0; round = 1; refresh(); show(); el('status').textContent = '첫 단계입니다.'; if (resume) start(); };
+el('bilingual').onchange = () => { if (!el('bilingual').checked && phase === 1) { const active = running; stop(); phase = 2; if (active) start(); } };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !running) refresh(); });
+setInterval(() => { if (!running) refresh(); }, 30000);
+window.addEventListener('pagehide', stop);
+radioInit();
+show();
+
+</script>
+</body>
+</html>

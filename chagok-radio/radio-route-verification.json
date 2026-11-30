@@ -1,0 +1,62 @@
+[
+  {
+    "path": "/",
+    "status": 200,
+    "daily_page_changed": true,
+    "bytes": 91490
+  },
+  {
+    "path": "/ja",
+    "status": 200,
+    "daily_page_changed": true,
+    "bytes": 91490
+  },
+  {
+    "path": "/ja/",
+    "status": 200,
+    "daily_page_changed": true,
+    "bytes": 91490
+  },
+  {
+    "path": "/?full=1",
+    "status": 200,
+    "daily_page_changed": false,
+    "bytes": 31268
+  },
+  {
+    "path": "/ja?full=1",
+    "status": 200,
+    "daily_page_changed": false,
+    "bytes": 31191
+  },
+  {
+    "path": "/talk",
+    "status": 200,
+    "daily_page_changed": false,
+    "bytes": 52746
+  },
+  {
+    "path": "/workbook",
+    "status": 200,
+    "daily_page_changed": false,
+    "bytes": 5276
+  },
+  {
+    "path": "/workbook/sample.pdf",
+    "status": 200,
+    "daily_page_changed": false,
+    "bytes": 52872
+  },
+  {
+    "path": "/audio/bora/chagok-bora-365-48k-v1-20261129/en/day-001.json",
+    "status": 200,
+    "daily_page_changed": false,
+    "bytes": 4229
+  },
+  {
+    "path": "/audio/bora/chagok-bora-365-48k-v1-20261129/ja/day-365.json",
+    "status": 200,
+    "daily_page_changed": false,
+    "bytes": 4315
+  }
+]
