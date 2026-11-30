@@ -18,15 +18,21 @@
     "source_sha256": "1512e39318ab3fcb0e4ca469169761f61db0eab363e5faf78a59078f0165ab4b"
   },
   {
-    "path": "chagok-audit/spoken-review-ledger.json.gz",
-    "source_bytes": 1905402,
-    "bytes": 175538,
-    "source_sha256": "aaa33ab7a201ee2be8a0d93ac4253d2c9c960fcaaaa08457705fec7a2c5af99d"
-  },
-  {
     "path": "chagok-audit/asr-reuse-collected/summary.json.gz",
     "source_bytes": 9918363,
     "bytes": 1806751,
     "source_sha256": "2da7200f3c217f45e74aa0c574a8fccb6645ecd80a7ca9f67a08626e5f3174dd"
+  },
+  {
+    "path": "chagok-audit/spoken-review-ledger.json.gz",
+    "source_bytes": 1994280,
+    "bytes": 199105,
+    "source_sha256": "c8b2c7b69fcca3bba5a51e6dc00ec02ed5e97f1a304bff13436848629fd4b7cb"
+  },
+  {
+    "path": "chagok-audit/asr-delta-collected/summary.json.gz",
+    "source_bytes": 1667395,
+    "bytes": 276742,
+    "source_sha256": "108791b66b4bad879ee1c8332bc0054b74edc1b82ec89d25e017999c6ab14571"
   }
 ]
