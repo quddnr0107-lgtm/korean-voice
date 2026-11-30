@@ -1,0 +1,46 @@
+{
+  "schema": "park-sojeong-delivery-request/v1",
+  "execution_profile": "park_sojeong_private_delivery",
+  "migration_id": "exam80-park-sojeong-48k-20261130-v1",
+  "voice_profile_id": "park-sojeong",
+  "voice_profile_commit": "6ed950d0201d0208f3d4e85d73064434ff22c92b",
+  "recipe_sha256": "d8c4b688a08a8af8fb09e8202d008f43da10abc222ee19f3bf8bfccaa551a945",
+  "request_id": null,
+  "worker_key": "W07",
+  "owner_binding_sha256": null,
+  "lesson_id": "DR-025",
+  "expected_script_sha256": null,
+  "expected_wav_sha256": null,
+  "expected_mp3_sha256": null,
+  "expected_source_revision_id": null,
+  "producer": {
+    "run_id": null,
+    "run_attempt": null,
+    "request_commit": null,
+    "request_sha256": null,
+    "worker_key": "W07",
+    "owner_binding_sha256": null
+  },
+  "producer_request": {
+    "schema": "park-sojeong-request/v1",
+    "execution_profile": "park_sojeong",
+    "migration_id": "exam80-park-sojeong-48k-20261130-v1",
+    "voice_profile_id": "park-sojeong",
+    "voice_profile_commit": "6ed950d0201d0208f3d4e85d73064434ff22c92b",
+    "recipe_sha256": "d8c4b688a08a8af8fb09e8202d008f43da10abc222ee19f3bf8bfccaa551a945",
+    "campaign_sha256": "60e9763ab344e8a59264ec634a47ee60321667bc426108100f2973a04cfdca76",
+    "request_id": null,
+    "lesson_id": "DR-025",
+    "expected_script_sha256": null,
+    "worker_key": "W07",
+    "owner_binding_sha256": null
+  },
+  "candidate": {
+    "release_tag": "park-sojeong-48k-20261130-v1-dr-candidates",
+    "release_id": null,
+    "asset_id": null,
+    "name": null,
+    "bytes": null,
+    "sha256": null
+  }
+}

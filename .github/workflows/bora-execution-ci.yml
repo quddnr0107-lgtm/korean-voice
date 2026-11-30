@@ -8,6 +8,9 @@ on:
       - 'bora-production/runtime.py'
       - 'bora-production/test_single_pass_runtime.py'
       - '.github/workflows/bora-execution-ci.yml'
+      - '.github/workflows/bora-private-yebijun.yml'
+      - 'bora-production/park_sojeong_*.py'
+      - 'bora-production/test_park_sojeong_*.py'
   push:
     branches: [integrated-lectures-premium-20261028]
     paths:
@@ -31,6 +34,9 @@ on:
       - '.github/workflows/bora-fp32-single-pass.yml'
       - '.github/workflows/bora-execution-ci.yml'
       - '.github/actions/bora-render-slot/action.yml'
+      - '.github/workflows/bora-private-yebijun.yml'
+      - 'bora-production/park_sojeong_*.py'
+      - 'bora-production/test_park_sojeong_*.py'
 permissions:
   contents: read
 concurrency:

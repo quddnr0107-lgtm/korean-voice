@@ -371,7 +371,10 @@ def assemble(args):
         frozen.assemble(directory, plan, state)
         generation = frozen.verify_final(directory, plan)
         target = output / f"{request['lesson_id']}-r{actual['run_id']}-a{actual['run_attempt']}.park-candidate.zip"
-        report = checkpoints.seal_candidate(target, key, checkpoints.make_binding(plan), actual['run_id'], actual['run_attempt'], generation, directory)
+        producer = {**actual, 'request_sha256': contract.identity(request),
+                    'worker_key': request['worker_key'], 'owner_binding_sha256': request['owner_binding_sha256']}
+        report = checkpoints.seal_candidate(target, key, checkpoints.make_binding(plan), actual['run_id'],
+                                             actual['run_attempt'], generation, directory, producer=producer)
         # Keyless transport proves ciphertext integrity only. This protected readback
         # proves the encrypted identity and actual decoded plaintext hashes agree.
         checkpoints.open_candidate(target, key, plan)

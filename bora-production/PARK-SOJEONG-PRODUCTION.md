@@ -1,9 +1,12 @@
 # Park Sojeong mode in the existing Bora workflow
 
-This is an isolated code candidate for `quddnr0107-lgtm/korean-voice`, based on
-production branch `integrated-lectures-premium-20261028` at
-`3c669eb41987b3515a7c197540bb06343429f19e`. It has synthetic local validation;
-it has not been dispatched, run on an Actions runner, or remotely validated.
+This implementation is for `quddnr0107-lgtm/korean-voice`, production branch
+`integrated-lectures-premium-20261028`. The first prepared adapter was committed
+at `dae68c614e9697b48fdde4d495c2ead14fa6bc4a`; the existing CPU-wait test harness
+was corrected at `4113960f67410538dc98aad5881861c98f234755`. Its synthetic CI
+run `46360741445` passed 594 tests, with one skip. This is test execution only:
+Park synthesis and protected private delivery have not been dispatched or
+remotely validated. The private-delivery extension is based on `4113960f...`.
 No secret, permission, protected environment, source bank, or FP32 namespace is
 added or changed. The existing five FP32 jobs are preserved, apart from selecting
 the eager branch before its preflight.
@@ -190,53 +193,50 @@ failure is a hold. Different authenticated source bindings are preserved and
 are not relabelled as the current source.
 
 Keyless candidate validation is a structure/ciphertext check, not proof of a
-Park voice. `open_candidate(path, media_key, native_plan, destination=None)`
-privately authenticates the encrypted generation manifest and both actual audio
-files, compares every frozen identity field to the current native plan, and
-recomputes the actual four-hash source revision. The protected assembly stage
-calls this verifier immediately after sealing; the parent must call equivalent
-keyed verification on received bytes before treating a delivered candidate as
-bound to the current request. An optional destination receives plaintext only
-after all checks. It remains private and must never be sent to keyless transport.
+Park voice. Candidate bundle and final-envelope schemas are now explicitly v2;
+native chunk checkpoints remain v1. The media-key metadata envelope contains
+the exact native plan, generation manifest, and actual producer identity. The
+plan's original source text stays encrypted. `open_candidate` revalidates that
+text and plan using the frozen producer, checks every identity field and both
+actual audio hashes, and recomputes the four-hash source revision. Protected
+assembly immediately reads its candidate back through this verifier.
+
+The same verifier supports `plan=None` only with independently supplied expected
+lesson, script SHA, WAV/MP3 SHA, actual revision, original producer identity,
+and normalization review. It compares those fields with the authenticated plan
+and manifest before atomically exposing any plaintext. This is used by the
+protected private-delivery mode below, so the parent need not obtain a production
+media key. Plaintext must never go to the ciphertext-only release transport.
 
 Neither authenticated encryption nor EOS/sample checks prove that every word
 was pronounced correctly. Existing ASR, listening, timing, editorial, final
 render, and production-admission reviews remain necessary. No old audio gets a
 new voice tag merely because a request or plan exists.
 
-### Current delivery limitation
+### Protected private delivery: implemented, production unexecuted
 
-The keyed readback above executes inside the protected assembly step. A parent
-that has only ciphertext cannot repeat it or recover plaintext merely by reading
-the public report. This candidate does not give the parent a production media
-key, and does not add a new recipient, service, credential, or export permission.
+The explicit Park mode of the existing `.github/workflows/bora-private-yebijun.yml`
+now provides a narrowly scoped consumer using only its existing protected media
+key and `YEBIJUN_AUDIO_WRITE_TOKEN`. It verifies the original producer's actual
+successful terminal run and pinned request, fetches the exact draft candidate,
+performs the keyed native-plan/audio verification offline, and writes four
+immutable files to a new Park-only directory on the existing private audio
+import branch. It never changes the old FP32 readers or audio paths.
 
-The existing approved recovery implementations were inspected at the same
-production base commit:
+The parent registers and acknowledges this actual delivery run under its current
+valid grant, independently of the earlier producer's ownership. It receives a
+metadata receipt only after the private commit and actual bytes are read back.
+LFS readback uses a fresh empty object store rather than the upload cache.
+See `PARK-SOJEONG-PRIVATE-DELIVERY.md` for the exact request, registration,
+acknowledgement, cancellation, and parent readback procedure.
 
-- `.github/workflows/owner-video-export.yml` calls
-  `lecture-premium/code/owner_video_export.py`. It authenticates fixed FP32
-  published index/descriptor/MP3-part objects offline and reseals them for the
-  existing RSA owner recipient. It accepts neither a Park candidate ZIP nor its
-  new generation manifest. Recipient private-key availability was not inspected.
-- `.github/workflows/bora-private-yebijun.yml` references the existing protected
-  media key and existing `YEBIJUN_AUDIO_WRITE_TOKEN`. It uses pinned old readers
-  (`v4_original_283.py`/`ms034_owner_export.py`) to save authenticated original
-  MP3s to the private import branch. Its checkout, source pins, old descriptor
-  format, and destination scope do not currently admit this Park candidate.
-  No secret value was read and present credential availability was not tested.
-- `receiver-public.json` and `receiver-wrapped.json` serve sealed source ingress.
-  They do not let a keyless parent decrypt media-key candidate envelopes.
-
-Those are existing paths that could be reviewed for a narrowly bound Park
-delivery integration; they are **not a working consumer for this new format**.
-The 18-file candidate currently ends at an encrypted draft candidate. Before
-production dispatch, an approved recovery path must carry the exact current
-request/plan and actual WAV/MP3 identity through its private transfer and
-readback, without exporting the production media key. This remains a concrete
-integration blocker. Keep actual local audio production and its private
-checkpoints progressing independently; do not report all-303 remote operation
-as ready because these source files are committed.
+This closes the missing consumer **in code**. Actual protected environment/key
+availability, encrypted-source equality, hosted production capacity, private
+token scope, and successful real delivery remain unvalidated until separately
+authorized runs. No new recipient, key export, secret, service, permission or
+workflow is added. The preparation commit starts neither publisher job. Existing
+owner RSA export and source-ingress receiver files are unchanged and are not
+reinterpreted as Park consumers.
 
 ## Entrypoints and local validation
 

@@ -24,6 +24,8 @@ class ParkCheckpointTests(unittest.TestCase):
         cls.plan = cls.frozen.make_plan('첫 문장입니다.\n둘째 문장입니다.'.encode('utf-8'), 'DR-025')
         cls.binding = checkpoint.make_binding(cls.plan)
         cls.key = bytes(range(32))  # Synthetic fixture key, never an environment credential.
+        cls.producer = dict(run_id='321', run_attempt='1', request_commit='3'*40,
+                            request_sha256='4'*64, worker_key='W07', owner_binding_sha256='5'*64)
 
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
@@ -31,6 +33,7 @@ class ParkCheckpointTests(unittest.TestCase):
         self.root = Path(self.temporary.name)
         self.audio = self.root/'audio'
         self.audio.mkdir()
+        self.frozen.atomic_json(self.audio/'plan.json', self.plan)
         self.rows, self.waves = [], []
         eos = self.frozen.check_eos([42, 2150], 900)
         for index, chunk in enumerate(self.plan['chunks']):
@@ -98,8 +101,18 @@ class ParkCheckpointTests(unittest.TestCase):
     def candidate(self):
         generation = self.generation()
         path = self.root/'DR-025-r321-a1.park-candidate.zip'
-        checkpoint.seal_candidate(path, self.key, self.binding, '321', '1', generation, self.audio)
+        checkpoint.seal_candidate(path, self.key, self.binding, '321', '1', generation, self.audio,
+                                  producer=self.producer)
         return path, generation
+
+    def private_metadata(self, generation):
+        return dict(schema=checkpoint.PRIVATE_GENERATION_SCHEMA, plan=copy.deepcopy(self.plan),
+                    generation=copy.deepcopy(generation), producer=dict(self.producer))
+
+    def expected(self, generation):
+        return {**{key: generation[key] for key in ('lesson_id', 'script_sha256', 'wav_sha256',
+                                                   'mp3_sha256', 'source_revision_id')},
+                'producer': dict(self.producer), 'normalization_review': copy.deepcopy(generation['normalization_review'])}
 
     def replace_private(self, members, kind, raw):
         name = kind+'.sealed.json'
@@ -259,7 +272,7 @@ class ParkCheckpointTests(unittest.TestCase):
     def test_candidate_public_binding_cannot_substitute_another_plan(self):
         path, _ = self.candidate()
         other = self.frozen.make_plan('다른 원문입니다.\n둘째 문장입니다.'.encode('utf-8'), 'DR-025')
-        with self.assertRaisesRegex(ValueError, 'candidate_expected_binding'):
+        with self.assertRaisesRegex(ValueError, 'candidate_embedded_plan_changed'):
             checkpoint.open_candidate(path, self.key, other)
 
     def test_fixed_profile_and_recipe_substitution_are_rejected(self):
@@ -292,13 +305,14 @@ class ParkCheckpointTests(unittest.TestCase):
             revision = self.frozen.audio_source_revision(**generation['source_revision_binding'])
             generation['source_revision_id'] = generation['actual_source_revision_id'] = revision
             path = self.root/'DR-025-r321-a1.park-candidate.zip'
-            checkpoint.seal_candidate(path, self.key, self.binding, '321', '1', generation, self.audio)
+            checkpoint.seal_candidate(path, self.key, self.binding, '321', '1', generation, self.audio,
+                                      producer=self.producer)
             expected = {'nonfinite': 'nonfinite_pcm', 'silent': 'silent_pcm', 'truncated': 'candidate_wav_format'}[defect]
             with self.subTest(defect=defect), self.assertRaisesRegex(ValueError, expected):
                 checkpoint.open_candidate(path, self.key, self.plan, self.root/'export')
             self.assertFalse((self.root/'export').exists())
 
-    def test_keyless_valid_old_ciphertext_relabel_is_rejected_by_private_generation_identity(self):
+    def test_keyless_valid_old_ciphertext_relabel_is_rejected_by_private_plan_identity(self):
         path, _ = self.candidate()
         members = self.members(path)
         other = self.frozen.make_plan('다른 원문입니다.\n둘째 문장입니다.'.encode('utf-8'), 'DR-025')
@@ -317,7 +331,7 @@ class ParkCheckpointTests(unittest.TestCase):
             members[name] = checkpoint.enc(envelope)
         self.rewrite(path, members)
         checkpoint.validate_candidate(path, 'DR')  # A keyless structural check cannot see the stale private identity.
-        with self.assertRaisesRegex(ValueError, 'candidate_authenticated_generation_identity'):
+        with self.assertRaisesRegex(ValueError, 'candidate_embedded_plan_changed'):
             checkpoint.open_candidate(path, self.key, other, self.root/'export')
         self.assertFalse((self.root/'export').exists())
 
@@ -345,7 +359,7 @@ class ParkCheckpointTests(unittest.TestCase):
         for change in [dict(quality_approval=True), dict(production_input_promoted=True),
                        dict(human_listening_verified=True), dict(status='approved')]:
             members = copy.deepcopy(original)
-            self.replace_private(members, 'metadata', checkpoint.enc(dict(generation, **change)))
+            self.replace_private(members, 'metadata', checkpoint.enc(self.private_metadata(dict(generation, **change))))
             self.rewrite(path, members)
             with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'candidate_pending_review_flags'):
                 checkpoint.open_candidate(path, self.key, self.plan, self.root/'export')
@@ -354,12 +368,167 @@ class ParkCheckpointTests(unittest.TestCase):
     def test_duplicate_private_candidate_metadata_is_rejected_after_real_aes_open(self):
         path, generation = self.candidate()
         members = self.members(path)
-        raw = b'{"quality_approval":"hidden plaintext",'+checkpoint.enc(generation)[1:]
+        raw = b'{"producer":"hidden plaintext",'+checkpoint.enc(self.private_metadata(generation))[1:]
         self.replace_private(members, 'metadata', raw)
         self.rewrite(path, members)
         with self.assertRaisesRegex(ValueError, 'duplicate_json_key'):
             checkpoint.open_candidate(path, self.key, self.plan, self.root/'export')
         self.assertFalse((self.root/'export').exists())
+
+    def test_v2_embedded_plan_allows_keyed_recovery_only_with_independent_expected(self):
+        path, generation = self.candidate()
+        report = checkpoint.validate_candidate(path, 'DR')
+        self.assertEqual(report['schema'], 'park-sojeong-candidate-bundle/v2')
+        self.assertEqual(report['producer'], self.producer)
+        for name, raw in self.members(path).items():
+            if name != 'report.json':
+                self.assertEqual(checkpoint.canonical_json(raw)['schema'], 'park-sojeong-final-envelope/v2')
+        with self.assertRaisesRegex(ValueError, 'candidate_external_expectation_required'):
+            checkpoint.open_candidate(path, self.key)
+        destination = self.root/'export'
+        restored = checkpoint.open_candidate(path, self.key, destination=destination, expected=self.expected(generation))
+        self.assertEqual(restored, generation)
+        manifest = checkpoint.canonical_json((destination/'manifest.json').read_bytes())
+        self.assertEqual(manifest, generation)
+        self.assertEqual(manifest['schema'], 'production303-voice-generation-manifest/v1')
+        self.assertNotIn('plan', manifest)
+        self.assertNotIn('producer', manifest)
+
+    def test_wrong_or_incomplete_external_expected_cannot_export_audio(self):
+        path, generation = self.candidate()
+        expected = self.expected(generation)
+        variants = [dict(expected, **{key: '0'*64}) for key in ('script_sha256', 'wav_sha256', 'mp3_sha256')]
+        variants += [dict(expected, source_revision_id='sha256:'+'0'*64),
+                     dict(expected, lesson_id='DR-026'),
+                     {key: value for key, value in expected.items() if key != 'normalization_review'},
+                     dict(expected, extra='untrusted'),
+                     dict(expected, producer=dict(self.producer, owner_binding_sha256='6'*64))]
+        for wrong in variants:
+            with self.subTest(keys=list(wrong)), self.assertRaises(ValueError):
+                checkpoint.open_candidate(path, self.key, destination=self.root/'export', expected=wrong)
+            self.assertFalse((self.root/'export').exists())
+
+    def test_producer_keyword_and_exact_actual_identity_are_required(self):
+        generation = self.generation()
+        path = self.root/'DR-025-r321-a1.park-candidate.zip'
+        with self.assertRaises(TypeError):
+            checkpoint.seal_candidate(path, self.key, self.binding, '321', '1', generation, self.audio)
+        bad = [dict(self.producer, run_id='123'), dict(self.producer, run_attempt='2'),
+               dict(self.producer, worker_key='W01'), dict(self.producer, request_commit='0'*64),
+               dict(self.producer, request_sha256='invalid'), dict(self.producer, extra='untrusted'),
+               {k: v for k, v in self.producer.items() if k != 'owner_binding_sha256'}]
+        for producer in bad:
+            with self.subTest(producer=producer), self.assertRaises(ValueError):
+                checkpoint.seal_candidate(path, self.key, self.binding, '321', '1', generation, self.audio,
+                                          producer=producer)
+            self.assertFalse(path.exists())
+
+    def test_public_producer_relabel_and_private_producer_swap_are_rejected(self):
+        path, generation = self.candidate()
+        original = self.members(path)
+        for mutate_private in (False, True):
+            members = copy.deepcopy(original)
+            if mutate_private:
+                private = self.private_metadata(generation)
+                private['producer']['request_sha256'] = '6'*64
+                self.replace_private(members, 'metadata', checkpoint.enc(private))
+            else:
+                report = checkpoint.canonical_json(members['report.json'])
+                report['producer']['request_sha256'] = '6'*64
+                members['report.json'] = checkpoint.enc(report)
+            self.rewrite(path, members)
+            checkpoint.validate_candidate(path, 'DR')
+            with self.subTest(mutate_private=mutate_private), self.assertRaisesRegex(ValueError, 'candidate_authenticated_producer'):
+                checkpoint.open_candidate(path, self.key, self.plan, self.root/'export')
+            self.assertFalse((self.root/'export').exists())
+
+    def test_raw_source_or_embedded_review_change_cannot_use_a_stale_plan_hash(self):
+        path, generation = self.candidate()
+        original = self.members(path)
+        for change in (dict(source_text=self.plan['source_text']+'\n추가된 원문입니다.'),
+                       dict(normalization_review={'schema': 'untrusted'})):
+            members = copy.deepcopy(original)
+            private = self.private_metadata(generation)
+            private['plan'].update(change)
+            self.replace_private(members, 'metadata', checkpoint.enc(private))
+            self.rewrite(path, members)
+            with self.subTest(change=list(change)), self.assertRaises(ValueError):
+                checkpoint.open_candidate(path, self.key, destination=self.root/'export', expected=self.expected(generation))
+            self.assertFalse((self.root/'export').exists())
+
+    def test_valid_but_different_embedded_review_must_match_external_authorization(self):
+        generation = self.generation()
+        expected = self.expected(generation)
+        review = dict(schema='production303-normalization-review/v1', script_sha256=self.plan['script_sha256'],
+                      normalizer_sha256=self.plan['normalizer_sha256'], reviewed_by='synthetic-reviewer',
+                      reviewed_at='2026-11-30T00:00:00Z', source_ref='synthetic-test-only', decisions=[])
+        reviewed = self.frozen.make_plan(self.plan['source_text'].encode('utf-8'), 'DR-025', review=review)
+        self.frozen.atomic_json(self.audio/'plan.json', reviewed)
+        generation.update(self.frozen.identity(reviewed), normalization_review=review)
+        path = self.root/'DR-025-r321-a1.park-candidate.zip'
+        checkpoint.seal_candidate(path, self.key, checkpoint.make_binding(reviewed), '321', '1',
+                                  generation, self.audio, producer=self.producer)
+        with self.assertRaisesRegex(ValueError, 'candidate_external_audio_or_review'):
+            checkpoint.open_candidate(path, self.key, destination=self.root/'export', expected=expected)
+        self.assertFalse((self.root/'export').exists())
+
+    def test_candidate_and_envelope_v1_or_generation_only_downgrades_are_refused(self):
+        path, generation = self.candidate()
+        original = self.members(path)
+        for downgrade in ('report', 'envelope', 'private'):
+            members = copy.deepcopy(original)
+            if downgrade == 'report':
+                report = checkpoint.canonical_json(members['report.json'])
+                report['schema'] = 'park-sojeong-candidate-bundle/v1'
+                members['report.json'] = checkpoint.enc(report)
+            elif downgrade == 'envelope':
+                envelope = checkpoint.canonical_json(members['metadata.sealed.json'])
+                envelope['schema'] = 'park-sojeong-final-envelope/v1'
+                members['metadata.sealed.json'] = checkpoint.enc(envelope)
+            else:
+                self.replace_private(members, 'metadata', checkpoint.enc(generation))
+            self.rewrite(path, members)
+            with self.subTest(downgrade=downgrade), self.assertRaises(ValueError):
+                checkpoint.open_candidate(path, self.key, self.plan, self.root/'export')
+            self.assertFalse((self.root/'export').exists())
+
+    def test_native_source_plan_remains_encrypted_and_public_plaintext_is_refused(self):
+        path, generation = self.candidate()
+        original = self.members(path)
+        self.assertNotIn(self.plan['source_text'].encode('utf-8'), path.read_bytes())
+        self.assertNotIn(b'"source_text"', path.read_bytes())
+        for location in ('report', 'member', 'envelope'):
+            members = copy.deepcopy(original)
+            if location == 'report':
+                report = checkpoint.canonical_json(members['report.json'])
+                report['plan'] = self.plan
+                members['report.json'] = checkpoint.enc(report)
+            elif location == 'member':
+                members['plan.json'] = checkpoint.enc(self.plan)
+            else:
+                envelope = checkpoint.canonical_json(members['metadata.sealed.json'])
+                envelope['plan'] = self.plan
+                members['metadata.sealed.json'] = checkpoint.enc(envelope)
+            self.rewrite(path, members)
+            with self.subTest(location=location), self.assertRaises(ValueError):
+                checkpoint.validate_candidate(path, 'DR')
+
+    def test_native_plan_file_and_existing_private_metadata_bound_are_enforced(self):
+        generation = self.generation()
+        path = self.root/'DR-025-r321-a1.park-candidate.zip'
+        wrong = copy.deepcopy(self.plan)
+        wrong['source_text'] += '\n추가된 원문입니다.'
+        self.frozen.atomic_json(self.audio/'plan.json', wrong)
+        with self.assertRaises(ValueError):
+            checkpoint.seal_candidate(path, self.key, self.binding, '321', '1', generation, self.audio,
+                                      producer=self.producer)
+        self.frozen.atomic_json(self.audio/'plan.json', self.plan)
+        self.assertEqual(checkpoint.crypto.MAX_PRIVATE_METADATA, 8*1024*1024)
+        with patch.object(checkpoint.crypto, 'MAX_PRIVATE_METADATA', 32), \
+                self.assertRaisesRegex(ValueError, 'candidate_private_metadata_bounds'):
+            checkpoint.seal_candidate(path, self.key, self.binding, '321', '1', generation, self.audio,
+                                      producer=self.producer)
+        self.assertFalse(path.exists())
 
 
 if __name__ == '__main__':

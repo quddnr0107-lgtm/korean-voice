@@ -296,29 +296,74 @@ def restore(paths, key, plan, directory):
 
 
 FINAL_KINDS = {'mp3': 'audio', 'wav': 'checkpoint', 'metadata': 'private-metadata'}
+CANDIDATE_SCHEMA = 'park-sojeong-candidate-bundle/v2'
+FINAL_ENVELOPE_SCHEMA = 'park-sojeong-final-envelope/v2'
+PRIVATE_GENERATION_SCHEMA = 'park-sojeong-private-generation/v1'
+PRODUCER_KEYS = {'run_id', 'run_attempt', 'request_commit', 'request_sha256', 'worker_key', 'owner_binding_sha256'}
+EXPECTED_KEYS = {'lesson_id', 'script_sha256', 'wav_sha256', 'mp3_sha256', 'source_revision_id',
+                 'producer', 'normalization_review'}
 PUBLIC_MANIFEST_KEYS = {'source_revision_id', 'actual_source_revision_id', 'source_revision_binding',
                         'wav_sha256', 'mp3_sha256', 'sample_rate_hz', 'channels', 'mp3_bitrate_bps', 'samples'}
 
 
-def seal_candidate(path, key, binding, run, attempt, generation, directory):
+def validate_producer(producer, run=None, attempt=None):
+    require(isinstance(producer, dict) and set(producer) == PRODUCER_KEYS
+            and all(isinstance(value, str) for value in producer.values()), 'candidate_producer_fields')
+    require(re.fullmatch(r'[1-9][0-9]{0,19}', producer['run_id'])
+            and re.fullmatch(r'[1-9][0-9]{0,9}', producer['run_attempt'])
+            and re.fullmatch(r'[a-f0-9]{40}', producer['request_commit'])
+            and HASH.fullmatch(producer['request_sha256'])
+            and HASH.fullmatch(producer['owner_binding_sha256'])
+            and producer['worker_key'] in ('W06', 'W07'), 'candidate_producer_identity')
+    require((run is None or producer['run_id'] == run)
+            and (attempt is None or producer['run_attempt'] == attempt), 'candidate_producer_run_scope')
+    return producer
+
+
+def validate_expected(expected):
+    require(isinstance(expected, dict) and set(expected) == EXPECTED_KEYS, 'candidate_expected_fields')
+    crypto.namespace_for(expected['lesson_id'])
+    require(all(isinstance(expected[k], str) and HASH.fullmatch(expected[k])
+                for k in ('script_sha256', 'wav_sha256', 'mp3_sha256'))
+            and isinstance(expected['source_revision_id'], str)
+            and re.fullmatch(r'sha256:[a-f0-9]{64}', expected['source_revision_id'])
+            and (expected['normalization_review'] is None or isinstance(expected['normalization_review'], dict)),
+            'candidate_expected_identity')
+    validate_producer(expected['producer'])
+    return expected
+
+
+def seal_candidate(path, key, binding, run, attempt, generation, directory, *, producer):
     validate_binding(binding)
+    validate_producer(producer, run, attempt)
+    producer = dict(producer)
+    frozen = voice()
+    directory = Path(directory)
+    plan = read(directory / 'plan.json')
+    require(isinstance(plan, dict) and isinstance(plan.get('source_text'), str), 'candidate_native_plan')
+    frozen.validate_plan(plan, plan['source_text'].encode('utf-8'))
+    frozen.require_renderable(plan)
+    require(make_binding(plan) == binding, 'candidate_native_plan_binding')
     require(all(generation.get(k) == v for k, v in binding.items() if k != 'execution_recipe_sha256'),
             'candidate_generation_binding')
-    directory = Path(directory)
+    private = enc({'schema': PRIVATE_GENERATION_SCHEMA, 'plan': plan,
+                   'generation': generation, 'producer': producer})
+    require(len(private) <= crypto.MAX_PRIVATE_METADATA, 'candidate_private_metadata_bounds')
     records, outputs = {}, generation['outputs']
     for kind, raw in [('wav', (directory / 'audio.wav').read_bytes()),
-                      ('mp3', (directory / 'audio.mp3').read_bytes()), ('metadata', enc(generation))]:
+                      ('mp3', (directory / 'audio.mp3').read_bytes()), ('metadata', private)]:
         if kind in outputs:
             require(sha(raw) == outputs[kind]['sha256'] and len(raw) == outputs[kind]['bytes'], 'candidate_plain_hash')
         manifest, cipher = crypto.seal(key, raw, binding['lesson_id'], FINAL_KINDS[kind], KEY_ID)
-        envelope = {'schema': 'park-sojeong-final-envelope/v1', 'kind': kind, 'binding': binding,
+        envelope = {'schema': FINAL_ENVELOPE_SCHEMA, 'kind': kind, 'binding': binding,
                     'plain_sha256': sha(raw), 'manifest': manifest, 'cipher_b64': base64.b64encode(cipher).decode('ascii')}
         records[kind + '.sealed.json'] = enc(envelope)
     public = {k: generation[k] for k in ('source_revision_id', 'actual_source_revision_id', 'source_revision_binding',
               'wav_sha256', 'mp3_sha256', 'sample_rate_hz', 'channels', 'mp3_bitrate_bps', 'samples')}
-    report = {'schema': 'park-sojeong-candidate-bundle/v1', 'lesson_id': binding['lesson_id'], 'run_id': run,
+    report = {'schema': CANDIDATE_SCHEMA, 'lesson_id': binding['lesson_id'], 'run_id': run,
               'run_attempt': attempt, 'binding': binding, 'quality_approval': False, 'activation': False,
-              'manifest': public, 'records': [{'name': n, 'sha256': sha(r), 'bytes': len(r)} for n, r in sorted(records.items())]}
+              'producer': producer, 'manifest': public,
+              'records': [{'name': n, 'sha256': sha(r), 'bytes': len(r)} for n, r in sorted(records.items())]}
     raw = canonical_zip({'report.json': enc(report), **records})
     require(len(raw) <= MAX_BUNDLE, 'candidate_bundle_size')
     atomic(path, raw)
@@ -328,7 +373,8 @@ def seal_candidate(path, key, binding, run, attempt, generation, directory):
 
 def _validate_candidate_contents(bundle, report):
     require(set(report) == {'schema', 'lesson_id', 'run_id', 'run_attempt', 'binding',
-                           'quality_approval', 'activation', 'manifest', 'records'}, 'candidate_report_fields')
+                           'quality_approval', 'activation', 'producer', 'manifest', 'records'}, 'candidate_report_fields')
+    validate_producer(report['producer'], report['run_id'], report['run_attempt'])
     public = report['manifest']
     require(isinstance(public, dict) and set(public) == PUBLIC_MANIFEST_KEYS, 'candidate_manifest_fields')
     expected = {'script_sha256': report['binding']['script_sha256'], 'recipe_sha256': report['binding']['recipe_sha256'],
@@ -344,7 +390,7 @@ def _validate_candidate_contents(bundle, report):
         envelope = canonical_json(bundle.read(row['name']))
         require(isinstance(envelope, dict)
                 and set(envelope) == {'schema', 'kind', 'binding', 'plain_sha256', 'manifest', 'cipher_b64'}
-                and envelope['schema'] == 'park-sojeong-final-envelope/v1'
+                and envelope['schema'] == FINAL_ENVELOPE_SCHEMA
                 and envelope['kind'] in FINAL_KINDS and envelope['kind'] + '.sealed.json' == row['name']
                 and envelope['binding'] == report['binding'] and isinstance(envelope['plain_sha256'], str)
                 and HASH.fullmatch(envelope['plain_sha256']), 'candidate_envelope')
@@ -357,7 +403,7 @@ def _validate_candidate_contents(bundle, report):
 
 
 def validate_candidate(path, course):
-    bundle, report = _zip(path, 'park-sojeong-candidate-bundle/v1', 'park-candidate', course)
+    bundle, report = _zip(path, CANDIDATE_SCHEMA, 'park-candidate', course)
     with bundle:
         return _validate_candidate_contents(bundle, report)
 
@@ -420,28 +466,54 @@ def _check_generation(generation, plan, report, plain, frozen):
     return generation
 
 
-def open_candidate(path, key, plan, destination=None):
+def open_candidate(path, key, plan=None, destination=None, expected=None):
     """Authenticate the current plan and actual audio before exposing any bytes."""
     frozen = voice()
-    frozen.validate_plan(plan, plan['source_text'].encode('utf-8'))
-    frozen.require_renderable(plan)
-    expected_binding = make_binding(plan)
-    validate_binding(expected_binding)
-    bundle, report = _zip(path, 'park-sojeong-candidate-bundle/v1', 'park-candidate', plan['lesson_id'][:2])
+    require(plan is not None or expected is not None, 'candidate_external_expectation_required')
+    if expected is not None:
+        validate_expected(expected)
+    if plan is not None:
+        require(isinstance(plan, dict) and isinstance(plan.get('source_text'), str), 'candidate_native_plan')
+        frozen.validate_plan(plan, plan['source_text'].encode('utf-8'))
+        frozen.require_renderable(plan)
+    lesson = plan['lesson_id'] if plan is not None else expected['lesson_id']
+    bundle, report = _zip(path, CANDIDATE_SCHEMA, 'park-candidate', lesson[:2])
     with bundle:
         _validate_candidate_contents(bundle, report)
-        require(report['binding'] == expected_binding, 'candidate_expected_binding')
+        require(report['lesson_id'] == lesson, 'candidate_expected_lesson')
+        if expected is not None:
+            require(expected['lesson_id'] == lesson and report['producer'] == expected['producer'],
+                    'candidate_external_producer_or_lesson')
         plain = {}
         for row in report['records']:
             envelope = canonical_json(bundle.read(row['name']))
             kind = envelope['kind']
             data, _ = crypto.open_range(key, envelope['manifest'], cipher_bytes(envelope['cipher_b64']),
-                                       expected_id=plan['lesson_id'], expected_kind=FINAL_KINDS[kind],
+                                       expected_id=lesson, expected_kind=FINAL_KINDS[kind],
                                        expected_key_id=KEY_ID)
             require(sha(data) == envelope['plain_sha256'], 'candidate_authenticated_plain_hash')
             plain[kind] = data
-    generation = canonical_json(plain['metadata'])
+    private = canonical_json(plain['metadata'])
+    require(isinstance(private, dict) and set(private) == {'schema', 'plan', 'generation', 'producer'}
+            and private.get('schema') == PRIVATE_GENERATION_SCHEMA, 'candidate_private_generation_schema')
+    validate_producer(private['producer'], report['run_id'], report['run_attempt'])
+    require(private['producer'] == report['producer'], 'candidate_authenticated_producer')
+    embedded = private['plan']
+    require(isinstance(embedded, dict) and isinstance(embedded.get('source_text'), str), 'candidate_native_plan')
+    frozen.validate_plan(embedded, embedded['source_text'].encode('utf-8'))
+    frozen.require_renderable(embedded)
+    require(plan is None or plan == embedded, 'candidate_embedded_plan_changed')
+    plan = embedded
+    expected_binding = make_binding(plan)
+    validate_binding(expected_binding)
+    require(report['binding'] == expected_binding, 'candidate_expected_binding')
+    generation = private['generation']
     _check_generation(generation, plan, report, plain, frozen)
+    if expected is not None:
+        require(all(generation.get(k) == expected[k] for k in
+                    ('lesson_id', 'script_sha256', 'wav_sha256', 'mp3_sha256', 'source_revision_id'))
+                and plan['normalization_review'] == expected['normalization_review'],
+                'candidate_external_audio_or_review')
     if destination is not None:
         destination = Path(destination).absolute()
         require(not any(p.is_symlink() for p in (destination, *destination.parents))
@@ -450,7 +522,7 @@ def open_candidate(path, key, plan, destination=None):
         destination.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         with tempfile.TemporaryDirectory(prefix='.park-candidate-', dir=destination.parent) as temporary:
             temporary = Path(temporary)
-            for name, raw in (('audio.wav', plain['wav']), ('audio.mp3', plain['mp3']), ('manifest.json', plain['metadata'])):
+            for name, raw in (('audio.wav', plain['wav']), ('audio.mp3', plain['mp3']), ('manifest.json', enc(generation))):
                 atomic(temporary / name, raw)
             # Rename a fully verified directory; never overwrite existing files.
             os.rename(temporary, destination)

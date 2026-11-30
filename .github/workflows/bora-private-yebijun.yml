@@ -2,7 +2,7 @@ name: Store verified Bora MP3s in private Yebijun
 on:
   push:
     branches: [integrated-lectures-premium-20261028]
-    paths: [.github/workflows/bora-private-yebijun.yml, bora-production/private-final15-ready.json]
+    paths: [.github/workflows/bora-private-yebijun.yml, bora-production/private-final15-ready.json, bora-production/park-sojeong-delivery-request.json]
 permissions:
   contents: read
 concurrency: bora-private-yebijun
@@ -11,7 +11,7 @@ jobs:
     # GitHub requires push access to read a draft release. Source calls remain GET-only.
     permissions:
       contents: write
-    if: github.repository == 'quddnr0107-lgtm/korean-voice' && github.event.head_commit.message != 'Prepare private receipt-based import for the 15 original Bora lessons'
+    if: github.repository == 'quddnr0107-lgtm/korean-voice' && github.event.head_commit.message != 'Prepare private receipt-based import for the 15 original Bora lessons' && !startsWith(github.event.head_commit.message, 'Park Sojeong private delivery')
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     environment: admin-law-premium-production
@@ -193,3 +193,67 @@ jobs:
               GH_TOKEN="$DEST_TOKEN" git -C "$dest" push origin HEAD:refs/heads/audio/import-bora-originals-v4
             fi
           done
+  park_delivery:
+    # Explicit mode of the same protected delivery workflow. Preparation commits
+    # start neither this job nor the original FP32 exporter above.
+    permissions:
+      contents: write
+    if: github.repository == 'quddnr0107-lgtm/korean-voice' && github.ref == 'refs/heads/integrated-lectures-premium-20261028' && github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Park Sojeong private delivery request:')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: admin-law-premium-production
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Wait for the current parent's registration of this actual delivery run
+        timeout-minutes: 7
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python bora-production/park_sojeong_delivery.py gate --output "$RUNNER_TEMP/park-delivery-gate.json"
+      - name: Install only offline verification dependencies without keys
+        timeout-minutes: 10
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --yes --no-install-recommends libsndfile1 git-lfs
+          python -m pip install --disable-pip-version-check cryptography==50.0.0 numpy==2.5.4 soundfile==0.14.0
+          python -m pip check
+      - name: Verify the terminal producer and fetch the exact encrypted candidate
+        timeout-minutes: 15
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          umask 077
+          python bora-production/park_sojeong_delivery.py download \
+            --gate-report "$RUNNER_TEMP/park-delivery-gate.json" --output "$RUNNER_TEMP/park-delivery-input"
+      - name: Authenticate the native plan and actual audio with the existing media key offline
+        timeout-minutes: 15
+        env:
+          MEDIA_KEY: ${{ secrets.ADMIN_LAW_PREMIUM_MEDIA_KEY_B64 }}
+        run: |
+          umask 077
+          export BORA_HOST_NETNS="$(readlink /proc/self/ns/net)"
+          sudo --preserve-env=MEDIA_KEY,BORA_HOST_NETNS,GITHUB_REPOSITORY,GITHUB_EVENT_NAME,GITHUB_REF,GITHUB_SHA,GITHUB_WORKFLOW_REF,GITHUB_RUN_ID,GITHUB_RUN_ATTEMPT,RUNNER_TEMP \
+            unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python)" \
+            bora-production/park_sojeong_delivery.py recover --gate-report "$RUNNER_TEMP/park-delivery-gate.json" \
+            --input "$RUNNER_TEMP/park-delivery-input" --output "$RUNNER_TEMP/park-delivery-verified"
+      - name: Append only the verified candidate to the existing private audio branch and read back bytes
+        timeout-minutes: 25
+        env:
+          GH_TOKEN: ${{ secrets.YEBIJUN_AUDIO_WRITE_TOKEN }}
+        run: |
+          umask 077
+          python bora-production/park_sojeong_delivery.py publish --gate-report "$RUNNER_TEMP/park-delivery-gate.json" \
+            --input "$RUNNER_TEMP/park-delivery-verified" --checkout "$RUNNER_TEMP/park-delivery-destination" \
+            --output "$RUNNER_TEMP/park-private-delivery-receipt.json"
+      - name: Retain only the metadata receipt for the parent worker
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: park-private-delivery-receipt-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/park-private-delivery-receipt.json
+          if-no-files-found: error
+          retention-days: 30

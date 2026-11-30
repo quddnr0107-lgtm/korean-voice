@@ -17,7 +17,7 @@ import transport as legacy
 
 KINDS = ('checkpoints', 'candidate')
 SCHEMAS = {'checkpoints': 'park-sojeong-checkpoint-bundle/v1',
-           'candidate': 'park-sojeong-candidate-bundle/v1'}
+           'candidate': 'park-sojeong-candidate-bundle/v2'}
 NAME_RE = re.compile(
     r'(?P<lesson>(?:TB|RL|DR|MS)-[0-9]{3})-r(?P<run>[1-9][0-9]{0,19})'
     r'-a(?P<attempt>[1-9][0-9]{0,9})\.park-(?P<kind>checkpoints|candidate)\.zip')
