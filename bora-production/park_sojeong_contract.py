@@ -25,8 +25,9 @@ BRANCH = 'integrated-lectures-premium-20261028'
 PROFILE = 'park_sojeong'
 MIGRATION = 'exam80-park-sojeong-48k-20261130-v1'
 PROFILE_COMMIT = '6ed950d0201d0208f3d4e85d73064434ff22c92b'
-CAMPAIGN_SHA256 = '60e9763ab344e8a59264ec634a47ee60321667bc426108100f2973a04cfdca76'
-RECIPE_SHA256 = 'd8c4b688a08a8af8fb09e8202d008f43da10abc222ee19f3bf8bfccaa551a945'
+CAMPAIGN_PATH = 'park-source-campaigns/811eeb894fc0097e6e61377dc3546f73d32ff896ab9bc98de57a3c5b9bcdf0ea.json'
+CAMPAIGN_SHA256 = '811eeb894fc0097e6e61377dc3546f73d32ff896ab9bc98de57a3c5b9bcdf0ea'
+RECIPE_SHA256 = 'dfeb78ca125c187587e627175b83861fe16fb1337f37bd40f03c2f1e6ae3c9f4'
 LIMITS = {'TB': 25, 'RL': 34, 'DR': 78, 'MS': 166}
 HASH = re.compile(r'[0-9a-f]{64}')
 
@@ -114,8 +115,10 @@ def validate_request(request):
 def configuration(root=HERE, request=None):
     root = Path(root)
     request = validate_request(read(root / 'request.json') if request is None else request)
-    recipe, campaign = read(root / 'park-sojeong-recipe.json'), read(root / 'campaign.json')
+    recipe, campaign = read(root / 'park-sojeong-recipe.json'), read(root / CAMPAIGN_PATH)
     require(identity(recipe) == RECIPE_SHA256, 'park_execution_recipe_changed')
+    require(recipe.get('source_bank_campaign_sha256') == CAMPAIGN_SHA256,
+            'park_source_bank_recipe_mismatch')
     require(identity(campaign) == CAMPAIGN_SHA256 and campaign.get('authorized') is True,
             'source_bank_campaign_changed')
     require(campaign.get('repository') == REPO and campaign.get('branch') == BRANCH
