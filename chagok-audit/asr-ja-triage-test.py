@@ -192,6 +192,103 @@ class TriageTests(unittest.TestCase):
                 self.assertFalse(verdict['pronunciation_defect_confirmed'])
                 self.assertFalse(verdict['audio_listened'])
 
+    def test_new277_same_word_spellings_do_not_relax_particles_or_readings(self):
+        for source,heard in [('アライグマがいる。','洗いグマがいる'),
+            ('メロンを一つ持ってきたよ。','メロンを一つ持って来たよ'),
+            ('今日、はちみつをもう少し食べてもいい？','今日、蜂蜜をもう少し食べてもいい'),
+            ('この絵には紺色がいいな。','この絵にはこん色がいいな'),
+            ('私たちはパドルでこぐ。','私たちはパドルで漕ぐ'),
+            ('私たちはつま先で歩く。','私たちは爪先で歩く'),
+            ('船着き場に行ってみてください。','船つき場に行ってみてください'),
+            ('オニカマスを見分けられるよ。','鬼かますを見分けられるよ')]:
+            with self.subTest(source=source):
+                verdict=m.classify_row(row(source,heard))
+                self.assertTrue(verdict['safe_written_equivalence'])
+                self.assertFalse(m.classify_row(row(source,heard+'よね'))['safe_written_equivalence'])
+        for source,heard in [('今日、はちみつをもう少し食べてもいい？','今日、蜂蜜ももう少し食べてもいい'),
+            ('今日、はちみつをもう少し食べてもいい？','こんにちはちみつをもう少し食べてもいい'),
+            ('メロンを一つ持ってきたよ。','メロンを一つ持って行ったよ'),
+            ('私たちはつま先で歩く。','私たちはつめ先で歩く'),
+            ('船着き場に行ってみてください。','船つき場で行ってみてください')]:
+            self.assertFalse(m.classify_row(row(source,heard))['safe_written_equivalence'])
+
+    def test_puffin_segmentation_is_homophone_not_consonant_error(self):
+        for heard in ('二室のめどりが一羽','2室のめどりが一羽','荷室のめどりが一羽'):
+            verdict=m.classify_row(row('ニシツノメドリが一羽。',heard))
+            self.assertEqual(verdict['category'],'homophone_review')
+            self.assertFalse(verdict['safe_written_equivalence'])
+            self.assertFalse(verdict['attempt_analyses'][0]['observed_difference_notes'])
+        wrong='2室のめどりが1位は'
+        verdict=m.classify_row(row('ニシツノメドリが一羽。',wrong,wrong))
+        self.assertEqual(verdict['category'],'regeneration_candidate_pending_audio')
+        self.assertTrue(verdict['attempt_analyses'][0]['homophone_additional_differences'])
+        self.assertFalse(verdict['all_attempts_explained_by_homophones_or_safe_spellings'])
+
+    def test_new277_known_homophones_are_separate_from_same_word_aliases(self):
+        pairs=[('泊まったホテル。','止まったホテル'),('私のくし。','私の駆使'),
+            ('橋を描いてくれる？','箸を書いてくれる'),
+            ('コウモリが見えるよ。','こう森が見えるよ'),
+            ('私の方位磁針。','私の包囲自身'),
+            ('ミソサザイを見つけたよ。','味噌サザイを見つけたよ'),
+            ('一緒にパドルでこいでもいい？','一緒にパドルで恋でもいい'),
+            ('私たちはよじ登る。','私たちは4時昇る'),
+            ('カレイを見分けられるよ。','華麗を見分けられるよ'),
+            ('私のうちわ。','私の内輪'),('私のうちわ。','私のうちは'),
+            ('指輪。','指は')]
+        for source,heard in pairs:
+            with self.subTest(source=source):
+                verdict=m.classify_row(row(source,heard))
+                self.assertEqual(verdict['category'],'homophone_review')
+                self.assertFalse(verdict['safe_written_equivalence'])
+                self.assertFalse(verdict['automatic_approval'])
+
+    def test_new277_conditional_readings_do_not_become_established_homophones(self):
+        for source,heard in [('あれはイカだよ。','あれは如何だよ'),
+            ('ハヤブサを見つけたよ。','早ぶさを見つけたよ'),
+            ('お城を描いて。','お白を書いて'),('私のうちわ。','私の家は')]:
+            with self.subTest(source=source):
+                verdict=m.classify_row(row(source,heard))
+                self.assertEqual(verdict['category'],'uncertain_spelling_review')
+                self.assertFalse(verdict['safe_written_equivalence'])
+                self.assertFalse(verdict['all_attempts_explained_by_homophones_or_safe_spellings'])
+                self.assertEqual(verdict['homophone_attempt_indices'],[])
+
+    def test_new277_long_vowels_and_loanword_variants_are_never_safe(self):
+        for source,heard in [('毛布。','モーフ'),('オウム。','オーム'),
+            ('コヨーテ。','こようて'),('マーモット。','まあもっと'),
+            ('オオカミがいる。','おー髪がいる'),
+            ('あそこにオオカミがいるよ。','ああそこに狼がいるよ')]:
+            with self.subTest(source=source):
+                verdict=m.classify_row(row(source,heard))
+                self.assertEqual(verdict['category'],'vowel_length_or_ending_review')
+                self.assertFalse(verdict['safe_written_equivalence'])
+        for source,heard in [('キヌアを食べてもいい？','キノアを食べてもいい'),
+            ('さくらんぼを一つ。','さくらんぼう一つ')]:
+            verdict=m.classify_row(row(source,heard))
+            self.assertEqual(verdict['category'],'uncertain_spelling_review')
+            self.assertFalse(verdict['safe_written_equivalence'])
+
+    def test_new277_omissions_and_other_verbs_are_not_punctuation_changes(self):
+        for source,heard in [('私たちははうことができるよ。','私たちはうことができるよ'),
+            ('家を描いてくれる？','家を変えてくれる'),
+            ('お昼ご飯を食べるときに。','お昼ご飯も食べるときに'),
+            ('ほうれん草をもう少し食べてもいい？','ほうれん草もう少し食べてもいい'),
+            ('たった今、クジャクを見つけたよ。','た、た今、クジャクを見つけたよ'),
+            ('ニンニクを食べてもいい？','ニンクを食べてもいい'),
+            ('うちわを用意してください。','内話を用意してください')]:
+            with self.subTest(source=source):
+                verdict=m.classify_row(row(source,heard,heard))
+                self.assertEqual(verdict['category'],'regeneration_candidate_pending_audio')
+                self.assertFalse(verdict['safe_written_equivalence'])
+                self.assertFalse(verdict['pronunciation_defect_confirmed'])
+
+    def test_expected_reading_is_declared_without_claiming_observed_audio(self):
+        verdict=m.classify_row(row('船着き場を描いて。','船つき場を書いて'))
+        self.assertEqual(verdict['source_preferred_reading'],'ふなつきばをかいて')
+        alternatives={x['source_fragment']:x['readings'] for x in verdict['source_reading_alternatives']}
+        self.assertEqual(set(alternatives['描いて']),{'かいて','えがいて'})
+        self.assertFalse(verdict['audio_listened'])
+
     def test_a_safe_model_does_not_hide_the_other_transcript(self):
         original=row('クズリが見えるよ。','崩れが見えるよ','くずりが見えるよ')
         saved=copy.deepcopy(original)
