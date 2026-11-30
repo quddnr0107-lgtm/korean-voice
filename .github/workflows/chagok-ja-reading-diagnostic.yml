@@ -1,0 +1,94 @@
+name: Chagok Japanese explicit reading diagnostic
+on:
+  push:
+    branches: [chagok-bora-full-20261129]
+    paths: ['chagok-audit/repair-ja-reading-request.json']
+permissions:
+  # Original draft checkpoint downloads require this scope; only prepare receives the token.
+  contents: write
+concurrency:
+  group: chagok-v2-ja-reading-diagnostic
+  cancel-in-progress: false
+jobs:
+  candidates:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      HF_HUB_DISABLE_PROGRESS_BARS: '1'
+      DO_NOT_TRACK: '1'
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Verify the unchanged corpus and separate input identities
+        run: |
+          node chagok-audit/build-reviewed-corpus.mjs
+          python chagok-audit/bake-plan.py prepare --sentences chagok-audit/reviewed-sentences.json \
+            --old-corpus chagok-bora-full/corpus.json.gz \
+            --reviewed-sha256 "$(python -c 'import json; print(json.load(open("chagok-audit/repair-ja-reading-request.json"))["reviewed_input_sha256"])')" \
+            --output-dir chagok-audit/bake-data
+          sudo apt-get update -qq
+          sudo apt-get install --yes --no-install-recommends ffmpeg
+          python chagok-audit/repair-ja-reading-test.py -v
+          python chagok-audit/repair-ja-reading.py validate --data-dir chagok-audit/bake-data \
+            --request chagok-audit/repair-ja-reading-request.json
+      - name: Restore and verify the eight pinned original audio receipts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python chagok-audit/repair-ja-reading.py prepare --data-dir chagok-audit/bake-data \
+            --request chagok-audit/repair-ja-reading-request.json --repo "$GITHUB_REPOSITORY" \
+            --clips-dir "$RUNNER_TEMP/reading-baseline" --output-dir "$RUNNER_TEMP/reading-candidates"
+      - name: Prepare the unchanged voice model and synthesis runtime
+        run: |
+          bash chagok-bora-full/setup_runtime.sh
+          for download_attempt in 1 2 3; do
+            if python chagok-bora-full/render_corpus.py download --model-dir "$RUNNER_TEMP/reading-model"; then
+              break
+            fi
+            if [ "$download_attempt" -eq 3 ]; then exit 1; fi
+            sleep 10
+          done
+      - name: Render sixteen genuine kana-input candidates offline
+        continue-on-error: true
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: |
+          export BORA_HOST_NETNS="$(readlink /proc/self/ns/net)"
+          timeout --signal=TERM --kill-after=60s 7500s \
+            sudo --preserve-env=BORA_HOST_NETNS,GITHUB_REPOSITORY,GITHUB_EVENT_NAME,GITHUB_REF,GITHUB_SHA,GITHUB_RUN_ID,RUNNER_TEMP,HF_HUB_OFFLINE,TRANSFORMERS_OFFLINE,OMP_NUM_THREADS,MKL_NUM_THREADS,OPENBLAS_NUM_THREADS \
+            unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python)" \
+            chagok-audit/repair-ja-reading.py render --data-dir chagok-audit/bake-data \
+            --request chagok-audit/repair-ja-reading-request.json --baseline-dir "$RUNNER_TEMP/reading-baseline" \
+            --model-dir "$RUNNER_TEMP/reading-model" --output-dir "$RUNNER_TEMP/reading-candidates"
+      - name: Install the fixed independent recognition runtime
+        run: |
+          python -m pip install --disable-pip-version-check faster-whisper==1.2.1 ctranslate2==4.9.0 \
+            av==18.1.0 soundfile==0.14.0 numpy==2.5.4 scipy==1.18.1 onnxruntime==1.31.1 \
+            huggingface-hub==0.36.2 pykakasi==2.3.0
+      - name: Download and authenticate small and turbo
+        run: python chagok-audit/asr-audit.py download-models --models "$RUNNER_TEMP/reading-asr-models" --model-names small,turbo
+      - name: Run both blind recognizers and preserve all transcripts
+        env:
+          HF_HUB_OFFLINE: '1'
+        run: |
+          sudo --preserve-env=GITHUB_SHA,GITHUB_RUN_ID,RUNNER_TEMP,HF_HUB_OFFLINE,OMP_NUM_THREADS,MKL_NUM_THREADS,OPENBLAS_NUM_THREADS \
+            unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python)" \
+            chagok-audit/repair-ja-reading.py audit --data-dir chagok-audit/bake-data \
+            --request chagok-audit/repair-ja-reading-request.json --candidates-dir "$RUNNER_TEMP/reading-candidates" \
+            --models-dir "$RUNNER_TEMP/reading-asr-models"
+      - name: Preserve isolated candidates and source input bindings
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: chagok-v2-ja-reading-diagnostic-${{ github.run_id }}
+          path: ${{ runner.temp }}/reading-candidates/
+          retention-days: 14
+          if-no-files-found: warn
