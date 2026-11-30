@@ -14,9 +14,20 @@ import cpu_wait_policy as policy
 WORKFLOW = Path(__file__).resolve().parents[1]/'.github/workflows/bora-fp32-production.yml'
 WAIT_HINTS = {'OMP_WAIT_POLICY': 'PASSIVE', 'GOMP_SPINCOUNT': '0', 'KMP_BLOCKTIME': '0'}
 NAMESPACE = 'unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python)"'
+LEGACY_JOBS = ('preflight', 'plan', 'render', 'assemble', 'publish')
 
 
-def namespace_commands(text):
+def job_sections(text):
+    """Keep each runtime's assertions inside its explicit job boundaries."""
+    jobs = text.split('\njobs:\n', 1)[1]
+    matches = list(re.finditer(r'^  ([a-z][a-z0-9_-]*):\n', jobs, re.MULTILINE))
+    if len({match[1] for match in matches}) != len(matches):
+        raise ValueError('duplicate workflow job')
+    return {match[1]: jobs[match.end():matches[index + 1].start() if index + 1 < len(matches) else len(jobs)]
+            for index, match in enumerate(matches)}
+
+
+def namespace_commands(text, script='runtime.py'):
     """Associate each explicit sudo environment whitelist with its runtime verb."""
     commands = {}
     current = None
@@ -31,7 +42,7 @@ def namespace_commands(text):
             current = (set(names), [])
         if current is not None:
             current[1].append(line)
-            match = re.search(r'bora-production/runtime\.py ([a-z]+)\b', line)
+            match = re.search(r'bora-production/'+re.escape(script)+r' ([a-z]+)\b', line)
             if match:
                 if match[1] in commands:
                     raise ValueError('duplicate runtime namespace command')
@@ -45,6 +56,8 @@ def namespace_commands(text):
 class CpuWaitWorkflowTests(unittest.TestCase):
     def setUp(self):
         self.text = WORKFLOW.read_text()
+        self.jobs = job_sections(self.text)
+        self.legacy_text = '\n'.join(self.jobs[job] for job in LEGACY_JOBS)
 
     def test_exact_measured_cpu_only_and_keyless_public_exports(self):
         target = 'model name : '+policy.TARGET_MODEL+'\n'
@@ -83,12 +96,11 @@ class CpuWaitWorkflowTests(unittest.TestCase):
         for name in WAIT_HINTS:
             self.assertFalse(re.search(r'^\s+'+name+r':', self.text, re.MULTILINE))
         selector = 'run: python bora-production/cpu_wait_policy.py'
-        self.assertEqual(self.text.count(selector), 2)
+        self.assertEqual(self.legacy_text.count(selector), 2)
         for job, install_name in (
                 ('preflight', 'Install the pinned runtime without source or media keys'),
                 ('render', 'Install the checked runtime only for missing units without keys')):
-            section = re.search(r'^  '+job+r':\n(.*?)(?=^  [a-z]+:|\Z)', self.text,
-                                re.MULTILINE | re.DOTALL)[1]
+            section = self.jobs[job]
             self.assertLess(section.index(selector), section.index(install_name))
             step = next(block for block in re.split(r'^      - ', section, flags=re.MULTILINE)
                         if selector in block)
@@ -99,7 +111,7 @@ class CpuWaitWorkflowTests(unittest.TestCase):
                 self.assertIn("if: steps.probe.outputs.needs_synthesis == 'true'", step)
 
     def test_model_namespaces_preserve_hints_without_expanding_key_scope(self):
-        commands = namespace_commands(self.text)
+        commands = namespace_commands(self.legacy_text)
         public = {'BORA_HOST_NETNS', 'BORA_MODEL', 'BORA_ASR', 'OMP_NUM_THREADS',
                   'OPENBLAS_NUM_THREADS', 'ORT_DISABLE_TELEMETRY', 'HF_HUB_DISABLE_TELEMETRY',
                   'DO_NOT_TRACK', 'RUNNER_TEMP'}
@@ -117,6 +129,54 @@ class CpuWaitWorkflowTests(unittest.TestCase):
         self.assertIsNotNone(paths)
         self.assertEqual(paths[1], "      - 'bora-production/request.json'\n")
 
+    def test_park_cpu_selector_is_keyless_conditional_and_precedes_model_preparation(self):
+        self.assertEqual(set(self.jobs), set(LEGACY_JOBS) | {'select', 'park_sojeong'})
+        section = self.jobs['park_sojeong']
+        selector = 'run: python bora-production/cpu_wait_policy.py'
+        self.assertEqual(section.count(selector), 1)
+        self.assertEqual(self.jobs['select'].count(selector), 0)
+        self.assertLess(section.index('park_sojeong_runtime.py probe'), section.index(selector))
+        for command in ('run: bash bora-production/setup_runtime.sh',
+                        'run: python bora-production/download_models.py',
+                        'park_sojeong_runtime.py preflight', 'park_sojeong_runtime.py render'):
+            self.assertLess(section.index(selector), section.index(command))
+        step = next(block for block in re.split(r'^      - ', section, flags=re.MULTILINE)
+                    if selector in block)
+        self.assertNotIn('env:', step)
+        self.assertNotIn('secrets.', step)
+        self.assertIn("if: steps.probe.outputs.needs_synthesis == 'true'", step)
+
+    def test_park_model_namespace_preserves_hints_and_model_without_expanding_keys(self):
+        commands = namespace_commands(self.jobs['park_sojeong'], 'park_sojeong_runtime.py')
+        self.assertEqual(set(commands), {'preflight', 'plan', 'probe', 'render', 'assemble'})
+        context = {'GITHUB_REPOSITORY', 'GITHUB_EVENT_NAME', 'GITHUB_REF', 'GITHUB_SHA',
+                   'GITHUB_WORKFLOW_REF', 'GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT'}
+        source = {'ADMIN_LAW_PREMIUM_SOURCE_KEY_B64'}
+        keys = source | {'ADMIN_LAW_PREMIUM_MEDIA_KEY_B64'}
+        offline = {'BORA_HOST_NETNS', 'RUNNER_TEMP'}
+        model = offline | {'BORA_MODEL', 'OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS'}
+        telemetry = {'ORT_DISABLE_TELEMETRY', 'HF_HUB_DISABLE_TELEMETRY', 'DO_NOT_TRACK'}
+        # Park preflight hashes local assets; its model inference is in render.
+        self.assertEqual(commands['preflight'][0], model)
+        self.assertEqual(commands['render'][0], model | telemetry | context | keys | set(WAIT_HINTS))
+        self.assertEqual(commands['plan'][0], offline | context | source)
+        for verb in ('probe', 'assemble'):
+            self.assertEqual(commands[verb][0], offline | context | keys)
+        for verb, (names, command) in commands.items():
+            self.assertIn(NAMESPACE, command)
+            self.assertFalse(names & {'GITHUB_TOKEN', 'GH_TOKEN', 'BORA_ASR'})
+            if verb != 'render':
+                self.assertFalse(names & set(WAIT_HINTS))
+
+    def test_namespace_parser_still_rejects_unterminated_or_wrong_runtime_commands(self):
+        section = self.jobs['park_sojeong']
+        with self.assertRaisesRegex(ValueError, 'unterminated namespace command'):
+            namespace_commands(section)
+        for bad in (section.replace('park_sojeong_runtime.py render', 'unexpected_runtime.py render'),
+                    section.replace('BORA_HOST_NETNS,BORA_MODEL', 'BORA_HOST_NETNS,BORA_HOST_NETNS,BORA_MODEL', 1)):
+            with self.subTest(duplicate='BORA_HOST_NETNS,BORA_HOST_NETNS' in bad), self.assertRaises(ValueError):
+                namespace_commands(bad, 'park_sojeong_runtime.py')
+
     @unittest.skipUnless(os.environ.get('GITHUB_ACTIONS') == 'true', 'GitHub runner namespace contract')
     def test_actual_sudo_namespace_requires_explicit_hint_preservation(self):
         sudo, unshare = shutil.which('sudo'), shutil.which('unshare')
@@ -133,7 +193,7 @@ class CpuWaitWorkflowTests(unittest.TestCase):
                 'actual={k:os.environ.get(k) for k in expected}; '
                 'ok=actual==expected; print("wait_hints_present" if ok else "wait_hints_missing"); '
                 'sys.exit(0 if ok else 42)')
-        commands = namespace_commands(self.text)
+        commands = namespace_commands(self.legacy_text)
         for verb in ('preflight', 'render'):
             for preserve_hints in (True, False):
                 with self.subTest(verb=verb, preserve_hints=preserve_hints):
@@ -147,6 +207,38 @@ class CpuWaitWorkflowTests(unittest.TestCase):
                                      result.stderr[:1000])
                     self.assertIn('wait_hints_present' if preserve_hints else 'wait_hints_missing',
                                   result.stdout)
+
+    @unittest.skipUnless(os.environ.get('GITHUB_ACTIONS') == 'true', 'GitHub runner namespace contract')
+    def test_actual_park_namespace_requires_both_wait_hints_and_model_path(self):
+        sudo, unshare = shutil.which('sudo'), shutil.which('unshare')
+        self.assertTrue(sudo and unshare)
+        self.assertNotEqual(os.getuid(), 0)
+        sentinel = 'SYNTHETIC_NO_MODEL_FILE_ACCESS'
+        public_env = dict(WAIT_HINTS, PATH=os.defpath, OMP_NUM_THREADS='4', OPENBLAS_NUM_THREADS='4',
+                          ORT_DISABLE_TELEMETRY='1', HF_HUB_DISABLE_TELEMETRY='1', DO_NOT_TRACK='1',
+                          BORA_MODEL=sentinel)
+        # Inspect environment strings only: no model files, credentials or network.
+        code = ('import json,os,sys; '
+                'assert not any(os.environ.get(k) for k in '
+                '("ADMIN_LAW_PREMIUM_SOURCE_KEY_B64","ADMIN_LAW_PREMIUM_MEDIA_KEY_B64")); '
+                'expected=json.loads('+repr(json.dumps(WAIT_HINTS))+'); '
+                'actual={k:os.environ.get(k) for k in expected}; '
+                'ok=actual==expected and os.environ.get("BORA_MODEL")=='+repr(sentinel)+'; '
+                'print("park_environment_present" if ok else "park_environment_missing"); '
+                'sys.exit(0 if ok else 42)')
+        commands = namespace_commands(self.jobs['park_sojeong'], 'park_sojeong_runtime.py')
+        for preserve_hints, preserve_model in ((True, True), (False, True), (True, False)):
+            with self.subTest(preserve_hints=preserve_hints, preserve_model=preserve_model):
+                omitted = (set() if preserve_hints else set(WAIT_HINTS)) | (set() if preserve_model else {'BORA_MODEL'})
+                names = commands['render'][0] - omitted
+                result = subprocess.run(
+                    [sudo, '-n', '--preserve-env='+','.join(sorted(names)), unshare, '--net',
+                     '--setgid', str(os.getgid()), '--setuid', str(os.getuid()), '--',
+                     sys.executable, '-c', code], env=public_env, capture_output=True,
+                    text=True, timeout=20, check=False)
+                expected = preserve_hints and preserve_model
+                self.assertEqual(result.returncode, 0 if expected else 42, result.stderr[:1000])
+                self.assertIn('park_environment_present' if expected else 'park_environment_missing', result.stdout)
 
 
 if __name__ == '__main__':
