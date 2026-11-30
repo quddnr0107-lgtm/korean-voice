@@ -4,11 +4,11 @@
   "migration_id": "exam80-park-sojeong-48k-20261130-v1",
   "voice_profile_id": "park-sojeong",
   "voice_profile_commit": "6ed950d0201d0208f3d4e85d73064434ff22c92b",
-  "recipe_sha256": "d8c4b688a08a8af8fb09e8202d008f43da10abc222ee19f3bf8bfccaa551a945",
-  "campaign_sha256": "60e9763ab344e8a59264ec634a47ee60321667bc426108100f2973a04cfdca76",
-  "request_id": "w06-ms157-approved-20261130t081100z",
+  "recipe_sha256": "dfeb78ca125c187587e627175b83861fe16fb1337f37bd40f03c2f1e6ae3c9f4",
+  "campaign_sha256": "811eeb894fc0097e6e61377dc3546f73d32ff896ab9bc98de57a3c5b9bcdf0ea",
+  "request_id": "w06-ms157-existing-route-20261130t122951696292z",
   "lesson_id": "MS-157",
   "expected_script_sha256": "af014cbdc3452dfa6e94200681ad34618e3eab0e7dcd1756fd412f9b8929470d",
   "worker_key": "W06",
-  "owner_binding_sha256": "4731c78c9546f714b1c7a568e956f82fd58679fec29cff08a2641becb6806477"
+  "owner_binding_sha256": "7bd0a2e868919685cc44947e02dea9ebe45b2f7b0818476e7ca5b3fed496e852"
 }
