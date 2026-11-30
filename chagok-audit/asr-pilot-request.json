@@ -1,0 +1,10 @@
+{
+  "schema": "chagok-speech-audit-pilot-request/v1",
+  "purpose": "Measure independent ASR quality and runtime on verified English, Japanese and Korean clips before the complete corrected-course audit.",
+  "source_version": "chagok-bora-365-48k-v1-20261129",
+  "original_shard": 0,
+  "maximum_clips": 96,
+  "synthesize": false,
+  "publish_audio": false,
+  "deploy": false
+}
