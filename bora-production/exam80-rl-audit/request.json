@@ -1,0 +1,125 @@
+{
+  "schema": "exam80-rl-receipt-audit/v1",
+  "request_id": "rl004-rl022-receipt-plan-audit-20261130",
+  "operation": "audit_only",
+  "coordinator_run_id": "coordinator-w10-handoff-20261130T022210Z",
+  "producer_repository": "quddnr0107-lgtm/korean-voice",
+  "producer_branch": "integrated-lectures-premium-20261028",
+  "workflow": ".github/workflows/bora-fp32-single-pass.yml",
+  "trigger_commit_message": "Audit private Exam80 RL004 RL022 receipts and plans 20261130",
+  "environment": "admin-law-premium-production",
+  "engine_commit": "b58180ee54445bbc1f7f078ec334c628054dd5ab",
+  "transport_commit": "b4d718341fa0599f129e025ddb7a540cffe48a67",
+  "engine_file_blobs": {
+    "bora-production/recipe.json": "5463b7a07f1abe1420c74f288c25ac89a4759ea8",
+    "bora-production/runtime.py": "9ab95d7f12daad020a0835c146ad2f7cb5208d67",
+    "bora-production/planning.py": "1aa8615de25dd0698a57c4611249002f2078c7f6",
+    "bora-production/production_plan.py": "529f2bc7fd66ae3729f449ee282605020b00ad74",
+    "bora-production/single_pass_renderer.py": "c176872a322ed493735a7586487be20374346296",
+    "bora-production/fp32_renderer.py": "652b3504a9354ccf9ad1b0127d4cfe46cc9b427f",
+    "bora-production/rl_pronunciation.py": "1720f8497b57e5d717ff2fdfefd9601ef1a8b7a1",
+    "bora-production/rl-pronunciation.json": "455ee0d3fb49518271980d735467383503f454c9",
+    "bora-production/middot_readings.py": "a5cc16f4fc352f93afa33f4417f2e48b10daade2",
+    "bora-production/tts_normalize.py": "c561eccd9956a1563266234a08b559c125ce2821",
+    "research/reading-quality/quality.py": "3b55ef1f99cfdb1424a33292889bcd9629605a07",
+    "bora-production/lecture_crypto.py": "1ca4d6da5b9272b3f5fae171d533bc2447716b7d"
+  },
+  "private_repository": "quddnr0107-lgtm/yebijun-muhanhoidok234",
+  "private_branch": "video/exam80-tb001-professional",
+  "original_source_commit": "f35ed684519bc4a91897366fbbe68e07181f4fa6",
+  "corrected_source_commit": "120c0bff6469048b31020d5a71464db954314d9e",
+  "recipe_sha256": "d3d35666712d276c0fa60bb5c5b1f7ab7d11c7042d490c95bb6fb8846682502d",
+  "render_settings_sha256": "0479d91ed37f4cb8c1a4d350a5362ce145b5f224b4e41f3eca40b09da1da4e77",
+  "campaign_sha256": "60e9763ab344e8a59264ec634a47ee60321667bc426108100f2973a04cfdca76",
+  "execution_profile": "bora-python-fp32-single-pass/v1",
+  "model": {
+    "id": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+    "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+    "speaker": "Sohee",
+    "dtype": "float32",
+    "device": "cpu"
+  },
+  "original_release_id": 445262582,
+  "transport_file_blobs": {
+    "transport": "c66fab15082ca4022e954b0d14572f72615a2194",
+    "lecture_crypto": "1ca4d6da5b9272b3f5fae171d533bc2447716b7d",
+    "namespace_guard": "10d7578f25c05cf40133645c2eb7a0a8b37428b8"
+  },
+  "lessons": [
+    {
+      "id": "RL-004",
+      "path": "docs/merged-lectures/예비군법/본법_3의2.txt",
+      "original_sha256": "4a4532ae90b3e061b24eca267c9fd90ffcb6cd79ebb9f5cda9a66aae737e8c61",
+      "corrected_sha256": "efdfa0c52fb885a81380fbb7bce4a3826b15f1858d27c3a56382ad00141d2d8e",
+      "original_bytes": 92015,
+      "corrected_bytes": 92015,
+      "paragraph_count": 259,
+      "original_unit_count": 413,
+      "expected_corrected_plan_sha256": "c5f3a5a5190a4a62caffcc2e76798a5a42ef29bacce18799af6fc0457125fe30",
+      "original_private_audio_sha256": "0e9f9914f9175f876cfa9342c5cbbb9f2d7c5fbec2dcffe5e52b307dd0843276",
+      "private_audio_samples": 306185787,
+      "segmented_player_samples": 305939339,
+      "release": {
+        "descriptor_asset_id": 749726126,
+        "descriptor_sha256": "cc8f5bcfe6924e3e4e637916ead8b1bdbb74186397e529098209cec5eec51477",
+        "content_asset_id": 749726060,
+        "content_sha256": "c4d4d13482a9e28a8b56d91532b4e56760b9b48c329c738aaed83e8ad5aaad0b",
+        "content_bytes": 2023503
+      },
+      "changes": [
+        {
+          "paragraph_1based": 87,
+          "paragraph_index_zero_based": 86,
+          "original_paragraph_sha256": "8417ae09d800d100aee21735e49b702bf533fa544fa9f0a5e0365a2cfad5e861",
+          "corrected_paragraph_sha256": "e5e2a7df916ce497724ca2a1fd29fd72a2cb17bffa791f4e24bf8cafbd34731e"
+        }
+      ]
+    },
+    {
+      "id": "RL-022",
+      "path": "docs/merged-lectures/예비군법/본법_12.txt",
+      "original_sha256": "c3fa6794e78134151ca1e4fdf9de45be155d70198fc5bf53d4f544c2564c4f04",
+      "corrected_sha256": "7568ce82ad08e9227ceb03c4aa30f61065fc6065196019ec7038b2c6d7033eab",
+      "original_bytes": 18434,
+      "corrected_bytes": 18745,
+      "paragraph_count": 63,
+      "original_unit_count": 90,
+      "expected_corrected_plan_sha256": "e5427efb662e07a606e25886e8632b1427633bb1a59901806bd2ab7bcef42d87",
+      "original_private_audio_sha256": "13b4983b818ba0c2d3dbf685d23782b714f8bd867aa03afdb422ec16147c278b",
+      "private_audio_samples": 59894397,
+      "segmented_player_samples": 59845022,
+      "release": {
+        "descriptor_asset_id": 749721602,
+        "descriptor_sha256": "088e3a15faed7c33d309dad5f2beb9bb92644b2df11556459ecf77d388a06f3a",
+        "content_asset_id": 749721520,
+        "content_sha256": "e260d46c424a55227f96450c4cd98b0bd0a05a43c651c1a931d21a60d4ae2e45",
+        "content_bytes": 437430
+      },
+      "changes": [
+        {
+          "paragraph_1based": 57,
+          "paragraph_index_zero_based": 56,
+          "original_paragraph_sha256": "e988bb88f83054ab8feee151432455b833fe482b0cbe23695e594e935c07a438",
+          "corrected_paragraph_sha256": "b9f695eb00a335f11c4fe247d7d854bb524018ea11b92201e47d6395ef0d2dda"
+        },
+        {
+          "paragraph_1based": 58,
+          "paragraph_index_zero_based": 57,
+          "original_paragraph_sha256": "d97ce610d5fd6c694ad0261c27f7b7840c1457759e7d046e8e12f2cabd24d9c2",
+          "corrected_paragraph_sha256": "e74c6aaaec182cfdfad99b3fd93ae6733208e9fb01e0dcaa20f9eb2a41756f2d"
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "max_parallel_jobs": 1,
+    "generation_performed": false,
+    "asr_performed": false,
+    "model_download": false,
+    "renderer_instantiation": false,
+    "repository_write": false,
+    "publish_plaintext": false,
+    "public_artifact": "safe-audit.json",
+    "runtime_guard_modification": false
+  }
+}

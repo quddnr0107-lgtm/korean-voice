@@ -4,6 +4,7 @@ on:
     branches: [integrated-lectures-premium-20261028]
     paths:
       - 'bora-production/single-pass-request.json'
+      - 'bora-production/exam80-rl-audit/request.json'
       - 'bora-production/exam80-dr-revision/request.json'
       - 'bora-production/exam80-dr-revision/batch2/request.json'
       - 'bora-production/exam80-dr-revision/batch3/request.json'
@@ -15,7 +16,8 @@ permissions:
   contents: read
 concurrency:
   group: >-
-    ${{ startsWith(github.event.head_commit.message,'Recover verified Exam80 correction exports for ') && format('exam80-export-recovery-{0}',github.sha) ||
+    ${{ github.event.head_commit.message == 'Audit private Exam80 RL004 RL022 receipts and plans 20261130' && 'exam80-protected-rl-receipt-audit' ||
+        startsWith(github.event.head_commit.message,'Recover verified Exam80 correction exports for ') && format('exam80-export-recovery-{0}',github.sha) ||
         github.event.head_commit.message == 'Render private Exam80 DR059 source and DR038 reading revision' && 'exam80-protected-dr059-dr038-reading' ||
         github.event.head_commit.message == 'Render private Exam80 directive acoustic supplement DR038 supply term' && 'exam80-protected-dr038-supply' ||
         github.event.head_commit.message == 'Render private Exam80 directive acoustic supplement DR054 article5' && 'exam80-protected-dr054-article5' ||
@@ -48,7 +50,7 @@ env:
 
 jobs:
   preflight:
-    if: github.repository == 'quddnr0107-lgtm/korean-voice' && github.ref == 'refs/heads/integrated-lectures-premium-20261028' && github.event_name == 'push' && github.event.head_commit.message != 'Render private Exam80 directive corrections 20261128' && github.event.head_commit.message != 'Render private Exam80 directive corrections DR038 DR047 20261128' && github.event.head_commit.message != 'Render private Exam80 directive corrections DR045 DR076 20261128' && github.event.head_commit.message != 'Render private Exam80 directive acoustic supplement DR054 article5' && github.event.head_commit.message != 'Render private Exam80 directive acoustic supplement DR038 supply term' && github.event.head_commit.message != 'Render private Exam80 DR059 source and DR038 reading revision' && !startsWith(github.event.head_commit.message,'Recover verified Exam80 correction exports for ')
+    if: github.event.head_commit.message != 'Audit private Exam80 RL004 RL022 receipts and plans 20261130' && github.repository == 'quddnr0107-lgtm/korean-voice' && github.ref == 'refs/heads/integrated-lectures-premium-20261028' && github.event_name == 'push' && github.event.head_commit.message != 'Render private Exam80 directive corrections 20261128' && github.event.head_commit.message != 'Render private Exam80 directive corrections DR038 DR047 20261128' && github.event.head_commit.message != 'Render private Exam80 directive corrections DR045 DR076 20261128' && github.event.head_commit.message != 'Render private Exam80 directive acoustic supplement DR054 article5' && github.event.head_commit.message != 'Render private Exam80 directive acoustic supplement DR038 supply term' && github.event.head_commit.message != 'Render private Exam80 DR059 source and DR038 reading revision' && !startsWith(github.event.head_commit.message,'Recover verified Exam80 correction exports for ')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     outputs:
@@ -914,3 +916,83 @@ jobs:
         env:
           YEBIJUN_AUDIO_WRITE_TOKEN: ${{ secrets.YEBIJUN_AUDIO_WRITE_TOKEN }}
         run: python "$HELPER/private_transfer.py" store --lesson "$LESSON" --verified "$RUNNER_TEMP/recovered-private"
+
+  rl_receipt_plan_audit:
+    name: Private RL receipt and plan audit
+    if: >-
+      ${{ github.repository == 'quddnr0107-lgtm/korean-voice' &&
+          github.ref == 'refs/heads/integrated-lectures-premium-20261028' &&
+          github.event_name == 'push' &&
+          github.event.head_commit.message == 'Audit private Exam80 RL004 RL022 receipts and plans 20261130' }}
+    runs-on: ubuntu-24.04
+    environment: admin-law-premium-production
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: bora-production/exam80-rl-audit
+          path: request
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: b58180ee54445bbc1f7f078ec334c628054dd5ab
+          persist-credentials: false
+          path: engine
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: b4d718341fa0599f129e025ddb7a540cffe48a67
+          persist-credentials: false
+          path: producer
+          sparse-checkout: |
+            bora-production
+            lecture-premium/code
+            research/reading-quality
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Verify original engine and transport checkout identities
+        run: |
+          test "$(git -C engine rev-parse HEAD)" = b58180ee54445bbc1f7f078ec334c628054dd5ab
+          test "$(git -C producer rev-parse HEAD)" = b4d718341fa0599f129e025ddb7a540cffe48a67
+      - name: Install only pinned cryptography without private keys
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.0
+      - name: Read the pinned original and corrected private manuscripts
+        env:
+          YEBIJUN_AUDIO_WRITE_TOKEN: ${{ secrets.YEBIJUN_AUDIO_WRITE_TOKEN }}
+        run: |
+          umask 077
+          python request/bora-production/exam80-rl-audit/audit.py fetch-private \
+            --output "$RUNNER_TEMP/exam80-rl-private"
+      - name: Read only pinned encrypted original RL metadata
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          umask 077
+          python request/bora-production/exam80-rl-audit/audit.py fetch-receipts \
+            --producer "$GITHUB_WORKSPACE/producer" --output "$RUNNER_TEMP/exam80-rl-receipts"
+      - name: Audit receipts and plans inside the unchanged protected offline context
+        env:
+          ADMIN_LAW_PREMIUM_SOURCE_KEY_B64: ${{ secrets.ADMIN_LAW_PREMIUM_SOURCE_KEY_B64 }}
+          ADMIN_LAW_PREMIUM_MEDIA_KEY_B64: ${{ secrets.ADMIN_LAW_PREMIUM_MEDIA_KEY_B64 }}
+        run: |
+          umask 077
+          export BORA_HOST_NETNS="$(readlink /proc/self/ns/net)"
+          sudo --preserve-env=ADMIN_LAW_PREMIUM_SOURCE_KEY_B64,ADMIN_LAW_PREMIUM_MEDIA_KEY_B64,BORA_HOST_NETNS,GITHUB_REPOSITORY,GITHUB_EVENT_NAME,GITHUB_REF,GITHUB_WORKFLOW_REF,GITHUB_RUN_ID,GITHUB_RUN_ATTEMPT,RUNNER_TEMP \
+            unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python)" \
+            request/bora-production/exam80-rl-audit/audit.py audit \
+            --engine "$GITHUB_WORKSPACE/engine" --producer "$GITHUB_WORKSPACE/producer" \
+            --private "$RUNNER_TEMP/exam80-rl-private" --receipts "$RUNNER_TEMP/exam80-rl-receipts" \
+            --output "$RUNNER_TEMP/exam80-rl-audit"
+      - name: Preserve only safe audit counts and hashes
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: exam80-rl-receipt-audit-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/exam80-rl-audit/safe-audit.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Remove ephemeral private inputs
+        if: always()
+        run: |
+          rm -rf "$RUNNER_TEMP/exam80-rl-private" "$RUNNER_TEMP/exam80-rl-receipts"
