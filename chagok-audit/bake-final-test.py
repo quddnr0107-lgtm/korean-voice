@@ -7,6 +7,7 @@ The parallel rebuild comparison uses real FFmpeg clips, receipts and day files.
 """
 from __future__ import annotations
 import copy
+from email.message import Message
 import importlib
 import io
 import json
@@ -17,6 +18,10 @@ import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
+import urllib.error
+import urllib.parse
+import urllib.request
+import urllib.response
 import zipfile
 
 f = importlib.import_module("bake-final-release")
@@ -370,6 +375,113 @@ class FinalHandoffTests(unittest.TestCase):
                          (self.prepared / "evidence" / "spoken-qa.json").read_bytes())
         self.assertEqual(c.read_json(output / "clip-inventory.json.gz")[0],
                          (self.prepared / "evidence" / "clip-inventory.json").read_bytes())
+
+
+class ArtifactHTTPContractTests(unittest.TestCase):
+    """Use real GitHub.request/opener/redirect/fetch; replace only the wire."""
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(prefix="artifact-http-test-")
+        self.addCleanup(self.temporary.cleanup)
+        self.directory = Path(self.temporary.name)
+        stream = io.BytesIO()
+        with zipfile.ZipFile(stream, "w") as archive:
+            archive.writestr("evidence/file.json", "{}")
+        self.raw = stream.getvalue()
+        self.spec = dict(artifact(101, FINAL_COMMIT, "reviewed-artifact"),
+                         sha256=c.sha(self.raw), bytes=len(self.raw))
+
+    def client(self, insecure=False):
+        test = self
+        with patch.dict("os.environ", {"GH_TOKEN": "fixture-token"}, clear=True):
+            api = f.io.GitHub(f.REPOSITORY)
+        class Wire(urllib.request.BaseHandler):
+            handler_order = 100
+            def __init__(self):
+                self.calls = []
+
+            def https_request(self, request):
+                if urllib.parse.urlsplit(request.full_url).netloc == "api.github.com":
+                    request.add_header("Cookie", "ordinary-fixture-cookie")
+                    request.add_unredirected_header("Cookie", "unredirected-fixture-cookie")
+                return request
+
+            def http_open(self, request):
+                raise AssertionError("An insecure redirect reached the transport.")
+
+            def https_open(self, request):
+                url = urllib.parse.urlsplit(request.full_url)
+                headers = {key.lower(): value for key, value in request.header_items()}
+                self.calls.append((url.netloc, url.path, headers))
+                code, payload, extra = 200, b"", {}
+                if url.netloc == "api.github.com":
+                    test.assertEqual(headers.get("authorization"), "Bearer fixture-token")
+                    test.assertEqual(headers.get("x-github-api-version"), "2022-11-28")
+                    if url.path.endswith("/actions/runs/101"):
+                        payload = c.encoded(dict(id=101, head_sha=FINAL_COMMIT, repository=dict(full_name=api.repo),
+                            path=test.spec["workflow_path"], status="completed", conclusion="success"))
+                    elif url.path.endswith("/actions/artifacts/1101"):
+                        payload = c.encoded(dict(id=1101, name=test.spec["name"], expired=False,
+                            workflow_run=dict(id=101, head_sha=FINAL_COMMIT), size_in_bytes=len(test.raw),
+                            digest="sha256:" + c.sha(test.raw)))
+                    elif url.path.endswith("/actions/artifacts/1101/zip"):
+                        if headers.get("accept") != "application/vnd.github+json":
+                            code = 415  # Reproduce the actual Actions endpoint failure.
+                        else:
+                            code = 302
+                            extra["Location"] = ("http://objects.example.test/artifact.zip" if insecure
+                                                  else "https://api.github.com/redirected-artifact")
+                    elif url.path == "/redirected-artifact":
+                        code, extra["Location"] = 302, "https://objects.example.test/artifact.zip"
+                    elif url.path.endswith("/releases/assets/999"):
+                        test.assertEqual(headers.get("accept"), "application/octet-stream")
+                        payload = b"unchanged-release-asset"
+                    else:
+                        raise AssertionError("Unexpected API transport path: " + url.path)
+                elif url.netloc == "objects.example.test":
+                    test.assertNotIn("authorization", headers)
+                    test.assertNotIn("cookie", headers)
+                    test.assertFalse(any(key.lower() in ("authorization", "cookie")
+                                         for key in request.headers | request.unredirected_hdrs))
+                    payload = test.raw
+                else:
+                    raise AssertionError("Unexpected transport host: " + url.netloc)
+                response_headers = Message()
+                for key, value in extra.items():
+                    response_headers[key] = value
+                response = urllib.response.addinfourl(io.BytesIO(payload), response_headers, request.full_url, code)
+                response.msg = "Found" if code == 302 else "Unsupported Media Type" if code == 415 else "OK"
+                return response
+        wire = Wire()
+        api.opener.add_handler(wire)
+        return api, wire
+
+    def test_actions_json_accept_preserves_auth_redirect_stripping_and_release_asset_accept(self):
+        prepared = importlib.import_module("bake-prepared-review")
+        union = importlib.import_module("repair-union")
+        for kind in ("direct", "prepared", "union"):
+            with self.subTest(consumer=kind):
+                api, wire = self.client()
+                # The unchanged upstream binary method reproduces the real 415.
+                with self.assertRaises(urllib.error.HTTPError) as failure:
+                    api.request("GET", f"/repos/{api.repo}/actions/artifacts/1101/zip", binary=True)
+                self.assertEqual(failure.exception.code, 415)
+                wire.calls.clear()
+                client = (prepared.ReadOnlyPinnedAPI(api, self.spec) if kind == "prepared" else
+                          union.ReadOnlyAPI(api, {1101: self.spec}) if kind == "union" else api)
+                output = f.io.fetch_artifact(client, self.spec, self.directory / kind)
+                self.assertEqual((output / "evidence/file.json").read_bytes(), b"{}")
+                self.assertEqual(len(wire.calls), 5)  # Metadata, ZIP and two redirect hops.
+                self.assertTrue(all(headers.get("accept") == "application/vnd.github+json"
+                                    for host, _, headers in wire.calls if host == "api.github.com"))
+                self.assertEqual(api.request("GET", f"/repos/{api.repo}/releases/assets/999", binary=True),
+                                 b"unchanged-release-asset")
+
+    def test_actions_artifact_still_refuses_non_https_redirect_before_extraction(self):
+        api, wire = self.client(insecure=True)
+        with self.assertRaisesRegex(ValueError, "insecure_download_redirect"):
+            f.io.fetch_artifact(api, self.spec, self.directory / "insecure")
+        self.assertFalse((self.directory / "insecure").exists())
+        self.assertFalse(any(host == "objects.example.test" for host, _, _ in wire.calls))
 
 
 if __name__ == "__main__":

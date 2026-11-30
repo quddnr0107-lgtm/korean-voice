@@ -38,7 +38,8 @@ class ReadOnlyPinnedAPI:
 
     def request(self, method, path, binary=False):
         c.require(method == 'GET', 'prepared_review_api_is_read_only')
-        result = self.api.request(method, path, binary=binary)
+        result = (io.download_artifact_zip(self.api, path) if binary and path == self.metadata_path + '/zip'
+                  else self.api.request(method, path, binary=binary))
         if path == self.metadata_path:
             c.require(result.get('size_in_bytes') == self.spec['bytes'], 'prepared_artifact_pinned_bytes_changed')
         elif path == self.metadata_path + '/zip':

@@ -112,7 +112,8 @@ class ReadOnlyAPI:
         kind, ident, suffix = match[1], int(match[2]), match[3]
         c.require((kind == 'runs' and ident in self.runs and suffix is None)
                   or (kind == 'artifacts' and ident in self.specs), 'union_unpinned_artifact_or_run')
-        result = self.api.request(method, path, binary=binary)
+        result = (io.download_artifact_zip(self.api, path) if binary and kind == 'artifacts' and suffix
+                  else self.api.request(method, path, binary=binary))
         if kind == 'artifacts':
             expected = self.specs[ident]['bytes']
             if suffix:

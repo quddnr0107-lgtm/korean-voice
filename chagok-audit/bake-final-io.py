@@ -10,6 +10,8 @@ import io
 from pathlib import Path, PurePosixPath
 import re
 import stat
+import urllib.parse
+import urllib.request
 import zipfile
 
 c = importlib.import_module("bake-common")
@@ -18,6 +20,33 @@ from publish_batches import GitHub, MAX_ASSET_BYTES
 
 MAX_FILES = 100000
 MAX_EXPANDED = 6 * 1024 ** 3
+
+
+class ActionsArtifactAccept(urllib.request.BaseHandler):
+    """Actions ZIPs use a JSON API redirect, unlike release asset downloads."""
+    def __init__(self, repo):
+        self.path = re.compile(re.escape('/repos/' + repo) + r'/actions/artifacts/[1-9][0-9]*/zip\Z')
+
+    def https_request(self, request):
+        url = urllib.parse.urlsplit(request.full_url)
+        if (request.get_method() == 'GET' and url.netloc == 'api.github.com'
+                and not url.query and not url.fragment and self.path.fullmatch(url.path)):
+            request.add_header('Accept', 'application/vnd.github+json')
+        return request
+
+
+def download_artifact_zip(api, path):
+    """Retain upstream authentication, retries, bounds and SafeRedirect logic.
+
+    Read-only wrappers call this again for their underlying client so their
+    path/size checks remain in force. Custom test transports still use request.
+    https://docs.github.com/en/rest/actions/artifacts#download-an-artifact
+    """
+    c.require(re.fullmatch(re.escape('/repos/' + api.repo) + r'/actions/artifacts/[1-9][0-9]*/zip', path),
+              'artifact_download_path_invalid')
+    if isinstance(api, GitHub) and not any(isinstance(handler, ActionsArtifactAccept) for handler in api.opener.handlers):
+        api.opener.add_handler(ActionsArtifactAccept(api.repo))
+    return api.request('GET', path, binary=True)
 
 
 def relative(value):
@@ -90,7 +119,7 @@ def fetch_artifact(api, spec, output):
               and asset["workflow_run"].get("head_sha") == spec["head_sha"]
               and type(asset.get("size_in_bytes")) is int and 0 < asset["size_in_bytes"] <= MAX_ASSET_BYTES,
               "artifact_identity_or_size")
-    raw = api.request("GET", f"/repos/{api.repo}/actions/artifacts/{spec['artifact_id']}/zip", binary=True)
+    raw = download_artifact_zip(api, f"/repos/{api.repo}/actions/artifacts/{spec['artifact_id']}/zip")
     c.require(c.sha(raw) == spec["sha256"] and len(raw) == asset["size_in_bytes"], "artifact_download_hash_or_size")
     if asset.get("digest"):
         c.require(asset["digest"] == "sha256:" + spec["sha256"], "artifact_api_digest_mismatch")
