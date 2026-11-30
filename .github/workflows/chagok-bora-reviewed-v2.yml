@@ -1,0 +1,160 @@
+name: Chagok reviewed v2 delta and four audio profiles
+on:
+  push:
+    branches: [chagok-bora-full-20261129]
+    paths: ['chagok-audit/bake-request.json']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: chagok-bora-v2-production
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      shards: ${{ steps.plan.outputs.shards }}
+      has_delta: ${{ steps.plan.outputs.has_delta }}
+      staging_tag: ${{ steps.plan.outputs.staging_tag }}
+      final_tag: ${{ steps.plan.outputs.final_tag }}
+      asset_anchor: ${{ steps.plan.outputs.asset_anchor }}
+      source_commit: ${{ steps.plan.outputs.source_commit }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Rebuild the exact reviewed corpus from compact source
+        run: |
+          node chagok-audit/build-reviewed-corpus.mjs
+          python chagok-audit/bake-plan.py prepare --sentences chagok-audit/reviewed-sentences.json \
+            --old-corpus chagok-bora-full/corpus.json.gz \
+            --reviewed-sha256 "$(python -c 'import json; print(json.load(open("chagok-audit/bake-request.json"))["reviewed_input_sha256"])')" \
+            --output-dir chagok-audit/bake-data
+      - name: Verify exact reuse, Korean routing, codec and packaging contracts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --yes --no-install-recommends ffmpeg
+          python chagok-audit/bake-test.py -v
+      - name: Bind the queue to the reviewed manuscript
+        id: plan
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python chagok-audit/bake-plan.py launch --data-dir chagok-audit/bake-data \
+            --request chagok-audit/bake-request.json --repo "$GITHUB_REPOSITORY"
+  bake:
+    needs: plan
+    if: needs.plan.outputs.has_delta == 'true'
+    name: Bake new source shard ${{ matrix.shard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 40
+      matrix:
+        shard: ${{ fromJson(needs.plan.outputs.matrix) }}
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      HF_HUB_DISABLE_PROGRESS_BARS: '1'
+      DO_NOT_TRACK: '1'
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Rebuild the exact reviewed corpus from compact source
+        run: |
+          node chagok-audit/build-reviewed-corpus.mjs
+          python chagok-audit/bake-plan.py prepare --sentences chagok-audit/reviewed-sentences.json \
+            --old-corpus chagok-bora-full/corpus.json.gz \
+            --reviewed-sha256 "$(python -c 'import json; print(json.load(open("chagok-audit/bake-request.json"))["reviewed_input_sha256"])')" \
+            --output-dir chagok-audit/bake-data
+      - name: Prepare the unchanged approved CPU voice
+        run: |
+          bash chagok-bora-full/setup_runtime.sh
+          python chagok-bora-full/render_corpus.py download --model-dir "$RUNNER_TEMP/chagok-bora-model"
+      - name: Synthesize only new exact sources and checkpoint successful clips
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: |
+          bash chagok-audit/bake-run-shard.sh "${{ matrix.shard }}" \
+            "${{ needs.plan.outputs.shards }}" "${{ needs.plan.outputs.staging_tag }}"
+      - name: Preserve remaining successful clips after interruption
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -f "$RUNNER_TEMP/chagok-v2-delta-clips/checkpoint-state.json" ]; then
+            python chagok-bora-full/publish_batches.py publish --repo "$GITHUB_REPOSITORY" \
+              --tag "${{ needs.plan.outputs.staging_tag }}" \
+              --corpus chagok-audit/bake-data/bake-delta-corpus.json.gz \
+              --directory "$RUNNER_TEMP/chagok-v2-delta-clips" \
+              --shard "${{ matrix.shard }}" --shards "${{ needs.plan.outputs.shards }}" --batch-size 50 --final
+          fi
+  assemble:
+    needs: [plan, bake]
+    if: >-
+      always() && needs.plan.result == 'success' &&
+      (needs.bake.result == 'success' ||
+       (needs.bake.result == 'skipped' && needs.plan.outputs.has_delta == 'false'))
+    name: Restore once and assemble four complete profiles
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Rebuild the exact reviewed corpus from compact source
+        run: |
+          node chagok-audit/build-reviewed-corpus.mjs
+          python chagok-audit/bake-plan.py prepare --sentences chagok-audit/reviewed-sentences.json \
+            --old-corpus chagok-bora-full/corpus.json.gz \
+            --reviewed-sha256 "$(python -c 'import json; print(json.load(open("chagok-audit/bake-request.json"))["reviewed_input_sha256"])')" \
+            --output-dir chagok-audit/bake-data
+      - name: Prepare the audio codec
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --yes --no-install-recommends ffmpeg
+      - name: Restore original draft checkpoints once and merge the verified delta
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python chagok-audit/bake-restore.py --data-dir chagok-audit/bake-data \
+            --repo "$GITHUB_REPOSITORY" --staging-tag "${{ needs.plan.outputs.staging_tag }}" \
+            --old-corpus chagok-bora-full/corpus.json.gz --cache-root "$RUNNER_TEMP/chagok-v2-sources" \
+            --output-dir "$RUNNER_TEMP/chagok-v2-clips"
+      # Spoken QA is integrated by the coordinating workflow before publication.
+      # No GITHUB_TOKEN is passed to decoding, ASR, or synthesis processes.
+      - name: Assemble English Japanese and both Korean meaning profiles
+        run: |
+          python chagok-audit/bake-assemble.py --data-dir chagok-audit/bake-data \
+            --clips-dir "$RUNNER_TEMP/chagok-v2-clips" --output-dir "$RUNNER_TEMP/chagok-v2-days"
+      - name: Prepare complete bundles without publishing
+        run: |
+          python chagok-audit/bake-finalize.py --data-dir chagok-audit/bake-data \
+            --input-dir "$RUNNER_TEMP/chagok-v2-days" --output-dir "$RUNNER_TEMP/chagok-v2-final" \
+            --repo "$GITHUB_REPOSITORY" --asset-anchor "${{ needs.plan.outputs.asset_anchor }}" \
+            --source-commit "${{ needs.plan.outputs.source_commit }}"
+      - name: Preserve bundles for spoken QA and final reviewed publication
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: chagok-bora-v2-prepared-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/chagok-v2-final/*
+            ${{ runner.temp }}/chagok-v2-clips/bake-restored.json
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
