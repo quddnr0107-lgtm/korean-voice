@@ -1,0 +1,32 @@
+[
+  {
+    "path": "chagok-audit/asr-reuse-ja-triage.json.gz",
+    "source_bytes": 6405797,
+    "bytes": 516981,
+    "source_sha256": "e30447fd7a93cff074ac85f0af679caa2af85495e967e0dd30324c70b56ce907"
+  },
+  {
+    "path": "chagok-audit/asr-reuse-ja-candidates.json.gz",
+    "source_bytes": 1635105,
+    "bytes": 143444,
+    "source_sha256": "54564cbe258a7f099c01921620ade46682e663c4ab1bf90a047b8db218411592"
+  },
+  {
+    "path": "chagok-audit/asr-reuse-ja-new277-review.json.gz",
+    "source_bytes": 1888421,
+    "bytes": 118362,
+    "source_sha256": "1512e39318ab3fcb0e4ca469169761f61db0eab363e5faf78a59078f0165ab4b"
+  },
+  {
+    "path": "chagok-audit/spoken-review-ledger.json.gz",
+    "source_bytes": 1905402,
+    "bytes": 175538,
+    "source_sha256": "aaa33ab7a201ee2be8a0d93ac4253d2c9c960fcaaaa08457705fec7a2c5af99d"
+  },
+  {
+    "path": "chagok-audit/asr-reuse-collected/summary.json.gz",
+    "source_bytes": 9918363,
+    "bytes": 1806751,
+    "source_sha256": "2da7200f3c217f45e74aa0c574a8fccb6645ecd80a7ca9f67a08626e5f3174dd"
+  }
+]
