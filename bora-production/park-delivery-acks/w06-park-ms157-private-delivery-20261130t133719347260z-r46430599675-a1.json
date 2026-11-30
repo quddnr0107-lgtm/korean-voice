@@ -1,0 +1,14 @@
+{
+  "schema": "park-sojeong-delivery-launch-ack/v1",
+  "request_sha256": "dc4609e504ce53b9062d4bd3bbdc4600d68e5e8be519a2e31b17ca49658dadeb",
+  "run_id": "46430599675",
+  "run_attempt": "1",
+  "request_commit": "050090346c6dc60cb10f0593b1fe83ae1976c5bf",
+  "worker_key": "W06",
+  "owner_binding_sha256": "519285fb61732423d754914eccfdd3cb76ce85441010194e109098570a5454a6",
+  "status": "job_registered",
+  "authority_mode": "parent_verified_grant_child_bound_request",
+  "child_live_grant_verification": false,
+  "registered_at": "2026-11-30T13:41:11.542744Z",
+  "registration_journal_sha256": "c14d4177b04bed901c7c386891e75a20d7692b7b7b15d02676f39edeff279615"
+}
