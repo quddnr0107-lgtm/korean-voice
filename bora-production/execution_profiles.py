@@ -10,16 +10,18 @@ REQUEST_FILENAMES = {
     'eager': 'request.json',
     'compiled': 'compiled-profile-request.json',
     'single_pass': 'single-pass-request.json',
+    'park_sojeong': 'request.json',
 }
 WORKFLOW_FILENAMES = {
     'eager': 'bora-fp32-production.yml',
     'compiled': 'bora-fp32-compiled-pilot.yml',
     'single_pass': 'bora-fp32-single-pass.yml',
+    'park_sojeong': 'bora-fp32-production.yml',
 }
 
 
 def validate_profile(profile='eager'):
-    if profile not in ('eager', 'compiled', 'single_pass'):
+    if profile not in ('eager', 'compiled', 'single_pass', 'park_sojeong'):
         raise ValueError('execution_profile')
     return profile
 
@@ -86,6 +88,10 @@ def validate_request(request, profile='eager'):
     """Validate new profiles without changing the legacy request contract."""
     validate_profile(profile)
     if profile == 'eager':
+        return
+    if profile == 'park_sojeong':
+        from park_sojeong_contract import validate_request as validate_park_request
+        validate_park_request(request)
         return
     if profile == 'single_pass':
         validate_single_pass_request(request)

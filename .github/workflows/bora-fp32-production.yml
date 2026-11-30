@@ -18,8 +18,28 @@ env:
   ORT_DISABLE_TELEMETRY: '1'
 
 jobs:
-  preflight:
+  select:
     if: github.repository == 'quddnr0107-lgtm/korean-voice' && github.ref == 'refs/heads/integrated-lectures-premium-20261028' && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      profile: ${{ steps.profile.outputs.profile }}
+      course: ${{ steps.profile.outputs.course }}
+      lesson_id: ${{ steps.profile.outputs.lesson_id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - id: profile
+        name: Select a validated request profile without source or media keys
+        run: python bora-production/select_production_profile.py --github-output "$GITHUB_OUTPUT"
+
+  preflight:
+    needs: select
+    if: github.repository == 'quddnr0107-lgtm/korean-voice' && github.ref == 'refs/heads/integrated-lectures-premium-20261028' && github.event_name == 'push' && needs.select.outputs.profile == 'eager'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     outputs:
@@ -288,3 +308,135 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python bora-production/transport.py publish --course "$BORA_COURSE" --directory "$RUNNER_TEMP/bora-course"
+
+  park_sojeong:
+    needs: select
+    if: github.repository == 'quddnr0107-lgtm/korean-voice' && github.ref == 'refs/heads/integrated-lectures-premium-20261028' && github.event_name == 'push' && needs.select.outputs.profile == 'park_sojeong'
+    runs-on: ubuntu-24.04
+    environment: admin-law-premium-production
+    timeout-minutes: 330
+    permissions:
+      contents: write
+    env:
+      BORA_COURSE: ${{ needs.select.outputs.course }}
+      BORA_LESSON: ${{ needs.select.outputs.lesson_id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - id: gate
+        name: Wait for this actual job's parent registration acknowledgment without keys
+        timeout-minutes: 10
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python bora-production/park_sojeong_contract.py gate --output "$RUNNER_TEMP/park-gate.json"
+      - name: Install only checkpoint and assembly dependencies without keys
+        timeout-minutes: 10
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --yes --no-install-recommends ffmpeg libsndfile1
+          python -m pip install --disable-pip-version-check cryptography==50.0.0 numpy==2.5.4 soundfile==0.14.0
+          python -m pip check
+      - id: plan
+        name: Authenticate the sealed source and bind the frozen voice plan offline
+        timeout-minutes: 10
+        env:
+          ADMIN_LAW_PREMIUM_SOURCE_KEY_B64: ${{ secrets.ADMIN_LAW_PREMIUM_SOURCE_KEY_B64 }}
+        run: |
+          umask 077
+          export BORA_HOST_NETNS="$(readlink /proc/self/ns/net)"
+          sudo --preserve-env=ADMIN_LAW_PREMIUM_SOURCE_KEY_B64,BORA_HOST_NETNS,GITHUB_REPOSITORY,GITHUB_EVENT_NAME,GITHUB_REF,GITHUB_SHA,GITHUB_WORKFLOW_REF,GITHUB_RUN_ID,GITHUB_RUN_ATTEMPT,RUNNER_TEMP \
+            unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python)" \
+            bora-production/park_sojeong_runtime.py plan --gate-report "$RUNNER_TEMP/park-gate.json" \
+            --output "$RUNNER_TEMP/park-plan/public-plan.json"
+      - name: Prepare only the separate Park Sojeong ciphertext staging release
+        timeout-minutes: 5
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python bora-production/park_sojeong_transport.py prepare --course "$BORA_COURSE"
+      - name: Download Park Sojeong encrypted checkpoints without source or media keys
+        timeout-minutes: 10
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python bora-production/park_sojeong_transport.py download --course "$BORA_COURSE" --lesson "$BORA_LESSON" --out "$RUNNER_TEMP/park-resume"
+      - id: probe
+        name: Authenticate frozen checkpoint coverage offline before model preparation
+        timeout-minutes: 15
+        env:
+          ADMIN_LAW_PREMIUM_SOURCE_KEY_B64: ${{ secrets.ADMIN_LAW_PREMIUM_SOURCE_KEY_B64 }}
+          ADMIN_LAW_PREMIUM_MEDIA_KEY_B64: ${{ secrets.ADMIN_LAW_PREMIUM_MEDIA_KEY_B64 }}
+        run: |
+          umask 077
+          export BORA_HOST_NETNS="$(readlink /proc/self/ns/net)"
+          sudo --preserve-env=ADMIN_LAW_PREMIUM_SOURCE_KEY_B64,ADMIN_LAW_PREMIUM_MEDIA_KEY_B64,BORA_HOST_NETNS,GITHUB_REPOSITORY,GITHUB_EVENT_NAME,GITHUB_REF,GITHUB_SHA,GITHUB_WORKFLOW_REF,GITHUB_RUN_ID,GITHUB_RUN_ATTEMPT,RUNNER_TEMP \
+            unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python)" \
+            bora-production/park_sojeong_runtime.py probe --lesson-id "$BORA_LESSON" \
+            --plan "$RUNNER_TEMP/park-plan/public-plan.json" --resume-dir "$RUNNER_TEMP/park-resume" \
+            --output "$RUNNER_TEMP/park-probe.json" --github-output "$GITHUB_OUTPUT"
+      - name: Select CPU wait policy only for missing frozen chunks without keys
+        if: steps.probe.outputs.needs_synthesis == 'true'
+        run: python bora-production/cpu_wait_policy.py
+      - name: Install the pinned runtime only for missing frozen chunks without keys
+        if: steps.probe.outputs.needs_synthesis == 'true'
+        timeout-minutes: 20
+        run: bash bora-production/setup_runtime.sh
+      - name: Download revision-pinned models only for missing frozen chunks without keys
+        if: steps.probe.outputs.needs_synthesis == 'true'
+        timeout-minutes: 20
+        run: python bora-production/download_models.py
+      - name: Verify every frozen model digest and available memory without synthesis or keys
+        if: steps.probe.outputs.needs_synthesis == 'true'
+        timeout-minutes: 10
+        run: |
+          umask 077
+          export BORA_HOST_NETNS="$(readlink /proc/self/ns/net)"
+          sudo --preserve-env=BORA_HOST_NETNS,BORA_MODEL,OMP_NUM_THREADS,OPENBLAS_NUM_THREADS,RUNNER_TEMP \
+            unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python)" \
+            bora-production/park_sojeong_runtime.py preflight --output "$RUNNER_TEMP/park-model-preflight.json"
+      - id: render
+        if: steps.probe.outputs.needs_synthesis == 'true'
+        name: Render frozen BF16 chunks offline with encrypted checkpoints
+        # The adapter stops at min(240 minutes, gate start + 300 minutes),
+        # leaving the final job interval for checkpoint and candidate transport.
+        timeout-minutes: 255
+        env:
+          ADMIN_LAW_PREMIUM_SOURCE_KEY_B64: ${{ secrets.ADMIN_LAW_PREMIUM_SOURCE_KEY_B64 }}
+          ADMIN_LAW_PREMIUM_MEDIA_KEY_B64: ${{ secrets.ADMIN_LAW_PREMIUM_MEDIA_KEY_B64 }}
+        run: |
+          umask 077
+          export BORA_HOST_NETNS="$(readlink /proc/self/ns/net)"
+          sudo --preserve-env=ADMIN_LAW_PREMIUM_SOURCE_KEY_B64,ADMIN_LAW_PREMIUM_MEDIA_KEY_B64,BORA_HOST_NETNS,BORA_MODEL,OMP_NUM_THREADS,OPENBLAS_NUM_THREADS,OMP_WAIT_POLICY,GOMP_SPINCOUNT,KMP_BLOCKTIME,ORT_DISABLE_TELEMETRY,HF_HUB_DISABLE_TELEMETRY,DO_NOT_TRACK,GITHUB_REPOSITORY,GITHUB_EVENT_NAME,GITHUB_REF,GITHUB_SHA,GITHUB_WORKFLOW_REF,GITHUB_RUN_ID,GITHUB_RUN_ATTEMPT,RUNNER_TEMP \
+            unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python)" \
+            bora-production/park_sojeong_runtime.py render --lesson-id "$BORA_LESSON" \
+            --plan "$RUNNER_TEMP/park-plan/public-plan.json" --resume-dir "$RUNNER_TEMP/park-resume" \
+            --output "$RUNNER_TEMP/park-cipher" --github-output "$GITHUB_OUTPUT"
+      - name: Preserve encrypted Park Sojeong checkpoints after any started render
+        if: ${{ always() && (steps.render.outcome == 'success' || steps.render.outcome == 'failure' || steps.render.outcome == 'cancelled') }}
+        timeout-minutes: 15
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python bora-production/park_sojeong_transport.py upload --course "$BORA_COURSE" --directory "$RUNNER_TEMP/park-cipher"
+      - id: assemble
+        if: ${{ success() && !cancelled() && (steps.probe.outputs.complete == 'true' || steps.render.outputs.complete == 'true') }}
+        name: Verify complete audio and seal candidate assets offline
+        timeout-minutes: 10
+        env:
+          ADMIN_LAW_PREMIUM_SOURCE_KEY_B64: ${{ secrets.ADMIN_LAW_PREMIUM_SOURCE_KEY_B64 }}
+          ADMIN_LAW_PREMIUM_MEDIA_KEY_B64: ${{ secrets.ADMIN_LAW_PREMIUM_MEDIA_KEY_B64 }}
+        run: |
+          umask 077
+          export BORA_HOST_NETNS="$(readlink /proc/self/ns/net)"
+          sudo --preserve-env=ADMIN_LAW_PREMIUM_SOURCE_KEY_B64,ADMIN_LAW_PREMIUM_MEDIA_KEY_B64,BORA_HOST_NETNS,GITHUB_REPOSITORY,GITHUB_EVENT_NAME,GITHUB_REF,GITHUB_SHA,GITHUB_WORKFLOW_REF,GITHUB_RUN_ID,GITHUB_RUN_ATTEMPT,RUNNER_TEMP \
+            unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python)" \
+            bora-production/park_sojeong_runtime.py assemble --lesson-id "$BORA_LESSON" \
+            --plan "$RUNNER_TEMP/park-plan/public-plan.json" --resume-dir "$RUNNER_TEMP/park-resume" \
+            --new-checkpoint-dir "$RUNNER_TEMP/park-cipher" --output "$RUNNER_TEMP/park-candidate"
+      - name: Store only the encrypted unapproved candidate without source or media keys
+        if: steps.assemble.outcome == 'success'
+        timeout-minutes: 5
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python bora-production/park_sojeong_transport.py candidate --course "$BORA_COURSE" --lesson "$BORA_LESSON" --directory "$RUNNER_TEMP/park-candidate"

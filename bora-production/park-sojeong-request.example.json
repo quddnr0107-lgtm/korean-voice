@@ -1,0 +1,14 @@
+{
+  "schema": "park-sojeong-request/v1",
+  "execution_profile": "park_sojeong",
+  "migration_id": "exam80-park-sojeong-48k-20261130-v1",
+  "voice_profile_id": "park-sojeong",
+  "voice_profile_commit": "6ed950d0201d0208f3d4e85d73064434ff22c92b",
+  "recipe_sha256": "d8c4b688a08a8af8fb09e8202d008f43da10abc222ee19f3bf8bfccaa551a945",
+  "campaign_sha256": "60e9763ab344e8a59264ec634a47ee60321667bc426108100f2973a04cfdca76",
+  "request_id": "example-do-not-dispatch",
+  "lesson_id": "DR-025",
+  "expected_script_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "worker_key": "W07",
+  "owner_binding_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+}

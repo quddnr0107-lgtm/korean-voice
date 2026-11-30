@@ -1,0 +1,23 @@
+{
+  "schema": "park-sojeong-production-recipe/v1",
+  "execution_profile": "park_sojeong",
+  "migration_id": "exam80-park-sojeong-48k-20261130-v1",
+  "voice_profile_id": "park-sojeong",
+  "voice_profile_commit": "6ed950d0201d0208f3d4e85d73064434ff22c92b",
+  "frozen_files": {
+    "synthesize_park_sojeong.py": "def31934ee33701abc15da4b9652ec131c48c660193e6697dd3b658199472b09",
+    "park-sojeong-profile.json": "b3fbf5f8af57a63cbfb2b3f8457f849f8c0438f12bf335cb32aa9fba1c5ad7e3",
+    "tts_normalize.py": "8c2c38fa3d3190137c8cefd64ded0f6b93a33423d094c8771355fc13cc7bb89f",
+    "process_supervisor.py": "c600e2ac27b1676ce2a4049e229aa2b87b005b7415b284788183378231f43ae8"
+  },
+  "voice_recipe_sha256": "02504b1b942b6ce5c780fc919b4001de2a064667321b5177ac6867516ce9e857",
+  "source_bank_campaign_sha256": "60e9763ab344e8a59264ec634a47ee60321667bc426108100f2973a04cfdca76",
+  "max_parallel_jobs_per_request": 1,
+  "soft_limit_seconds": 14400,
+  "chunk_timeout_seconds": 1200,
+  "minimum_available_memory_bytes": 6442450944,
+  "child_live_grant_verification": false,
+  "authority_mode": "parent_verified_grant_child_bound_request",
+  "quality_approval": false,
+  "activation": false
+}
