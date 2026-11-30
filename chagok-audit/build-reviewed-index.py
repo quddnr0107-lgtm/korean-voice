@@ -86,13 +86,43 @@ def validate_summary(summary, plan, jobs, source_commit):
                          sentences_sha256=plan["sentences_sha256"],
                          reviewed_input_sha256=plan["reviewed_input_sha256"],
                          unique_source_clips=len(jobs),
-                         reused_source_clips=plan["reuse_candidates"],
-                         new_source_clips=plan["new_clips"], source_commit=source_commit,
+                         source_commit=source_commit,
                          source_commit_url=f"https://github.com/{REPOSITORY}/commit/{source_commit}",
                          speaker="Sohee", bitrate_kbps=48, channels=1, sample_rate=c.RATE,
                          gap_ms=650, total_days_per_profile=c.DAYS,
                          total_day_tracks=c.DAYS * len(c.PROFILES), expected_release_asset_count=9),
            "release_summary_contract")
+    repair_fields = {"planned_reused_source_clips", "planned_new_source_clips",
+                     "repaired_source_clips", "repair_overlay_sha256", "repair_overlay"}
+    if repair_fields & set(summary):
+        c.require(repair_fields <= set(summary), "release_repair_provenance_incomplete")
+        fields(summary, dict(planned_reused_source_clips=plan["reuse_candidates"],
+                             planned_new_source_clips=plan["new_clips"]), "release_repair_plan_mismatch")
+        reused, new, repaired = (summary.get(key) for key in
+                                ("reused_source_clips", "new_source_clips", "repaired_source_clips"))
+        c.require(integer(reused, 0, plan["reuse_candidates"])
+                  and integer(new, plan["new_clips"], len(jobs))
+                  and integer(repaired, 1, len(jobs)) and reused + new == len(jobs)
+                  and 0 <= plan["reuse_candidates"] - reused <= repaired,
+                  "release_repair_actual_counts")
+        overlay = summary["repair_overlay"]
+        c.require(isinstance(overlay, dict)
+                  and overlay.get("schema") == "chagok-bora-approved-repairs/v1"
+                  and overlay.get("status") == "approved" and overlay.get("automatic_approval") is False
+                  and overlay.get("version") == c.VERSION
+                  and overlay.get("corpus_sha256") == plan["corpus_sha256"]
+                  and overlay.get("renderer_sha256") == c.BASE_RENDERER_SHA
+                  and c.HASH.fullmatch(summary["repair_overlay_sha256"] or "")
+                  and c.sha(c.encoded(overlay)) == summary["repair_overlay_sha256"],
+                  "release_repair_overlay_mismatch")
+        entries = overlay.get("entries")
+        c.require(isinstance(entries, list) and len(entries) == repaired
+                  and all(isinstance(row, dict) and row.get("id") in jobs for row in entries)
+                  and len({row["id"] for row in entries}) == repaired,
+                  "release_repair_overlay_coverage")
+    else:
+        fields(summary, dict(reused_source_clips=plan["reuse_candidates"],
+                             new_source_clips=plan["new_clips"]), "release_summary_contract")
     c.require(isinstance(summary.get("asset_anchor"), str)
               and COMMIT.fullmatch(summary["asset_anchor"]), "release_anchor_invalid")
     c.require(isinstance(summary.get("profiles"), dict)
@@ -277,6 +307,13 @@ def build_index(data_dir, release_dir, source_commit, *, probe=None):
         _, manifest = read_json(directory / cue_name)
         fields(manifest, dict(source_commit=source_commit, asset_anchor=summary["asset_anchor"],
                               bundle=assets[bundle_name]), "cue_release_provenance_mismatch")
+        if "repair_overlay_sha256" in summary:
+            fields(manifest, dict(repair_overlay_sha256=summary["repair_overlay_sha256"],
+                                  repaired_source_clips=summary["repaired_source_clips"]),
+                   "cue_repair_provenance_mismatch")
+        else:
+            c.require("repair_overlay_sha256" not in manifest and "repaired_source_clips" not in manifest,
+                      "unexpected_cue_repair_provenance")
         validate_profile_sources(manifest, profile, plan, table)
         profile_summary = summary["profiles"][profile]
         fields(profile_summary, dict(days=c.DAYS, levels_per_day=c.LEVELS,

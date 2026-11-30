@@ -298,6 +298,46 @@ class ReviewedIndexTests(unittest.TestCase):
         self.assertIs(index["publication_allowed"], True)
         self.assertEqual(index["spoken_qa_status"], "reviewed_with_uncertainty")
 
+    def repaired_summary(self):
+        summary = self.summary()
+        _, plan, jobs, _, _ = c.verify_plan(self.data)
+        plan = dict(plan, reuse_candidates=10, new_clips=len(jobs) - 10)
+        overlay = dict(schema="chagok-bora-approved-repairs/v1", status="approved",
+                       automatic_approval=False, version=c.VERSION,
+                       corpus_sha256=plan["corpus_sha256"], renderer_sha256=c.BASE_RENDERER_SHA,
+                       entries=[dict(id=next(iter(jobs)))])
+        summary.update(planned_reused_source_clips=10, planned_new_source_clips=len(jobs) - 10,
+                       reused_source_clips=9, new_source_clips=len(jobs) - 9,
+                       repaired_source_clips=1, repair_overlay=overlay,
+                       repair_overlay_sha256=c.sha(c.encoded(overlay)))
+        return summary, plan, jobs
+
+    def test_verified_repair_can_change_actual_reuse_but_not_plan_counts(self):
+        summary, plan, jobs = self.repaired_summary()
+        i.validate_summary(summary, plan, jobs, SOURCE_COMMIT)
+        summary["planned_reused_source_clips"] -= 1
+        with self.assertRaisesRegex(ValueError, "release_repair_plan_mismatch"):
+            i.validate_summary(summary, plan, jobs, SOURCE_COMMIT)
+
+    def test_repair_count_cannot_hide_extra_unexplained_replacements(self):
+        summary, plan, jobs = self.repaired_summary()
+        summary["reused_source_clips"] -= 1
+        summary["new_source_clips"] += 1
+        with self.assertRaisesRegex(ValueError, "release_repair_actual_counts"):
+            i.validate_summary(summary, plan, jobs, SOURCE_COMMIT)
+
+    def test_repair_counts_require_matching_embedded_overlay_hash(self):
+        summary, plan, jobs = self.repaired_summary()
+        summary["repair_overlay"]["entries"][0]["id"] = "f" * 64
+        with self.assertRaisesRegex(ValueError, "release_repair_overlay_mismatch"):
+            i.validate_summary(summary, plan, jobs, SOURCE_COMMIT)
+
+    def test_partial_repair_provenance_is_rejected(self):
+        summary, plan, jobs = self.repaired_summary()
+        del summary["planned_new_source_clips"]
+        with self.assertRaisesRegex(ValueError, "release_repair_provenance_incomplete"):
+            i.validate_summary(summary, plan, jobs, SOURCE_COMMIT)
+
 
 if __name__ == "__main__":
     unittest.main()
