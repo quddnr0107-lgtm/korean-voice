@@ -3,6 +3,8 @@
   "purpose": "Measure independent ASR quality and runtime on verified English, Japanese and Korean clips before the complete corrected-course audit.",
   "source_version": "chagok-bora-365-48k-v1-20261129",
   "original_shard": 0,
+  "attempt": 2,
+  "correction": "Use repository draft-checkpoint download permissions; speech recognition has no publishing credential.",
   "maximum_clips": 96,
   "synthesize": false,
   "publish_audio": false,
