@@ -1,0 +1,69 @@
+{
+  "schema": "chagok-readable-text-contrast/v1",
+  "page_sha256": "c71833508279f27442087b348b55bbbe0120a1f84501be31f25cc7a5df27db0e",
+  "checks": [
+    {
+      "mode": "light",
+      "foreground": "muted",
+      "background": "bg",
+      "contrast_ratio": 5.077
+    },
+    {
+      "mode": "light",
+      "foreground": "muted",
+      "background": "paper",
+      "contrast_ratio": 5.311
+    },
+    {
+      "mode": "light",
+      "foreground": "muted",
+      "background": "soft",
+      "contrast_ratio": 4.584
+    },
+    {
+      "mode": "light",
+      "foreground": "ink",
+      "background": "bg",
+      "contrast_ratio": 10.149
+    },
+    {
+      "mode": "light",
+      "foreground": "on",
+      "background": "accent",
+      "contrast_ratio": 5.964
+    },
+    {
+      "mode": "dark",
+      "foreground": "muted",
+      "background": "bg",
+      "contrast_ratio": 7.55
+    },
+    {
+      "mode": "dark",
+      "foreground": "muted",
+      "background": "paper",
+      "contrast_ratio": 5.84
+    },
+    {
+      "mode": "dark",
+      "foreground": "muted",
+      "background": "soft",
+      "contrast_ratio": 4.964
+    },
+    {
+      "mode": "dark",
+      "foreground": "ink",
+      "background": "bg",
+      "contrast_ratio": 12.756
+    },
+    {
+      "mode": "dark",
+      "foreground": "on",
+      "background": "accent",
+      "contrast_ratio": 6.868
+    }
+  ],
+  "minimum_ratio": 4.584,
+  "layout_and_script_unchanged": true,
+  "prior_layout_page_sha256": "8ba7311bf40cac81422c3bb16168774ad3ab6fdeb15110985d1e6ba8ab0c8d4d"
+}

@@ -1,0 +1,48 @@
+{
+  "schema": "chagok-semantic-review-build/v1",
+  "version": "chagok-bora-365-48k-v2-20261130",
+  "days": 365,
+  "levels_per_day": 12,
+  "reviewed_rows": 4380,
+  "course_source_sentences": 8760,
+  "reviewed_input_sha256": "bf2b23f8b5daa1fe0b31837d379af46ff9c40de606b713f5a97e83d37a132b5c",
+  "sources": {
+    "chagok-radio/templates.js": "d2148cb6d5e74fdbf9ec02563e8f7c7dd0a1cf1276a33dc53f96307d7ebd865e",
+    "chagok-radio/english-gloss.js": "2af7c22f862040da93d7fc391b586fd08103e5fa3d432eb760c38f1e8690a69a",
+    "chagok-audit/english-reviewed.js": "f1427b41163ce87a9819c03d1cd073af579acd78d29ef7d73c5ce60df0abc8b5",
+    "chagok-audit/japanese-reviewed.js": "7213029a7212649b10d01cb3eb0ea289b5db5af783809e85821c3150c0347fef"
+  },
+  "korean_slots": [
+    "ko_en",
+    "ko_ja"
+  ],
+  "shared_korean_alias": false,
+  "chunk_reconstruction": "all_exact",
+  "chunk_counts": {
+    "en": 12271,
+    "ja": 15521
+  },
+  "change_counts": {
+    "en": 0,
+    "ja": 0,
+    "ko_en": 191,
+    "ko_ja": 1956
+  },
+  "distinct_korean_pairs": 2017,
+  "reviewed_examples": [
+    {
+      "id": "day-004-level-04",
+      "en": "There is a fox.",
+      "ja": "あそこにキツネがいるよ。",
+      "ko_en": "여우 한 마리가 있어.",
+      "ko_ja": "저기에 여우가 있어."
+    },
+    {
+      "id": "day-001-level-06",
+      "en": "Can I have water?",
+      "ja": "お水を飲んでもいい？",
+      "ko_en": "물을 받을 수 있을까요?",
+      "ko_ja": "물을 마셔도 돼?"
+    }
+  ]
+}

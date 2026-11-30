@@ -1,0 +1,1341 @@
+{
+  "schema": "chagok-reviewed-radio-layout/v2",
+  "tested_at": "2026-11-30T02:14:34.542Z",
+  "cases": [
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 1,
+      "step": 1,
+      "units": 1,
+      "reasons": [
+        "first-step"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 1,
+      "step": 12,
+      "units": 6,
+      "reasons": [
+        "day-one-long-sentence",
+        "most-chunks"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 4,
+      "step": 4,
+      "units": 2,
+      "reasons": [
+        "course-specific-korean"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 3,
+      "step": 12,
+      "units": 6,
+      "reasons": [
+        "wide-unit:after we finish eating"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 4,
+      "step": 9,
+      "units": 3,
+      "reasons": [
+        "wide-unit:near those tall trees."
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 4,
+      "step": 12,
+      "units": 6,
+      "reasons": [
+        "wide-unit:near those tall trees"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 7,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-unit:our first class started."
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 8,
+      "step": 10,
+      "units": 3,
+      "reasons": [
+        "wide-unit:in this big picture book.",
+        "longest-unit:in this big picture book."
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 8,
+      "step": 11,
+      "units": 4,
+      "reasons": [
+        "wide-unit:in this big picture book"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 8,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-unit:in this big picture book",
+        "wide-unit:from around the world."
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 12,
+      "step": 10,
+      "units": 3,
+      "reasons": [
+        "wide-unit:in my new picture book."
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 12,
+      "step": 12,
+      "units": 4,
+      "reasons": [
+        "wide-unit:I can already identify",
+        "wide-unit:in my new picture book",
+        "wide-unit:about life in the sea."
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 13,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-unit:before we go back home"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 24,
+      "step": 4,
+      "units": 1,
+      "reasons": [
+        "wide-gloss:우리 한 발로 뛰어도 될까요?"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 24,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-gloss:우리 한 발로 뛰어도 될까요?"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 35,
+      "step": 2,
+      "units": 1,
+      "reasons": [
+        "wide-gloss:우리는 발을 번갈아 깡충깡충 뛰어"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 35,
+      "step": 3,
+      "units": 1,
+      "reasons": [
+        "wide-gloss:우리는 발을 번갈아 깡충깡충 뛸 수 있어"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 35,
+      "step": 4,
+      "units": 1,
+      "reasons": [
+        "wide-gloss:우리 발을 번갈아 깡충깡충 뛰어도 될까요?",
+        "longest-gloss:우리 발을 번갈아 깡충깡충 뛰어도 될까요?"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 35,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-gloss:우리 발을 번갈아 깡충깡충 뛰어도 될까요?"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 72,
+      "step": 8,
+      "units": 3,
+      "reasons": [
+        "wide-unit:a little more oatmeal"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 72,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-unit:a little more oatmeal"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 138,
+      "step": 8,
+      "units": 3,
+      "reasons": [
+        "wide-unit:a little more popcorn"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 138,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-unit:a little more popcorn"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 145,
+      "step": 3,
+      "units": 1,
+      "reasons": [
+        "wide-gloss:우리는 고개를 끄덕일 수 있어"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 145,
+      "step": 4,
+      "units": 1,
+      "reasons": [
+        "wide-gloss:우리 고개를 끄덕여도 될까요?"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 145,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-gloss:우리 고개를 끄덕여도 될까요?"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 149,
+      "step": 8,
+      "units": 3,
+      "reasons": [
+        "wide-unit:a little more pudding"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 149,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-unit:a little more pudding"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 160,
+      "step": 8,
+      "units": 3,
+      "reasons": [
+        "wide-unit:a little more chocolate"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 160,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-unit:a little more chocolate"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 193,
+      "step": 8,
+      "units": 3,
+      "reasons": [
+        "wide-unit:a little more couscous"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 193,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-unit:a little more couscous"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 215,
+      "step": 8,
+      "units": 3,
+      "reasons": [
+        "wide-unit:a little more porridge"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 215,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-unit:a little more porridge"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 222,
+      "step": 3,
+      "units": 1,
+      "reasons": [
+        "wide-gloss:우리는 스케이트를 탈 수 있어"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 222,
+      "step": 4,
+      "units": 1,
+      "reasons": [
+        "wide-gloss:우리 스케이트를 타도 될까요?"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 222,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-gloss:우리 스케이트를 타도 될까요?"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 237,
+      "step": 8,
+      "units": 3,
+      "reasons": [
+        "wide-unit:a little more spinach"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 237,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-unit:a little more spinach"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 248,
+      "step": 8,
+      "units": 3,
+      "reasons": [
+        "wide-unit:a little more broccoli"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 248,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-unit:a little more broccoli"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 259,
+      "step": 8,
+      "units": 3,
+      "reasons": [
+        "wide-unit:a little more cabbage"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 259,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-unit:a little more cabbage"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 270,
+      "step": 8,
+      "units": 3,
+      "reasons": [
+        "wide-unit:a little more lettuce"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 270,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-unit:a little more lettuce"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 325,
+      "step": 8,
+      "units": 3,
+      "reasons": [
+        "wide-unit:a little more parsley"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 325,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-unit:a little more parsley"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 332,
+      "step": 3,
+      "units": 1,
+      "reasons": [
+        "wide-gloss:우리는 고개 숙여 인사할 수 있어"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 332,
+      "step": 4,
+      "units": 1,
+      "reasons": [
+        "wide-gloss:우리 고개 숙여 인사해도 될까요?"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 332,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-gloss:우리 고개 숙여 인사해도 될까요?"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 354,
+      "step": 3,
+      "units": 1,
+      "reasons": [
+        "wide-gloss:우리는 발끝으로 걸을 수 있어"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 354,
+      "step": 4,
+      "units": 1,
+      "reasons": [
+        "wide-gloss:우리 발끝으로 걸어도 될까요?"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "day": 354,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-gloss:우리 발끝으로 걸어도 될까요?"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "dialogs": "passed",
+      "reducedMotion": "passed",
+      "darkMode": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 1,
+      "step": 1,
+      "units": 1,
+      "reasons": [
+        "first-step"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 1,
+      "step": 12,
+      "units": 7,
+      "reasons": [
+        "day-one-long-sentence"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 4,
+      "step": 4,
+      "units": 3,
+      "reasons": [
+        "course-specific-korean"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 2,
+      "step": 4,
+      "units": 2,
+      "reasons": [
+        "wide-unit:手を貸してください。"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 2,
+      "step": 10,
+      "units": 4,
+      "reasons": [
+        "wide-unit:教えてもらえますか？"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 6,
+      "step": 4,
+      "units": 3,
+      "reasons": [
+        "wide-unit:味見してみてください。"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 9,
+      "step": 4,
+      "units": 2,
+      "reasons": [
+        "wide-unit:行ってみてください。"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 13,
+      "step": 4,
+      "units": 1,
+      "reasons": [
+        "wide-unit:ジャンプしてもいい？"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 13,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-unit:ジャンプしてもいい？"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 24,
+      "step": 4,
+      "units": 1,
+      "reasons": [
+        "wide-unit:片足で跳んでもいい？"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 24,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-unit:片足で跳んでもいい？"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 35,
+      "step": 4,
+      "units": 1,
+      "reasons": [
+        "wide-unit:スキップしてもいい？"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 35,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-unit:スキップしてもいい？"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 101,
+      "step": 4,
+      "units": 1,
+      "reasons": [
+        "wide-unit:くるりと回ってもいい？"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 101,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-unit:くるりと回ってもいい？"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 134,
+      "step": 4,
+      "units": 1,
+      "reasons": [
+        "wide-unit:手をたたいてもいい？"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 134,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-unit:手をたたいてもいい？"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 156,
+      "step": 4,
+      "units": 1,
+      "reasons": [
+        "wide-unit:まばたきしてもいい？"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 156,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-unit:まばたきしてもいい？"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 186,
+      "step": 6,
+      "units": 4,
+      "reasons": [
+        "wide-unit:ターコイズブルーだよ。"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 200,
+      "step": 4,
+      "units": 1,
+      "reasons": [
+        "wide-unit:鼻歌を歌ってもいい？"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 200,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-unit:鼻歌を歌ってもいい？"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 210,
+      "step": 3,
+      "units": 2,
+      "reasons": [
+        "wide-unit:タツノオトシゴだよ。"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 222,
+      "step": 4,
+      "units": 1,
+      "reasons": [
+        "wide-unit:スケートをしてもいい？"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 222,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-unit:スケートをしてもいい？"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 223,
+      "step": 3,
+      "units": 2,
+      "reasons": [
+        "wide-unit:ブラックベリーだよ。"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 233,
+      "step": 4,
+      "units": 1,
+      "reasons": [
+        "wide-unit:スキーをしてもいい？"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 233,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-unit:スキーをしてもいい？"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 240,
+      "step": 1,
+      "units": 1,
+      "reasons": [
+        "wide-unit:ショッピングモール。"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 240,
+      "step": 3,
+      "units": 2,
+      "reasons": [
+        "wide-unit:ショッピングモールに"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 240,
+      "step": 11,
+      "units": 5,
+      "reasons": [
+        "wide-unit:ショッピングモールに"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 244,
+      "step": 4,
+      "units": 1,
+      "reasons": [
+        "wide-unit:パドルでこいでもいい？"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 244,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-unit:パドルでこいでもいい？"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 266,
+      "step": 4,
+      "units": 1,
+      "reasons": [
+        "wide-unit:ブランコに乗ってもいい？",
+        "longest-unit:ブランコに乗ってもいい？"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 266,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-unit:ブランコに乗ってもいい？"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 309,
+      "step": 3,
+      "units": 2,
+      "reasons": [
+        "wide-unit:カタクチイワシだよ。"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 311,
+      "step": 3,
+      "units": 2,
+      "reasons": [
+        "wide-unit:グレープフルーツだよ。"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 333,
+      "step": 3,
+      "units": 2,
+      "reasons": [
+        "wide-unit:クレメンティンだよ。"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 354,
+      "step": 4,
+      "units": 1,
+      "reasons": [
+        "wide-unit:つま先で歩いてもいい？"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 354,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-unit:つま先で歩いてもいい？"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 365,
+      "step": 4,
+      "units": 1,
+      "reasons": [
+        "wide-unit:ジョギングしてもいい？"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 365,
+      "step": 12,
+      "units": 5,
+      "reasons": [
+        "wide-unit:ジョギングしてもいい？"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 4,
+      "step": 12,
+      "units": 9,
+      "reasons": [
+        "most-chunks"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "day": 332,
+      "step": 4,
+      "units": 1,
+      "reasons": [
+        "longest-gloss:고개 숙여 인사해도 돼?"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 320,
+      "lang": "ja",
+      "dialogs": "passed",
+      "reducedMotion": "passed",
+      "darkMode": "passed"
+    },
+    {
+      "width": 375,
+      "lang": "en",
+      "day": 1,
+      "step": 1,
+      "units": 1,
+      "reasons": [
+        "first-step"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 375,
+      "lang": "en",
+      "day": 1,
+      "step": 12,
+      "units": 6,
+      "reasons": [
+        "day-one-long-sentence",
+        "most-chunks"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 375,
+      "lang": "en",
+      "day": 4,
+      "step": 4,
+      "units": 2,
+      "reasons": [
+        "course-specific-korean"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 375,
+      "lang": "en",
+      "day": 8,
+      "step": 10,
+      "units": 3,
+      "reasons": [
+        "longest-unit:in this big picture book."
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 375,
+      "lang": "en",
+      "day": 35,
+      "step": 4,
+      "units": 1,
+      "reasons": [
+        "longest-gloss:우리 발을 번갈아 깡충깡충 뛰어도 될까요?"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 375,
+      "lang": "ja",
+      "day": 1,
+      "step": 1,
+      "units": 1,
+      "reasons": [
+        "first-step"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 375,
+      "lang": "ja",
+      "day": 1,
+      "step": 12,
+      "units": 7,
+      "reasons": [
+        "day-one-long-sentence"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 375,
+      "lang": "ja",
+      "day": 4,
+      "step": 4,
+      "units": 3,
+      "reasons": [
+        "course-specific-korean"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 375,
+      "lang": "ja",
+      "day": 266,
+      "step": 4,
+      "units": 1,
+      "reasons": [
+        "longest-unit:ブランコに乗ってもいい？"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 375,
+      "lang": "ja",
+      "day": 4,
+      "step": 12,
+      "units": 9,
+      "reasons": [
+        "most-chunks"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 375,
+      "lang": "ja",
+      "day": 332,
+      "step": 4,
+      "units": 1,
+      "reasons": [
+        "longest-gloss:고개 숙여 인사해도 돼?"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 1366,
+      "lang": "en",
+      "day": 1,
+      "step": 1,
+      "units": 1,
+      "reasons": [
+        "first-step"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 1366,
+      "lang": "en",
+      "day": 1,
+      "step": 12,
+      "units": 6,
+      "reasons": [
+        "day-one-long-sentence",
+        "most-chunks"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 1366,
+      "lang": "en",
+      "day": 4,
+      "step": 4,
+      "units": 2,
+      "reasons": [
+        "course-specific-korean"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 1366,
+      "lang": "en",
+      "day": 8,
+      "step": 10,
+      "units": 3,
+      "reasons": [
+        "longest-unit:in this big picture book."
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 1366,
+      "lang": "en",
+      "day": 35,
+      "step": 4,
+      "units": 1,
+      "reasons": [
+        "longest-gloss:우리 발을 번갈아 깡충깡충 뛰어도 될까요?"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 1366,
+      "lang": "ja",
+      "day": 1,
+      "step": 1,
+      "units": 1,
+      "reasons": [
+        "first-step"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 1366,
+      "lang": "ja",
+      "day": 1,
+      "step": 12,
+      "units": 7,
+      "reasons": [
+        "day-one-long-sentence"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 1366,
+      "lang": "ja",
+      "day": 4,
+      "step": 4,
+      "units": 3,
+      "reasons": [
+        "course-specific-korean"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 1366,
+      "lang": "ja",
+      "day": 266,
+      "step": 4,
+      "units": 1,
+      "reasons": [
+        "longest-unit:ブランコに乗ってもいい？"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 1366,
+      "lang": "ja",
+      "day": 4,
+      "step": 12,
+      "units": 9,
+      "reasons": [
+        "most-chunks"
+      ],
+      "result": "passed"
+    },
+    {
+      "width": 1366,
+      "lang": "ja",
+      "day": 332,
+      "step": 4,
+      "units": 1,
+      "reasons": [
+        "longest-gloss:고개 숙여 인사해도 돼?"
+      ],
+      "result": "passed"
+    }
+  ],
+  "errors": [],
+  "audio_requests": [],
+  "result": "passed"
+}

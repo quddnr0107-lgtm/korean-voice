@@ -1,0 +1,226 @@
+{
+  "schema": "chagok-asr-pilot-en-ko-triage/v1",
+  "evidence": {
+    "asr_summary": "asr-pilot-results/summary.json",
+    "asr_summary_sha256": "192f8e38af06d0f3bbe57815b41d20696817d5ec867fa98cfeda5ccedfd6cd0b",
+    "reviewed_sentences": "reviewed-sentences.json",
+    "reviewed_sentences_sha256": "bf2b23f8b5daa1fe0b31837d379af46ff9c40de606b713f5a97e83d37a132b5c"
+  },
+  "scope": {
+    "flags_reviewed": 6,
+    "english_flags": 3,
+    "korean_flags": 3,
+    "current_candidate_clips": 5,
+    "obsolete_clips_excluded": 1
+  },
+  "limitations": [
+    "No human listening was performed in this review.",
+    "ASR transcripts are a triage signal, not a pronunciation pass/fail verdict.",
+    "The pilot was not used to estimate a whole-corpus error rate.",
+    "No source text, audio, or receipt was modified."
+  ],
+  "candidate_repair_ids_after_listening": [
+    "8b9e9703e805ef4a3a4a6b3837e2ccd24210e8212ed06d0627f57070a0c080c5",
+    "2ba35efca9771547a9ebd24f0077d9b541c30b0848317415f1ff734b1f022f8d",
+    "686f6c71481ff7ffbae2adc92243b60f7e65359941caec612d9d36f2f75ce9fc",
+    "019920bb4f6f0f764bef07b50102b2e0c3068f1eac410ac991695cebe27f279f",
+    "104d29c157987da5fbd61bf598839fa06e762ba6c9d29e77cd2565b317b5dfd6"
+  ],
+  "results": [
+    {
+      "id": "8b9e9703e805ef4a3a4a6b3837e2ccd24210e8212ed06d0627f57070a0c080c5",
+      "language": "en",
+      "source": "Map.",
+      "mp3_sha256": "2826485b3325c434d189bbf0e862232f7c3b058888493906052e4a39ee3be041",
+      "current_uses": [
+        {
+          "day": 326,
+          "level": 1,
+          "source_slot": "en"
+        }
+      ],
+      "decision": "listen_before_repair",
+      "repair_if_confirmed": true,
+      "asr_attempts": [
+        {
+          "model": "small",
+          "text": "Map... The...",
+          "cer": 1.0
+        },
+        {
+          "model": "turbo",
+          "text": "map the",
+          "cer": 1.0
+        }
+      ],
+      "priority": 1,
+      "kind": "possible_extra_speech_after_short_word",
+      "focus": [
+        "Map.",
+        "any voiced sound after map"
+      ],
+      "rationale": "Both recognizers append the after a one-word source. Review whether an extra audible syllable exists after the final consonant; short isolated words can also produce ASR hallucinations."
+    },
+    {
+      "id": "2ba35efca9771547a9ebd24f0077d9b541c30b0848317415f1ff734b1f022f8d",
+      "language": "en",
+      "source": "I can see an otter over there.",
+      "mp3_sha256": "88807b22b425d14b4d6df2b2827a352d6bc444b636c011c834151df68ac0413c",
+      "current_uses": [
+        {
+          "day": 103,
+          "level": 7,
+          "source_slot": "en"
+        }
+      ],
+      "decision": "listen_before_repair",
+      "repair_if_confirmed": true,
+      "asr_attempts": [
+        {
+          "model": "small",
+          "text": "I can see an altar over there.",
+          "cer": 0.13043478260869565
+        },
+        {
+          "model": "turbo",
+          "text": "I can see an altar over there.",
+          "cer": 0.13043478260869565
+        }
+      ],
+      "priority": 2,
+      "kind": "content_word_substitution",
+      "focus": [
+        "otter"
+      ],
+      "rationale": "Both unprompted recognizers produce altar for the target animal noun otter. This is a meaningful vocabulary contrast and merits listening to that word. Agreement between these related recognizers does not prove a synthesis error."
+    },
+    {
+      "id": "686f6c71481ff7ffbae2adc92243b60f7e65359941caec612d9d36f2f75ce9fc",
+      "language": "ko",
+      "source": "저 키 큰 나무들 근처에서 수달 한 마리가 움직이는 게 보여.",
+      "mp3_sha256": "f6ec5a24048bf323771af387c23c76ac1fa3d968b3078376d88d264cbcb6e89f",
+      "current_uses": [
+        {
+          "day": 103,
+          "level": 10,
+          "source_slot": "ko_en"
+        }
+      ],
+      "decision": "listen_before_repair",
+      "repair_if_confirmed": true,
+      "asr_attempts": [
+        {
+          "model": "small",
+          "text": "저퀴 큰 나무들 근처에서 수더란 마리가 움직이는 게 보여.",
+          "cer": 0.13043478260869565
+        },
+        {
+          "model": "turbo",
+          "text": "적히 큰 나무들 근처에서 수돌 한 마리가 움직이는 게 보여.",
+          "cer": 0.13043478260869565
+        }
+      ],
+      "priority": 2,
+      "kind": "multiple_content_syllable_differences",
+      "focus": [
+        "저 키 큰",
+        "수달 한 마리"
+      ],
+      "rationale": "Both recognizers differ from the intended beginning and animal noun, but disagree on the exact replacement syllables. Review the boundary 저 키 and the noun 수달 in context. This pattern could reflect articulation or recognizer uncertainty; it cannot be decided from transcripts alone."
+    },
+    {
+      "id": "019920bb4f6f0f764bef07b50102b2e0c3068f1eac410ac991695cebe27f279f",
+      "language": "en",
+      "source": "I like teal for the sky in pictures.",
+      "mp3_sha256": "0d8f26c754fc7c0d1d70c5f55030764740c0921748274c15823529ce5a3f169a",
+      "current_uses": [
+        {
+          "day": 175,
+          "level": 9,
+          "source_slot": "en"
+        }
+      ],
+      "decision": "listen_before_repair",
+      "repair_if_confirmed": true,
+      "asr_attempts": [
+        {
+          "model": "small",
+          "text": "I like to feel for the sky and pictures.",
+          "cer": 0.17857142857142858
+        },
+        {
+          "model": "turbo",
+          "text": "I like teal for the sky and pictures.",
+          "cer": 0.07142857142857142
+        }
+      ],
+      "priority": 3,
+      "kind": "function_word_substitution",
+      "focus": [
+        "in pictures",
+        "teal"
+      ],
+      "rationale": "The second recognizer recovers teal; both recognizers instead write and pictures. Review the preposition before pictures. The remaining color-word error appears only in the small recognizer, so it is weak evidence of a real color-word error."
+    },
+    {
+      "id": "104d29c157987da5fbd61bf598839fa06e762ba6c9d29e77cd2565b317b5dfd6",
+      "language": "ko",
+      "source": "저쪽에 스컹크 한 마리가 보여.",
+      "mp3_sha256": "133669cc029ff6c1f82b561239bbeedd631cf8fdeae8a187eca128b43b3c4c50",
+      "current_uses": [
+        {
+          "day": 235,
+          "level": 7,
+          "source_slot": "ko_en"
+        }
+      ],
+      "decision": "listen_before_repair",
+      "repair_if_confirmed": true,
+      "asr_attempts": [
+        {
+          "model": "small",
+          "text": "저쪽에 스콩크 한 마리가 보여",
+          "cer": 0.08333333333333333
+        },
+        {
+          "model": "turbo",
+          "text": "저쪽에 스콩크 한 마리가 보여",
+          "cer": 0.08333333333333333
+        }
+      ],
+      "priority": 3,
+      "kind": "possible_vowel_substitution",
+      "focus": [
+        "스컹크"
+      ],
+      "rationale": "Both recognizers produce 스콩크 for 스컹크. This is not a spacing or punctuation difference. Review the vowel in 컹; do not normalize this substitution away or automatically mark the recording bad."
+    },
+    {
+      "id": "616233986d1e187e11052738aed2ccb7bbdaa12ad9b1b7c2cc8e6de09eeb8bd9",
+      "language": "ko",
+      "source": "되새",
+      "mp3_sha256": "9f35cba9267ea9bb53fbcaeb6d00fd02395e05c3537793e23a57b6a390e20005",
+      "current_uses": [],
+      "decision": "excluded_no_current_uses",
+      "repair_if_confirmed": false,
+      "asr_attempts": [
+        {
+          "model": "small",
+          "text": "쟤이이이이이이이이이이이이이이이",
+          "cer": 8.0
+        },
+        {
+          "model": "turbo",
+          "text": "도대체...",
+          "cer": 1.5
+        }
+      ],
+      "priority": null,
+      "kind": "obsolete_source",
+      "focus": [
+        "되새"
+      ],
+      "rationale": "The two recognizers produce very different text for a short unusual noun. The reviewed corpus no longer references this exact source or clip ID, so repairing this old recording would not improve the reviewed release. Audit the replacement recordings in their own right."
+    }
+  ]
+}

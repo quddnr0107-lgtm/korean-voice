@@ -66,6 +66,8 @@ def build_page(old_html, plan):
     if '</script' in script.lower():
         raise ValueError('Unsafe inline source')
     html = old_html.split('<script>', 1)[0] + '<script>' + script + '</script>' + old_html.split('</script>', 1)[1]
+    # Keep small Korean reading aids legible on both the page and selected-step backgrounds.
+    html = replace_once(html, '--muted:#647992', '--muted:#576d89')
     (HERE / 'reviewed-page.html').write_text(html)
     (HERE / 'reviewed-page.js').write_text(script)
     return html
@@ -75,6 +77,7 @@ def validate_index(index, plan):
         and index.get('sentences_sha256') == plan['sentences_sha256']
         and index.get('corpus_sha256') == plan['corpus_sha256']
         and index.get('total_day_tracks') == 1460
+        and index.get('publication_allowed') is True
         and set(index.get('profiles', {})) == {'en','ja','ko_en','ko_ja'}):
         raise ValueError('Unverified v2 index contract')
     for profile, payload in index['profiles'].items():

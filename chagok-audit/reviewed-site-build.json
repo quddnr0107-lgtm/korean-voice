@@ -1,0 +1,10 @@
+{
+  "schema": "chagok-reviewed-site-build/v1",
+  "version": "chagok-bora-365-48k-v2-20261130",
+  "page_sha256": "c71833508279f27442087b348b55bbbe0120a1f84501be31f25cc7a5df27db0e",
+  "page_bytes": 113087,
+  "corpus_sha256": "f90a4eac76c0187d2863a90698225cf742a6f52fc376017c0609ec077632e03f",
+  "sentences_sha256": "23299d000231ad4ce11a02ff7c68855318e5a05ac7c66e6245ff6d44a2773fc0",
+  "reviewed_input_sha256": "bf2b23f8b5daa1fe0b31837d379af46ff9c40de606b713f5a97e83d37a132b5c",
+  "legacy_audio_router_preserved": true
+}
