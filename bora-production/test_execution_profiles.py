@@ -8,7 +8,19 @@ import runtime
 
 class ExecutionProfileTests(unittest.TestCase):
     def test_profiles_share_campaign_and_recipe_but_not_the_request(self):
-        campaign, recipe, legacy, legacy_ids = runtime.config()
+        # Exact eager request from c824a5ab; the live request may select Park.
+        legacy_request = dict(schema='bora-fp32-request/v1',
+            campaign_sha256='60e9763ab344e8a59264ec634a47ee60321667bc426108100f2973a04cfdca76',
+            course='TB', request_id='tb-full-course-automated-qa-resume-20261114-01', retry_blocked=False)
+        read_json = runtime.read_json
+
+        def read_fixture(path):
+            if path == runtime.HERE / 'request.json':
+                return dict(legacy_request)
+            return read_json(path)
+
+        with patch.object(runtime, 'read_json', side_effect=read_fixture):
+            campaign, recipe, legacy, legacy_ids = runtime.config()
         compiled_campaign, compiled_recipe, compiled, compiled_ids = runtime.config('compiled')
         self.assertEqual((compiled_campaign, compiled_recipe), (campaign, recipe))
         expected_ids = [f"{legacy['course']}-{index:03d}"

@@ -35,7 +35,19 @@ class RuntimeTests(unittest.TestCase):
         return r.seal_unit(self.key,self.plan,0,self.receipt,self.root,self.recipe,self.settings)
 
     def test_campaign_exact_303_and_selected_subject(self):
-        campaign,recipe,request,ids=r.config()
+        # Exact eager request from c824a5ab; the live request may select Park.
+        legacy_request = dict(schema='bora-fp32-request/v1',
+            campaign_sha256='60e9763ab344e8a59264ec634a47ee60321667bc426108100f2973a04cfdca76',
+            course='TB', request_id='tb-full-course-automated-qa-resume-20261114-01', retry_blocked=False)
+        read_json = r.read_json
+
+        def read_fixture(path):
+            if path == r.HERE / 'request.json':
+                return dict(legacy_request)
+            return read_json(path)
+
+        with patch.object(r, 'read_json', side_effect=read_fixture):
+            campaign,recipe,request,ids=r.config()
         self.assertEqual(len(campaign['inputs']),303)
         expected=[f"{request['course']}-{i:03d}" for i in range(1,r.LIMITS[request['course']]+1)]
         self.assertEqual(ids,sorted(request.get('lesson_ids',expected)))
