@@ -1,0 +1,44 @@
+name: Chagok reviewed course UI and playback
+on:
+  push:
+    branches: [chagok-bora-full-20261129]
+    paths: ['chagok-audit/reviewed-ui-request.json']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Rebuild the reviewed manuscript and daily page
+        run: |
+          node chagok-audit/build-reviewed-corpus.mjs
+          python chagok-audit/bake-plan.py prepare --sentences chagok-audit/reviewed-sentences.json \
+            --old-corpus chagok-bora-full/corpus.json.gz \
+            --reviewed-sha256 "$(python -c 'import json; print(json.load(open("chagok-audit/bake-request.json"))["reviewed_input_sha256"])')" \
+            --output-dir chagok-audit/bake-data
+          python chagok-audit/build-reviewed-site.py
+      - name: Verify every displayed sentence and language-specific audio routing
+        run: node --test chagok-audit/reviewed-playback-test.mjs chagok-audit/reviewed-router-test.mjs
+      - name: Install the existing pinned browser test runtime
+        run: |
+          npm install --prefix chagok-audit --no-save --package-lock=false --ignore-scripts playwright@1.56.1
+          chagok-audit/node_modules/.bin/playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Verify narrow mobile layouts and controls
+        run: node chagok-audit/reviewed-layout-test.mjs
+      - name: Save test evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: chagok-reviewed-ui-evidence
+          path: |
+            chagok-audit/reviewed-layout-results/
+            chagok-audit/reviewed-site-build.json
+            chagok-audit/semantic-review-build.json
+          retention-days: 7
+          if-no-files-found: error
