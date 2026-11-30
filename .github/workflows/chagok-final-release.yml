@@ -1,0 +1,114 @@
+name: Chagok reviewed final preparation or explicit publication
+on:
+  push:
+    branches: [chagok-bora-full-20261129]
+    paths: ['chagok-audit/bake-final-request.json']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: chagok-bora-v2-final-review
+  cancel-in-progress: false
+jobs:
+  final:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Reconstruct the same frozen manuscript and verify the original renderer
+        run: |
+          node chagok-audit/build-reviewed-corpus.mjs
+          python chagok-audit/bake-plan.py prepare --sentences chagok-audit/reviewed-sentences.json \
+            --old-corpus chagok-bora-full/corpus.json.gz \
+            --reviewed-sha256 "$(python -c 'import json; print(json.load(open("chagok-audit/bake-final-request.json"))["reviewed_input_sha256"])')" \
+            --output-dir chagok-audit/bake-data
+      - name: Validate the separately reviewed action request
+        id: request
+        run: |
+          python chagok-audit/bake-final-release.py validate-request \
+            --request chagok-audit/bake-final-request.json --data-dir chagok-audit/bake-data
+      - name: Verify final gating and asset reuse contracts without model execution
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --yes --no-install-recommends ffmpeg
+          python chagok-audit/bake-final-test.py -v
+      - name: Download only the exact authenticated input artifacts
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python chagok-audit/bake-final-release.py fetch \
+            --request chagok-audit/bake-final-request.json --data-dir chagok-audit/bake-data \
+            --work-dir "$RUNNER_TEMP/chagok-final-inputs" --checkout "$GITHUB_WORKSPACE"
+      # Draft checkpoints require contents:write even for downloads. No token is
+      # passed to local repair approval checks, assembly, codec checks or QA.
+      - name: Restore sentence checkpoints once only when approved repairs require them
+        if: steps.request.outputs.mode == 'prepare' && steps.request.outputs.has_overlay == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python chagok-audit/bake-final-release.py restore \
+            --request chagok-audit/bake-final-request.json --data-dir chagok-audit/bake-data \
+            --work-dir "$RUNNER_TEMP/chagok-final-inputs" --old-corpus chagok-bora-full/corpus.json.gz
+      - name: Verify all selected MP3 evidence and prepare nine assets plus the site index
+        if: steps.request.outputs.mode == 'prepare'
+        run: |
+          python chagok-audit/bake-final-release.py prepare \
+            --request chagok-audit/bake-final-request.json --data-dir chagok-audit/bake-data \
+            --work-dir "$RUNNER_TEMP/chagok-final-inputs" --output-dir "$RUNNER_TEMP/chagok-final-reviewed" \
+            --source-commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID"
+      - name: Preserve the exact final outputs for coordinating review
+        if: steps.request.outputs.mode == 'prepare'
+        id: prepared_artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: chagok-v2-final-reviewed-${{ github.run_id }}
+          path: ${{ runner.temp }}/chagok-final-reviewed/
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error
+      - name: Export small review materials bound to the uploaded full artifact
+        if: steps.request.outputs.mode == 'prepare'
+        env:
+          PREPARED_ARTIFACT_ID: ${{ steps.prepared_artifact.outputs.artifact-id }}
+          PREPARED_ARTIFACT_SHA256: ${{ steps.prepared_artifact.outputs.artifact-digest }}
+        run: |
+          python chagok-audit/bake-final-release.py export-review \
+            --prepared-dir "$RUNNER_TEMP/chagok-final-reviewed" --output-dir "$RUNNER_TEMP/chagok-final-review-small" \
+            --artifact-id "$PREPARED_ARTIFACT_ID" --artifact-sha256 "$PREPARED_ARTIFACT_SHA256" \
+            --workflow-path .github/workflows/chagok-final-release.yml
+      - name: Preserve the small index inventory QA and review receipt
+        if: steps.request.outputs.mode == 'prepare'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: chagok-v2-final-review-small-${{ github.run_id }}
+          path: ${{ runner.temp }}/chagok-final-review-small/
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error
+      - name: Recheck every final byte and all selected QA before publication
+        if: steps.request.outputs.mode == 'publish'
+        run: |
+          python chagok-audit/bake-final-release.py verify \
+            --request chagok-audit/bake-final-request.json --data-dir chagok-audit/bake-data \
+            --work-dir "$RUNNER_TEMP/chagok-final-inputs"
+      - name: Publish the separately approved immutable nine assets
+        if: steps.request.outputs.mode == 'publish'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python chagok-audit/bake-final-release.py publish \
+            --request chagok-audit/bake-final-request.json --data-dir chagok-audit/bake-data \
+            --work-dir "$RUNNER_TEMP/chagok-final-inputs" --publication-commit "$GITHUB_SHA" \
+            > "$RUNNER_TEMP/chagok-final-publication.json"
+          cat "$RUNNER_TEMP/chagok-final-publication.json"
+      - name: Preserve the publication receipt
+        if: steps.request.outputs.mode == 'publish' && success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: chagok-v2-final-publication-${{ github.run_id }}
+          path: ${{ runner.temp }}/chagok-final-publication.json
+          retention-days: 14
+          if-no-files-found: error

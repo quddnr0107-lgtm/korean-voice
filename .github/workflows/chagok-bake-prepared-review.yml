@@ -1,0 +1,56 @@
+name: Chagok read-only prepared bundle review
+on:
+  push:
+    branches: [chagok-bora-full-20261129]
+    paths: ['chagok-audit/bake-prepared-review-request.json']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: chagok-v2-prepared-small-review
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Rebuild the same frozen manuscript and plan
+        run: |
+          node chagok-audit/build-reviewed-corpus.mjs
+          python chagok-audit/bake-plan.py prepare --sentences chagok-audit/reviewed-sentences.json \
+            --old-corpus chagok-bora-full/corpus.json.gz \
+            --reviewed-sha256 "$(python -c 'import json; print(json.load(open("chagok-audit/bake-prepared-review-request.json"))["reviewed_input_sha256"])')" \
+            --output-dir chagok-audit/bake-data
+      - name: Check read-only pins and small-output boundaries
+        run: python chagok-audit/bake-prepared-review-test.py -v
+      - name: Fetch the exact completed artifact using read-only access
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python chagok-audit/bake-prepared-review.py fetch \
+            --request chagok-audit/bake-prepared-review-request.json --data-dir chagok-audit/bake-data \
+            --work-dir "$RUNNER_TEMP/chagok-prepared-review-input" \
+            --review-source-commit "$GITHUB_SHA" --review-run-id "$GITHUB_RUN_ID"
+      - name: Verify all nine assets and preserve the existing QA state
+        run: |
+          python chagok-audit/bake-prepared-review.py review \
+            --request chagok-audit/bake-prepared-review-request.json --data-dir chagok-audit/bake-data \
+            --work-dir "$RUNNER_TEMP/chagok-prepared-review-input" \
+            --output-dir "$RUNNER_TEMP/chagok-prepared-small-review" \
+            --review-source-commit "$GITHUB_SHA" --review-run-id "$GITHUB_RUN_ID"
+      - name: Save only the inventory summary index and verification receipt
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: chagok-bora-v2-prepared-small-review-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/chagok-prepared-small-review/bake-restored.json
+            ${{ runner.temp }}/chagok-prepared-small-review/chagok-bora-release-summary.json
+            ${{ runner.temp }}/chagok-prepared-small-review/site-index.json
+            ${{ runner.temp }}/chagok-prepared-small-review/prepared-review-receipt.json
+          compression-level: 9
+          retention-days: 14
+          if-no-files-found: error
