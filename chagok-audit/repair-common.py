@@ -127,6 +127,8 @@ def check_asr(raw, job, audio_hash, model):
 def load_overlay(directory, expected_sha, data_dir, *, decode=True):
     directory = Path(directory)
     raw, overlay = c.read_json(directory / "repair-overlay.json")
+    if overlay.get("schema") == "chagok-bora-approved-repairs/v2":
+        return typed_support().load_overlay(directory, expected_sha, data_dir, decode=decode)
     plan_sha, plan, jobs, _, _ = c.verify_plan(data_dir)
     c.require(c.HASH.fullmatch(expected_sha or "") and c.sha(raw) == expected_sha
               and overlay.get("schema") == OVERLAY_SCHEMA and overlay.get("status") == "approved"
@@ -181,5 +183,42 @@ def approved_pair(directory, job, entries, *, decode=False):
         pair = storage.ready_pair(directory, job)
         c.require(pair is not None, "baseline_clip_missing")
         return pair
+    if entry.get("variant_kind") == "clarity":
+        return typed_support().approved_pair(directory, job, entry, decode=decode)
+    c.require(entry.get("variant_kind") in (None, "seed"), "repair_unknown_variant_kind")
+    if entry.get("variant_kind") == "seed":
+        expected = recipe(job, entry["seed"])
+        c.require(entry.get("recipe") == expected
+                  and entry.get("instruction_sha256") == c.sha(expected["instruct"].encode())
+                  and entry.get("variant_id") == renderer.digest(dict(id=job["id"],
+                      source_sha256=renderer.source_hash(job), recipe_sha256=renderer.digest(expected))),
+                  "repair_typed_seed_identity_changed")
     receipt, audio, _ = candidate_pair(directory, job, entry["seed"], entry, decode=decode)
     return receipt, audio
+
+
+def typed_support():
+    # The diagnostic module captures baseline functions at import; never import
+    # it for the first time from inside a seed/instruction override context.
+    c.require(renderer.SEED_OVERRIDES == BASE_OVERRIDES and all(
+        getattr(renderer, name).__module__ == renderer.__name__
+        and getattr(renderer, name).__name__ == name
+        for name in ("style_for", "seed_for", "recipe_for")), "typed_support_requires_baseline_context")
+    return importlib.import_module("repair-clarity-approve")
+
+
+def inventory_variant_fields(entry):
+    """Legacy inventory bytes stay identical; typed selections retain their kind."""
+    kind = entry.get("variant_kind")
+    if kind is None:
+        return {}
+    c.require(kind in ("seed", "clarity") and all(c.HASH.fullmatch(entry.get(key, "")) for key in
+              ("variant_id", "recipe_sha256", "instruction_sha256")), "repair_inventory_variant_invalid")
+    result = dict(repair_variant_kind=kind, repair_variant_id=entry["variant_id"],
+                  repair_recipe_sha256=entry["recipe_sha256"], repair_instruction_sha256=entry["instruction_sha256"])
+    if kind == "clarity":
+        c.require(all(c.HASH.fullmatch(entry.get(key, "")) for key in
+                  ("clarity_request_sha256", "clarity_script_sha256")), "repair_inventory_clarity_pin_missing")
+        result.update(repair_clarity_request_sha256=entry["clarity_request_sha256"],
+                      repair_clarity_script_sha256=entry["clarity_script_sha256"])
+    return result

@@ -339,5 +339,62 @@ class ReviewedIndexTests(unittest.TestCase):
             i.validate_summary(summary, plan, jobs, SOURCE_COMMIT)
 
 
+class TypedRepairMetadataTests(unittest.TestCase):
+    def metadata(self):
+        r = importlib.import_module("repair-common")
+        support = r.typed_support()
+        jobs, entries = {}, []
+        for text, kind, seed in (("Example.", "seed", 7319), ("Beige.", "clarity", 7319)):
+            ident = c.job_id("en", text)
+            job = dict(id=ident, lang="en", language="English", text=text)
+            jobs[ident] = job
+            recipe = r.recipe(job, seed) if kind == "seed" else support.x.variant(job, seed)["recipe"]
+            digest = r.renderer.digest(recipe)
+            entry = dict(id=ident, source_sha256=r.renderer.source_hash(job), seed=seed,
+                         variant_kind=kind, recipe=recipe, recipe_sha256=digest,
+                         instruction_sha256=c.sha(recipe["instruct"].encode()),
+                         variant_id=r.renderer.digest(dict(id=ident, source_sha256=r.renderer.source_hash(job),
+                                                           recipe_sha256=digest)))
+            if kind == "clarity":
+                entry.update(clarity_request_sha256=support.CLARITY_REQUEST_SHA,
+                             clarity_script_sha256=support.CLARITY_SCRIPT_SHA)
+            entries.append(entry)
+        return dict(schema="chagok-bora-approved-repairs/v2", overlay_kind="union",
+                    variant_kinds=["clarity", "seed"], entries=entries,
+                    clarity_request_sha256=support.CLARITY_REQUEST_SHA,
+                    clarity_script_sha256=support.CLARITY_SCRIPT_SHA), jobs
+
+    def test_explicit_seed_and_frozen_clarity_recipes_are_accepted(self):
+        overlay, jobs = self.metadata()
+        i.validate_typed_repair_metadata(overlay, jobs)
+
+    def test_rehashing_a_changed_voice_or_instruction_does_not_authorize_it(self):
+        r = importlib.import_module("repair-common")
+        for position, key, value in ((0, "speaker", "AnotherVoice"), (1, "instruct", "Different instruction")):
+            with self.subTest(position=position, key=key):
+                overlay, jobs = self.metadata()
+                entry = overlay["entries"][position]
+                entry["recipe"][key] = value
+                entry["recipe_sha256"] = r.renderer.digest(entry["recipe"])
+                entry["instruction_sha256"] = c.sha(entry["recipe"]["instruct"].encode())
+                entry["variant_id"] = r.renderer.digest(dict(id=entry["id"], source_sha256=entry["source_sha256"],
+                                                              recipe_sha256=entry["recipe_sha256"]))
+                with self.assertRaisesRegex(ValueError, "release_typed_repair_recipe_identity"):
+                    i.validate_typed_repair_metadata(overlay, jobs)
+
+    def test_variant_kind_omission_unknown_kind_and_stale_clarity_pin_are_rejected(self):
+        for change in ("omit", "unknown", "pin"):
+            with self.subTest(change=change):
+                overlay, jobs = self.metadata()
+                if change == "omit":
+                    del overlay["entries"][0]["variant_kind"]
+                elif change == "unknown":
+                    overlay["entries"][0]["variant_kind"] = "unreviewed"
+                else:
+                    overlay["entries"][1]["clarity_request_sha256"] = "0" * 64
+                with self.assertRaises(ValueError):
+                    i.validate_typed_repair_metadata(overlay, jobs)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -139,6 +139,7 @@ def selected_inventory(base, plan, jobs, entries=None, overlay_sha=None):
                        repair_seed=entry["seed"], repair_overlay_sha256=overlay_sha,
                        mp3_bytes=entry["mp3_bytes"], mp3_sha256=entry["mp3_sha256"],
                        receipt_sha256=entry["receipt_sha256"])
+            row.update(importlib.import_module("repair-common").inventory_variant_fields(entry))
         rows.append(row)
     reused = sum(row["origin"] == "v1_reused" for row in rows)
     return dict(base, unique_clips=len(jobs), reused_clips=reused, new_clips=len(jobs) - reused,

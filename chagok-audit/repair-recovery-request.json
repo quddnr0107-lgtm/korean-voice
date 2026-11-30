@@ -1,0 +1,479 @@
+{
+  "schema": "chagok-bora-repair-recovery-request/v1",
+  "repository": "quddnr0107-lgtm/korean-voice",
+  "request_id": "enko-one-missing-pair-recovery-20261130",
+  "authorized_to_generate": true,
+  "candidate_only": true,
+  "automatic_approval": false,
+  "publication_allowed": false,
+  "max_new_candidates": 1,
+  "global_request_sha256": "e14951d1a7c926e5c6a07cc314ea7e98af40acab7f4db3be904af0cf278baa7a",
+  "source": {
+    "run_id": 46345694440,
+    "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+    "workflow_path": ".github/workflows/chagok-repair-batch.yml",
+    "conclusion": "failure",
+    "failed_shard": 0,
+    "workers": [
+      {
+        "shard": 0,
+        "job_id": 141607465637,
+        "conclusion": "failure",
+        "artifact": {
+          "artifact_id": 15347106272,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s0-46345694440",
+          "bytes": 1229149,
+          "sha256": "25260fab6ac59137feda533003161742996ea8b9ec6ecc0dd74132c6a7de758e",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      },
+      {
+        "shard": 1,
+        "job_id": 141607465665,
+        "conclusion": "success",
+        "artifact": {
+          "artifact_id": 15345503672,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s1-46345694440",
+          "bytes": 1156219,
+          "sha256": "d1b8f23a8be4fba1f8994f9d085784276e07acee76afcc73e2a73cae7b9a2d5a",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      },
+      {
+        "shard": 2,
+        "job_id": 141607465655,
+        "conclusion": "success",
+        "artifact": {
+          "artifact_id": 15346551058,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s2-46345694440",
+          "bytes": 1208810,
+          "sha256": "4e106d336ad818ea52c6850d9616e0330122f7d8e9574d69ce68b19dab39f4bc",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      },
+      {
+        "shard": 3,
+        "job_id": 141607465636,
+        "conclusion": "success",
+        "artifact": {
+          "artifact_id": 15345623283,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s3-46345694440",
+          "bytes": 1251886,
+          "sha256": "bfc669ad401fe6ceb9c9c43f1fb34038bfaa5f9ac59cc02fee35a904787cc52c",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      },
+      {
+        "shard": 4,
+        "job_id": 141607465711,
+        "conclusion": "success",
+        "artifact": {
+          "artifact_id": 15344479732,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s4-46345694440",
+          "bytes": 1133009,
+          "sha256": "12d675382d9c205e4d87dfec392ba429a771d751dd3a6f5bf5d0576ea8f7ea73",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      },
+      {
+        "shard": 5,
+        "job_id": 141607465721,
+        "conclusion": "success",
+        "artifact": {
+          "artifact_id": 15345730229,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s5-46345694440",
+          "bytes": 1258266,
+          "sha256": "037fc8f65882b13efe02fe9331bd56bd203766e76367ccc1baaa278e52f44904",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      },
+      {
+        "shard": 6,
+        "job_id": 141607465698,
+        "conclusion": "success",
+        "artifact": {
+          "artifact_id": 15346067574,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s6-46345694440",
+          "bytes": 1119476,
+          "sha256": "7a020aa90228ff4fbde54c627fb6da723d58b56fb5c3e2674f61f344770ab97a",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      },
+      {
+        "shard": 7,
+        "job_id": 141607465697,
+        "conclusion": "success",
+        "artifact": {
+          "artifact_id": 15345535168,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s7-46345694440",
+          "bytes": 1030343,
+          "sha256": "bcd5fef7fe58ec5724de90be66d3220d3203bb0a001fe76e8f3e5a1395033401",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      },
+      {
+        "shard": 8,
+        "job_id": 141607465626,
+        "conclusion": "success",
+        "artifact": {
+          "artifact_id": 15345730257,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s8-46345694440",
+          "bytes": 1238354,
+          "sha256": "f28ea7995b07fdb140f2a2246ba78d5071e3a4c087a843d7f7920f2ade7d2b0e",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      },
+      {
+        "shard": 9,
+        "job_id": 141607465689,
+        "conclusion": "success",
+        "artifact": {
+          "artifact_id": 15344569237,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s9-46345694440",
+          "bytes": 1196376,
+          "sha256": "37ec6d2977b1fd545fe8872e72618b18eb37d430a62236b08f46a8787a3f3dde",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      },
+      {
+        "shard": 10,
+        "job_id": 141607465693,
+        "conclusion": "success",
+        "artifact": {
+          "artifact_id": 15346200990,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s10-46345694440",
+          "bytes": 1403797,
+          "sha256": "a1967029c1c4afe3e6ca9fab5e3c6cc75a013968a7dc2e2b7231ef4e00bf5cdd",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      },
+      {
+        "shard": 11,
+        "job_id": 141607465634,
+        "conclusion": "success",
+        "artifact": {
+          "artifact_id": 15345533548,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s11-46345694440",
+          "bytes": 1149870,
+          "sha256": "2d1b83736bdec4b708e632aceda701623785f3a3d22d638703ad67b60420258c",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      },
+      {
+        "shard": 12,
+        "job_id": 141607465754,
+        "conclusion": "success",
+        "artifact": {
+          "artifact_id": 15346070421,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s12-46345694440",
+          "bytes": 1021735,
+          "sha256": "97b755e52fb2cffaa8009dcc1a1af863492b0f90b97806db1758e61d76c0e475",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      },
+      {
+        "shard": 13,
+        "job_id": 141607465657,
+        "conclusion": "success",
+        "artifact": {
+          "artifact_id": 15345097991,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s13-46345694440",
+          "bytes": 1091155,
+          "sha256": "6891215359621147dd5207bd010266f0abf4cdb4e8956f63b00a0769eaeb55c4",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      },
+      {
+        "shard": 14,
+        "job_id": 141607465675,
+        "conclusion": "success",
+        "artifact": {
+          "artifact_id": 15345532842,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s14-46345694440",
+          "bytes": 1059651,
+          "sha256": "1b845148ad8f3459970bc7e7ebc03ec8a36506e5ae2714cb7c9e8dd946f4a6c8",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      },
+      {
+        "shard": 15,
+        "job_id": 141607465719,
+        "conclusion": "success",
+        "artifact": {
+          "artifact_id": 15344689914,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s15-46345694440",
+          "bytes": 1177988,
+          "sha256": "f3e8edf0594b43e1c6a232640750e093a17144bc1d1432ee373a2ecd71dd113c",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      },
+      {
+        "shard": 16,
+        "job_id": 141607465678,
+        "conclusion": "success",
+        "artifact": {
+          "artifact_id": 15346107356,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s16-46345694440",
+          "bytes": 1459706,
+          "sha256": "85b684b87f2e1193804cf05cec794df968f5d9774873870fa97fc08c75e7f29a",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      },
+      {
+        "shard": 17,
+        "job_id": 141607465749,
+        "conclusion": "success",
+        "artifact": {
+          "artifact_id": 15344958324,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s17-46345694440",
+          "bytes": 1174819,
+          "sha256": "a944ef848db407641a61c2b3f97fb2f6e78b211d08da15647a6b851256b5a315",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      },
+      {
+        "shard": 18,
+        "job_id": 141607465708,
+        "conclusion": "success",
+        "artifact": {
+          "artifact_id": 15345540702,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s18-46345694440",
+          "bytes": 1178885,
+          "sha256": "b56d1f552af99c34ef9751c943a44ca69a02b313faafadd3bb556abe81574047",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      },
+      {
+        "shard": 19,
+        "job_id": 141607465672,
+        "conclusion": "success",
+        "artifact": {
+          "artifact_id": 15345259821,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s19-46345694440",
+          "bytes": 1153068,
+          "sha256": "f75a0a9dda2c182a1f6e038338f281bdeb1982549fcff22048d7f222ba4fabb5",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      },
+      {
+        "shard": 20,
+        "job_id": 141607465681,
+        "conclusion": "success",
+        "artifact": {
+          "artifact_id": 15345546115,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s20-46345694440",
+          "bytes": 1059665,
+          "sha256": "c2097501f8d361335207bc7fc686470e7bbe1ae51f2e2235cb6d780300f2b3ec",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      },
+      {
+        "shard": 21,
+        "job_id": 141607465726,
+        "conclusion": "success",
+        "artifact": {
+          "artifact_id": 15346121287,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s21-46345694440",
+          "bytes": 1060222,
+          "sha256": "138e4ad447c474c8b97f619a526d80be23cb2b6677cf45654ee9174f7f911ed7",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      },
+      {
+        "shard": 22,
+        "job_id": 141607465707,
+        "conclusion": "success",
+        "artifact": {
+          "artifact_id": 15345679057,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s22-46345694440",
+          "bytes": 1175328,
+          "sha256": "6dffae44fe61d59b723ef38753c2ff3936497af2a7f43aac61ca9b850e21fbc8",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      },
+      {
+        "shard": 23,
+        "job_id": 141607465791,
+        "conclusion": "success",
+        "artifact": {
+          "artifact_id": 15346027553,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s23-46345694440",
+          "bytes": 1214397,
+          "sha256": "85ba2a295928c97a21b8a388e2b3dfd8781c48df29169affe6d0c5352f90e9c0",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      },
+      {
+        "shard": 24,
+        "job_id": 141607465701,
+        "conclusion": "success",
+        "artifact": {
+          "artifact_id": 15345379441,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s24-46345694440",
+          "bytes": 1079060,
+          "sha256": "a19d55bd2d712e436128ace7583bcd26d225b596b32d4c3838ab598a1a840971",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      },
+      {
+        "shard": 25,
+        "job_id": 141607465739,
+        "conclusion": "success",
+        "artifact": {
+          "artifact_id": 15345631623,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s25-46345694440",
+          "bytes": 1233501,
+          "sha256": "0207e8f4b5b11893a888a908ef84f7f3bbb0b493fa6eda820d8f26471ce99ddd",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      },
+      {
+        "shard": 26,
+        "job_id": 141607465727,
+        "conclusion": "success",
+        "artifact": {
+          "artifact_id": 15346415516,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s26-46345694440",
+          "bytes": 1264684,
+          "sha256": "bf8adb56f80b27f767f04a5ff8ddba60afd7890f50a1f52ce4d7a536c3e87b44",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      },
+      {
+        "shard": 27,
+        "job_id": 141607465709,
+        "conclusion": "success",
+        "artifact": {
+          "artifact_id": 15345722637,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s27-46345694440",
+          "bytes": 1152382,
+          "sha256": "140030ef89783f272a9bdc05d223479ed54a2754b43766d0b84ad69c91932024",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      },
+      {
+        "shard": 28,
+        "job_id": 141607465771,
+        "conclusion": "success",
+        "artifact": {
+          "artifact_id": 15344414996,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s28-46345694440",
+          "bytes": 1096968,
+          "sha256": "8bbd786ce7160ab0de1f182d7bce14e4dba8fdf340e2c3f5de00c48a270cb71f",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      },
+      {
+        "shard": 29,
+        "job_id": 141607465735,
+        "conclusion": "success",
+        "artifact": {
+          "artifact_id": 15345535075,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s29-46345694440",
+          "bytes": 971697,
+          "sha256": "5b7737a90e9ca6e1e1f08247db4a6b8625d2847004db6156ab82969babf9b34f",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      },
+      {
+        "shard": 30,
+        "job_id": 141607465700,
+        "conclusion": "success",
+        "artifact": {
+          "artifact_id": 15345893611,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s30-46345694440",
+          "bytes": 1364852,
+          "sha256": "41f7f530fd936b9506a8441b9e8b375743eecba1f5a937505470896a6bf7cabd",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      },
+      {
+        "shard": 31,
+        "job_id": 141607465769,
+        "conclusion": "success",
+        "artifact": {
+          "artifact_id": 15345096247,
+          "run_id": 46345694440,
+          "head_sha": "d270d3a66d71943263496338cdac2229e4f6fa38",
+          "name": "chagok-v2-repair-batch-s31-46345694440",
+          "bytes": 451869,
+          "sha256": "66e6f8ba52546b1b4005c5fc94e785a04407b2fe9245a01385c5b8ac43c5dd32",
+          "workflow_path": ".github/workflows/chagok-repair-batch.yml"
+        }
+      }
+    ],
+    "helper_sha256": {
+      "repair-batch.py": "ec7affc160a451fbd800c6a4cde8505bf41fd607a8b9fe50e3d0685925c24412",
+      "repair-common.py": "ec217f6ae61c7e5442aca77c9a5eaa5df6a56924736a29b1735f41eec97fd110",
+      "repair-overlay.py": "957407c3d1e048219a87e56107bfb03354fa5abf268c327ebaf31e83dcff499c",
+      "repair-run.py": "7c8338f987f98c04bf306cef1f92fd441ee61c01b66a28d43e726928c3873a81"
+    }
+  },
+  "retry": {
+    "id": "00fe5db02c258919a7a473738b9a709d235c62d07583cb4b9d066756e76c2d21",
+    "seed": 7319,
+    "failure_code": "generation_timeout_480s"
+  }
+}

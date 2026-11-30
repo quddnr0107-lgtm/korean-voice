@@ -111,6 +111,7 @@ def apply(data_dir, overlay_dir, overlay_sha, baseline_dir, output_dir):
             pair = r.approved_pair(overlay_dir, job, entries)
             row.update(origin="reviewed_repair", baseline_origin=old[ident].get("origin"),
                        repair_seed=entry["seed"], repair_overlay_sha256=overlay_sha)
+            row.update(r.inventory_variant_fields(entry))
         immutable(output / (ident + ".mp3"), pair[1])
         immutable(output / (ident + ".receipt.json"), pair[0])
         row.update(mp3_bytes=len(pair[1]), mp3_sha256=c.sha(pair[1]), receipt_sha256=c.sha(pair[0]))

@@ -1,0 +1,159 @@
+name: Chagok pinned one-pair recovery
+on:
+  push:
+    branches: [chagok-bora-full-20261129]
+    paths: ['chagok-audit/repair-recovery-request.json']
+permissions:
+  contents: read
+concurrency:
+  group: chagok-v2-one-pair-recovery-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  recover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      # Only the two explicit read steps below receive a token. Draft checkpoint
+      # restoration requires contents:write; this workflow makes no API writes.
+      contents: write
+      actions: read
+    env:
+      RECOVERY_REQUEST: ${{ github.workspace }}/chagok-audit/repair-recovery-request.json
+      GLOBAL_REQUEST: ${{ github.workspace }}/chagok-audit/repair-en-ko-request.json
+      ORIGIN_CODE: ${{ github.workspace }}/recovery-origin/chagok-audit
+      RECOVERY_DATA: ${{ github.workspace }}/recovery-origin/chagok-audit/bake-data
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      HF_HUB_DISABLE_PROGRESS_BARS: '1'
+      DO_NOT_TRACK: '1'
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Read the explicitly pinned origin checkout
+        id: pin
+        run: |
+          python - <<'PY'
+          import json, os, re
+          value = json.load(open(os.environ['RECOVERY_REQUEST']))
+          sha = value['source']['head_sha']
+          assert re.fullmatch('[a-f0-9]{40}', sha)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as stream:
+              stream.write('origin_sha=' + sha + '\n')
+          with open(os.environ['GITHUB_ENV'], 'a') as stream:
+              stream.write('RECOVERY_WORK=' + os.environ['RUNNER_TEMP'] + '/repair-recovery\n')
+          PY
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ steps.pin.outputs.origin_sha }}
+          path: recovery-origin
+          persist-credentials: false
+      - name: Keep the original helpers and renderer; add only the recovery layer
+        run: |
+          test "$(git -C recovery-origin rev-parse HEAD)" = '${{ steps.pin.outputs.origin_sha }}'
+          cp chagok-audit/repair-recovery.py chagok-audit/repair-recovery-test.py \
+             chagok-audit/bake-final-io.py "$ORIGIN_CODE/"
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          request = json.load(open(os.environ['RECOVERY_REQUEST']))
+          for name, expected in request['source']['helper_sha256'].items():
+              assert hashlib.sha256((Path(os.environ['ORIGIN_CODE']) / name).read_bytes()).hexdigest() == expected, name
+          assert hashlib.sha256(Path(os.environ['GLOBAL_REQUEST']).read_bytes()).hexdigest() == request['global_request_sha256']
+          PY
+          python "$ORIGIN_CODE/repair-recovery-test.py" -v
+      - name: Rebuild and authenticate the frozen corpus under its original code
+        working-directory: recovery-origin
+        run: |
+          node chagok-audit/build-reviewed-corpus.mjs
+          python chagok-audit/bake-plan.py prepare --sentences chagok-audit/reviewed-sentences.json \
+            --old-corpus chagok-bora-full/corpus.json.gz \
+            --reviewed-sha256 "$(python -c 'import json,os; print(json.load(open(os.environ["GLOBAL_REQUEST"]))["reviewed_input_sha256"])')" \
+            --output-dir "$RECOVERY_DATA"
+          sudo apt-get update -qq
+          sudo apt-get install --yes --no-install-recommends ffmpeg
+      - name: Read the failed origin and its individually pinned worker artifacts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python "$ORIGIN_CODE/repair-recovery.py" fetch --request "$RECOVERY_REQUEST" \
+            --global-request "$GLOBAL_REQUEST" --data-dir "$RECOVERY_DATA" --work-dir "$RECOVERY_WORK" \
+            --source-commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID"
+      - name: Verify sealed workers and all 59 existing partial candidates
+        run: |
+          python "$ORIGIN_CODE/repair-recovery.py" stage --request "$RECOVERY_REQUEST" \
+            --global-request "$GLOBAL_REQUEST" --data-dir "$RECOVERY_DATA" --work-dir "$RECOVERY_WORK" \
+            --source-commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID"
+      - name: Restore only the missing candidate's original baseline shard
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python "$ORIGIN_CODE/repair-run.py" prepare --data-dir "$RECOVERY_DATA" \
+            --request "$RECOVERY_WORK/retry-request.json" --repo "$GITHUB_REPOSITORY" \
+            --clips-dir "$RUNNER_TEMP/recovery-baseline" --output-dir "$RECOVERY_WORK/retry-candidate"
+      - name: Prepare the unchanged original voice and model assets
+        run: |
+          bash recovery-origin/chagok-bora-full/setup_runtime.sh
+          for download_attempt in 1 2 3; do
+            if python recovery-origin/chagok-bora-full/render_corpus.py download --model-dir "$RUNNER_TEMP/recovery-model"; then
+              break
+            fi
+            if [ "$download_attempt" -eq 3 ]; then exit 1; fi
+            sleep 10
+          done
+      - name: Retry the single missing pair with the original 480 second guard
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: |
+          export BORA_HOST_NETNS="$(readlink /proc/self/ns/net)"
+          timeout --signal=TERM --kill-after=60s 1200s \
+            sudo --preserve-env=BORA_HOST_NETNS,GITHUB_REPOSITORY,GITHUB_EVENT_NAME,GITHUB_REF,GITHUB_SHA,GITHUB_RUN_ID,RUNNER_TEMP,HF_HUB_OFFLINE,TRANSFORMERS_OFFLINE,OMP_NUM_THREADS,MKL_NUM_THREADS,OPENBLAS_NUM_THREADS \
+            unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python)" \
+            "$ORIGIN_CODE/repair-run.py" render --data-dir "$RECOVERY_DATA" \
+            --request "$RECOVERY_WORK/retry-request.json" --baseline-dir "$RUNNER_TEMP/recovery-baseline" \
+            --model-dir "$RUNNER_TEMP/recovery-model" --output-dir "$RECOVERY_WORK/retry-candidate"
+      - name: Install and authenticate the same two recognition models
+        run: |
+          python -m pip install --disable-pip-version-check faster-whisper==1.2.1 ctranslate2==4.9.0 \
+            av==18.1.0 soundfile==0.14.0 numpy==2.5.4 scipy==1.18.1 onnxruntime==1.31.1 \
+            huggingface-hub==0.36.2 pykakasi==2.3.0
+          python "$ORIGIN_CODE/asr-audit.py" download-models --models "$RUNNER_TEMP/recovery-asr-models" --model-names small,turbo
+      - name: Run both recognizers only on the single retried candidate
+        env:
+          HF_HUB_OFFLINE: '1'
+        run: |
+          python "$ORIGIN_CODE/repair-run.py" audit --data-dir "$RECOVERY_DATA" \
+            --request "$RECOVERY_WORK/retry-request.json" --candidates-dir "$RECOVERY_WORK/retry-candidate" \
+            --models-dir "$RUNNER_TEMP/recovery-asr-models"
+      - name: Preserve every original byte and strictly seal the recovered batch
+        run: |
+          python "$ORIGIN_CODE/repair-recovery.py" finish --request "$RECOVERY_REQUEST" \
+            --global-request "$GLOBAL_REQUEST" --data-dir "$RECOVERY_DATA" --work-dir "$RECOVERY_WORK" \
+            --source-commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" \
+            --output-dir "$RUNNER_TEMP/recovery-merged"
+      - name: Save the new execution with explicit failed-origin provenance
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: chagok-v2-repair-recovered-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/recovery-merged/
+          retention-days: 14
+          if-no-files-found: error
+          overwrite: false
+      - name: Preserve failed retry diagnostics without a merged-authority artifact
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: chagok-v2-repair-recovery-incomplete-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/repair-recovery/recovery-fetch.json
+            ${{ runner.temp }}/repair-recovery/recovery-staged.json
+            ${{ runner.temp }}/repair-recovery/retry-request.json
+            ${{ runner.temp }}/repair-recovery/retry-candidate/
+          retention-days: 14
+          if-no-files-found: warn
+          overwrite: false

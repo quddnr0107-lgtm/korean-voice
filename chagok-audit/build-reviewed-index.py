@@ -79,6 +79,46 @@ def validate_qa(qa, unique_clips):
                   "spoken_qa_pending_summary_inconsistent")
 
 
+def validate_typed_repair_metadata(overlay, jobs):
+    """Check explicit variant identity without changing legacy seed semantics.
+
+    Payload, source-artifact and explicit-decision validation happens when the
+    final assembler loads the overlay. The index independently binds the full
+    recipe and instruction retained in its release summary.
+    """
+    repairs = importlib.import_module("repair-common")
+    support = repairs.typed_support()
+    c.require(c.sha(Path(support.x.__file__).read_bytes()) == support.CLARITY_SCRIPT_SHA,
+              "release_clarity_code_pin")
+    entries = overlay["entries"]
+    kinds = {row.get("variant_kind") for row in entries}
+    c.require(kinds and kinds <= {"seed", "clarity"}
+              and overlay.get("variant_kinds") == sorted(kinds)
+              and overlay.get("overlay_kind") in ("clarity", "union")
+              and (overlay["overlay_kind"] != "clarity" or kinds == {"clarity"})
+              and overlay.get("clarity_request_sha256") == support.CLARITY_REQUEST_SHA
+              and overlay.get("clarity_script_sha256") == support.CLARITY_SCRIPT_SHA,
+              "release_typed_repair_contract")
+    for row in entries:
+        job = jobs[row["id"]]
+        seed = row.get("seed")
+        c.require(type(seed) is int and 0 < seed < 2 ** 31, "release_typed_repair_seed")
+        if row["variant_kind"] == "seed":
+            expected = repairs.recipe(job, seed)
+        else:
+            c.require(row.get("clarity_request_sha256") == support.CLARITY_REQUEST_SHA
+                      and row.get("clarity_script_sha256") == support.CLARITY_SCRIPT_SHA,
+                      "release_clarity_repair_pin")
+            expected = support.x.variant(job, seed)["recipe"]
+        digest = repairs.renderer.digest(expected)
+        c.require(row.get("source_sha256") == repairs.renderer.source_hash(job)
+                  and row.get("recipe") == expected and row.get("recipe_sha256") == digest
+                  and row.get("instruction_sha256") == c.sha(expected["instruct"].encode())
+                  and row.get("variant_id") == repairs.renderer.digest(dict(
+                      id=job["id"], source_sha256=repairs.renderer.source_hash(job), recipe_sha256=digest)),
+                  "release_typed_repair_recipe_identity")
+
+
 def validate_summary(summary, plan, jobs, source_commit):
     fields(summary, dict(schema="chagok-bora-final-release/v2", complete=True,
                          version=c.VERSION, repository=REPOSITORY, tag=c.VERSION,
@@ -107,7 +147,7 @@ def validate_summary(summary, plan, jobs, source_commit):
                   "release_repair_actual_counts")
         overlay = summary["repair_overlay"]
         c.require(isinstance(overlay, dict)
-                  and overlay.get("schema") == "chagok-bora-approved-repairs/v1"
+                  and overlay.get("schema") in ("chagok-bora-approved-repairs/v1", "chagok-bora-approved-repairs/v2")
                   and overlay.get("status") == "approved" and overlay.get("automatic_approval") is False
                   and overlay.get("version") == c.VERSION
                   and overlay.get("corpus_sha256") == plan["corpus_sha256"]
@@ -120,6 +160,8 @@ def validate_summary(summary, plan, jobs, source_commit):
                   and all(isinstance(row, dict) and row.get("id") in jobs for row in entries)
                   and len({row["id"] for row in entries}) == repaired,
                   "release_repair_overlay_coverage")
+        if overlay["schema"] == "chagok-bora-approved-repairs/v2":
+            validate_typed_repair_metadata(overlay, jobs)
     else:
         fields(summary, dict(reused_source_clips=plan["reuse_candidates"],
                              new_source_clips=plan["new_clips"]), "release_summary_contract")
