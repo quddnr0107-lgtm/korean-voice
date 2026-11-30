@@ -32,6 +32,19 @@
       "original_settings_restored": true,
       "desktop_long_phrase_layout_verified": true,
       "ios_device_tested": false
+    },
+    "responsive": {
+      "result": "passed",
+      "checks": 92,
+      "widths": [
+        320,
+        375,
+        1366
+      ],
+      "workflow_run_id": 46336230678,
+      "workflow_url": "https://github.com/quddnr0107-lgtm/korean-voice/actions/runs/46336230678",
+      "artifact_id": 15339434979,
+      "real_device_tested": false
     }
   },
   "monitoring_enabled": false
