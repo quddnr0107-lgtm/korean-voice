@@ -1,0 +1,55 @@
+{
+  "files": [
+    {
+      "bytes": 8848310,
+      "gzip_bytes": 1180307,
+      "gzip_path": "chagok-audit/spoken-review-ledger.json.gz",
+      "gzip_sha256": "fccb8f3250d00a2aab2d805ebb529a1c6c6c260513dd60ac4c6af01b59797ce3",
+      "path": "chagok-audit/spoken-review-ledger.json",
+      "sha256": "9b1f1c282791ab0ad936868fb4f96387dd2904f5a5ebf881441495efea871832"
+    },
+    {
+      "bytes": 9918363,
+      "gzip_bytes": 1806751,
+      "gzip_path": "chagok-audit/asr-reuse-collected/summary.json.gz",
+      "gzip_sha256": "43d209b347c5fe91734247ed6005b8b8946be117f9e19c695d38b3f06de7b1e2",
+      "path": "chagok-audit/asr-reuse-collected/summary.json",
+      "sha256": "2da7200f3c217f45e74aa0c574a8fccb6645ecd80a7ca9f67a08626e5f3174dd"
+    },
+    {
+      "bytes": 1667395,
+      "gzip_bytes": 276742,
+      "gzip_path": "chagok-audit/asr-delta-collected/summary.json.gz",
+      "gzip_sha256": "f5d18ac319a8bee0327e5c1c320612ed18c4f68794bbf5236d29b311c553bab8",
+      "path": "chagok-audit/asr-delta-collected/summary.json",
+      "sha256": "108791b66b4bad879ee1c8332bc0054b74edc1b82ec89d25e017999c6ab14571"
+    },
+    {
+      "bytes": 5234540,
+      "gzip_bytes": 498509,
+      "gzip_path": "chagok-audit/asr-ja-followup-collected/summary.json.gz",
+      "gzip_sha256": "234495d6a9aa6bac897c20a39eca0f01b212a7f8245b3df2f464bb2563d1f500",
+      "path": "chagok-audit/asr-ja-followup-collected/summary.json",
+      "sha256": "8bd522d859ead78ac76e03f2e4e44e72d9a0d716e70909aacfb808daa1860c85"
+    },
+    {
+      "bytes": 3187372,
+      "gzip_bytes": 334224,
+      "gzip_path": "chagok-audit/asr-enko-evidence/collected/summary.json.gz",
+      "gzip_sha256": "fb76ce4cd4bbee7194bd82247b0889176d279f24783025d49b3eb854b8c6a004",
+      "path": "chagok-audit/asr-enko-evidence/collected/summary.json",
+      "sha256": "be9c886e82c01ddf65e8a5eb1f78be89cf632bca535864bb59cf2ad03f54c187"
+    },
+    {
+      "bytes": 4172679,
+      "gzip_bytes": 1811640,
+      "gzip_path": "chagok-audit/prepared-small-evidence/extracted/bake-restored.json.gz",
+      "gzip_sha256": "8e9a2a795fcf07d20965e10528864ebe49e68f19042e9cffa6c838a945272cbe",
+      "path": "chagok-audit/prepared-small-evidence/extracted/bake-restored.json",
+      "sha256": "e3882262a9263949242a4ddfa1360b8d8982eeb28a549d5edd34614bd1a624e1"
+    }
+  ],
+  "manual_listening_claimed": false,
+  "publication_allowed": false,
+  "schema": "chagok-review-evidence-checkpoint/v1"
+}
