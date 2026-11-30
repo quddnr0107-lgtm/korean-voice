@@ -8,6 +8,7 @@ loaded here. The immutable original renderer and corpus checks remain active.
 from __future__ import annotations
 import argparse
 import copy
+from concurrent.futures import ProcessPoolExecutor
 import gzip
 import importlib
 import json
@@ -228,15 +229,34 @@ def extract_days(release_dir, output, manifests):
                 c.atomic(output / track["file"], raw)
 
 
-def rebuild_days(manifests, table, jobs, clips, output, affected, entries, overlay_sha):
+def rebuild_day(task):
+    rows, jobs, clips, output, profiles, entries = task
     reader = importlib.import_module("repair-assemble").OverlayPCM(entries) if entries else None
+    cache = {}  # Shared by this day's profiles, never by concurrent processes.
+    return rows[0]["day"], {profile: assembly.assemble_day(
+        rows, jobs, clips, output, profile, cache, clip_reader=reader) for profile in profiles}
+
+
+def rebuild_days(manifests, table, jobs, clips, output, affected, entries, overlay_sha, workers=None):
+    workers = min(4, os.cpu_count() or 1) if workers is None else workers
+    c.require(type(workers) is int and 1 <= workers <= 4, "final_rebuild_workers_invalid")
+    tasks = []
     for day in sorted({day for day, _ in affected}):
         rows = [table[(day, level)] for level in range(1, c.LEVELS + 1)]
-        cache = {}
-        for profile in c.PROFILES:
-            if (day, profile) in affected:
-                manifests[profile]["tracks"][day - 1] = assembly.assemble_day(
-                    rows, jobs, clips, output, profile, cache, clip_reader=reader)
+        profiles = tuple(profile for profile in c.PROFILES if (day, profile) in affected)
+        ids = {row["synthesis_key"][slot] for row in rows for profile in profiles for slot in c.SLOTS[profile]}
+        tasks.append((rows, {ident: jobs[ident] for ident in ids}, clips, output, profiles,
+                      {ident: entries[ident] for ident in ids if ident in entries}))
+    # exact_seeds changes module globals: independent days must use processes.
+    # map preserves input order and propagates failures before manifest writing.
+    if len(tasks) > 1 and workers > 1:
+        with ProcessPoolExecutor(max_workers=min(workers, len(tasks))) as pool:
+            rebuilt = list(pool.map(rebuild_day, tasks))
+    else:
+        rebuilt = list(map(rebuild_day, tasks))
+    for day, tracks in rebuilt:
+        for profile, track in tracks.items():
+            manifests[profile]["tracks"][day - 1] = track
     for profile, manifest in manifests.items():
         if entries:
             manifest.update(repair_overlay_sha256=overlay_sha, repaired_source_clips=len(entries))
@@ -253,7 +273,7 @@ def checked_qa(path, inventory_path, plan, jobs):
     return raw, pack.qa_summary(path, inventory_path, plan, jobs)
 
 
-def prepare(request_path, data_dir, work_dir, output_dir, source_commit, run_id):
+def prepare(request_path, data_dir, work_dir, output_dir, source_commit, run_id, workers=None):
     request_sha, value, plan, jobs, _, table = fetched(request_path, data_dir, work_dir, "prepare")
     c.require(COMMIT.fullmatch(source_commit or "") and re.fullmatch(r"[1-9][0-9]*", str(run_id)),
               "actual_final_assembly_identity_required")
@@ -297,7 +317,7 @@ def prepare(request_path, data_dir, work_dir, output_dir, source_commit, run_id)
                   "actual_merged_inventory_differs_from_qa_selection")
     days = root / "selected-days"
     extract_days(base_release, days, manifests)
-    rebuild_days(manifests, table, jobs, clips, days, affected, entries, overlay_sha)
+    rebuild_days(manifests, table, jobs, clips, days, affected, entries, overlay_sha, workers=workers)
     output.mkdir(parents=True)
     release, evidence = output / "release", output / "evidence"
     evidence.mkdir()
@@ -527,6 +547,8 @@ def main():
             p.add_argument("--output-dir", required=True)
             p.add_argument("--source-commit", required=True)
             p.add_argument("--run-id", required=True)
+            p.add_argument("--workers", type=int, choices=range(1, 5),
+                           help="Independent day processes; default min(CPU count, 4).")
         if command == "publish":
             p.add_argument("--publication-commit", required=True)
     p = commands.add_parser("select-inventory")
@@ -563,7 +585,8 @@ def main():
     elif args.command == "restore":
         result = restore(args.request, args.data_dir, args.work_dir, args.old_corpus)
     elif args.command == "prepare":
-        result = prepare(args.request, args.data_dir, args.work_dir, args.output_dir, args.source_commit, args.run_id)
+        result = prepare(args.request, args.data_dir, args.work_dir, args.output_dir,
+                         args.source_commit, args.run_id, workers=args.workers)
     elif args.command == "verify":
         _, record, _, _ = verify_final(args.request, args.data_dir, args.work_dir)
         result = dict(status="reviewed_final_artifact_verified", final_assembly_commit=record["final_assembly_commit"],

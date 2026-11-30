@@ -3,6 +3,7 @@
 The existing 365-day index fixture supplies synthetic bytes. Only FFprobe is
 stubbed for that fixture; source coverage, timelines, stored ZIP ranges, hashes,
 QA binding and publication ordering all use the real production validators.
+The parallel rebuild comparison uses real FFmpeg clips, receipts and day files.
 """
 from __future__ import annotations
 import copy
@@ -12,6 +13,7 @@ import json
 from pathlib import Path
 import shutil
 import stat
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -245,6 +247,86 @@ class FinalHandoffTests(unittest.TestCase):
         merged = harness.root / "actual-merge"
         importlib.import_module("repair-overlay").apply(harness.root, approved, digest, harness.baseline, merged)
         self.assertEqual(c.encoded(selected), (merged / "bake-restored.json").read_bytes())
+
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "FFmpeg required")
+    def test_parallel_rebuild_matches_serial_codec_bytes_cues_and_unchanged_days(self):
+        r = importlib.import_module("repair-common")
+        rows, jobs = c.canonical_rows([
+            dict(day=day, level=level,
+                 en="Map." if day == 1 and level % 2 else "Book.", ja="地図。",
+                 ko_en="지도." if day == 1 or level % 2 else "책.", ko_ja="책.")
+            for day in (1, 2) for level in range(1, c.LEVELS + 1)], days=2)
+        table = {(row["day"], row["level"]): row for row in rows}
+        baseline = self.directory / "real-clips"
+        baseline.mkdir()
+
+        def tone(directory, job, frequency, seed=None):
+            subprocess.run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-f", "lavfi", "-i",
+                            f"sine=frequency={frequency}:sample_rate=24000:duration=0.18",
+                            "-ac", "1", "-ar", "24000", "-c:a", "libmp3lame", "-b:a", "48k",
+                            str(directory / (job["id"] + ".mp3"))], check=True, capture_output=True)
+            stats = dict(blocked=False, sample_rate=24000, samples=4320, seconds=0.18)
+            with r.exact_seeds([] if seed is None else [(job, seed)]):
+                r.renderer.checkpoint_receipt(job, directory, stats, dict(natural_eos=True), 0.0, 1, "a" * 64)
+
+        for number, job in enumerate(jobs.values()):
+            tone(baseline, job, 440 + number * 110)
+        selected = self.directory / "selected-clips"
+        shutil.copytree(baseline, selected)
+        entries = {}
+        for language, text, seed, frequency in (("en", "Map.", 7319, 1210), ("ko", "지도.", 9601, 1430)):
+            ident = c.job_id(language, text)
+            tone(selected, jobs[ident], frequency, seed)
+            _, _, entries[ident] = r.candidate_pair(selected, jobs[ident], seed)
+        selected_before = {path.name: path.read_bytes() for path in selected.iterdir()}
+        base_days = self.directory / "real-days"
+        base_days.mkdir()
+        manifests = {profile: dict(profile=profile, tracks=[]) for profile in c.PROFILES}
+        for day in (1, 2):
+            cache = {}
+            day_rows = [table[(day, level)] for level in range(1, c.LEVELS + 1)]
+            for profile in c.PROFILES:
+                manifests[profile]["tracks"].append(f.assembly.assemble_day(
+                    day_rows, jobs, baseline, base_days, profile, cache))
+        # An empty affected set must not create child processes or read clips.
+        with patch.object(f, "ProcessPoolExecutor", side_effect=AssertionError("empty rebuild spawned workers")):
+            f.rebuild_days(manifests, table, jobs, None, base_days, set(), {}, None)
+        affected = f.affected_days(table, entries)
+        self.assertEqual(affected, {(day, profile) for day in (1, 2) for profile in ("en", "ko_en")})
+        serial, parallel = self.directory / "serial", self.directory / "parallel"
+        shutil.copytree(base_days, serial)
+        shutil.copytree(base_days, parallel)
+        serial_manifests, parallel_manifests = copy.deepcopy(manifests), copy.deepcopy(manifests)
+        f.rebuild_days(serial_manifests, table, jobs, selected, serial, affected, entries, "f" * 64, workers=1)
+        f.rebuild_days(parallel_manifests, table, jobs, selected, parallel, affected, entries, "f" * 64, workers=2)
+        self.assertEqual(c.encoded(serial_manifests), c.encoded(parallel_manifests))
+        self.assertEqual({path.name for path in serial.iterdir()}, {path.name for path in parallel.iterdir()})
+        for path in serial.iterdir():
+            self.assertEqual(path.read_bytes(), (parallel / path.name).read_bytes(), path.name)
+        for profile, manifest in parallel_manifests.items():
+            self.assertEqual([track["day"] for track in manifest["tracks"]], [1, 2])
+            for track in manifest["tracks"]:
+                actual = (parallel / track["file"]).read_bytes()
+                original = (base_days / track["file"]).read_bytes()
+                self.assertEqual(c.sha(actual), track["sha256"])
+                self.assertEqual(actual != original, (track["day"], profile) in affected)
+                self.assertTrue(all(cue["end_sample"] - cue["start_sample"] == 4320 for cue in track["segments"]))
+        self.assertEqual(selected_before, {path.name: path.read_bytes() for path in selected.iterdir()})
+        self.assertEqual(r.renderer.SEED_OVERRIDES, r.BASE_OVERRIDES)
+        # A failed receipt/audio pin in one worker must fail the whole rebuild,
+        # without writing a completion manifest from the other successful day.
+        bad_days = self.directory / "failed-days"
+        shutil.copytree(base_days, bad_days)
+        ident = c.job_id("en", "Map.")
+        with (selected / (ident + ".mp3")).open("ab") as stream:
+            stream.write(b"tampered")
+        failed_manifests = copy.deepcopy(manifests)
+        with self.assertRaisesRegex(ValueError, "repair_approved_payload_mismatch"):
+            f.rebuild_days(failed_manifests, table, jobs, selected, bad_days, affected, entries, "f" * 64, workers=2)
+        self.assertEqual(failed_manifests, manifests)
+        for profile in c.PROFILES:
+            name = f"chagok-bora-{profile}-cues.json"
+            self.assertEqual((bad_days / name).read_bytes(), (base_days / name).read_bytes())
 
     def test_artifact_fetch_binds_run_commit_metadata_and_actual_archive_digest(self):
         buffer = io.BytesIO()
