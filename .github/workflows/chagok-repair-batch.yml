@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: chagok-v2-repair-batch
+  group: chagok-v2-repair-batch-${{ github.sha }}
   cancel-in-progress: false
 jobs:
   plan:
@@ -85,7 +85,13 @@ jobs:
       - name: Prepare the unchanged approved voice and model assets
         run: |
           bash chagok-bora-full/setup_runtime.sh
-          python chagok-bora-full/render_corpus.py download --model-dir "$RUNNER_TEMP/repair-batch-model"
+          for download_attempt in 1 2 3; do
+            if python chagok-bora-full/render_corpus.py download --model-dir "$RUNNER_TEMP/repair-batch-model"; then
+              break
+            fi
+            if [ "$download_attempt" -eq 3 ]; then exit 1; fi
+            sleep 10
+          done
       - name: Render all assigned seeds with one TTS model load in the offline namespace
         continue-on-error: true
         env:
