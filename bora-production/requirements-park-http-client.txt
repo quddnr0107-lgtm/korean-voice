@@ -1,0 +1,3 @@
+# Python 3.11+ standard library only. No vLLM, SGLang, Torch, NumPy, or requests
+# installation is required on an existing-endpoint client. Install the selected
+# server engine separately using its official compatible Torch/CUDA stack.

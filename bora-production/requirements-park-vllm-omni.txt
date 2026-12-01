@@ -1,0 +1,4 @@
+# OPTIONAL: separate server environment, after the official CUDA/vLLM prerequisites.
+# Install this selector with --no-deps; do not mix the native Qwen requirements.
+# The launcher checks direct_url.json's source_commit against this inspected API.
+vllm-omni @ git+https://github.com/vllm-project/vllm-omni.git@b8699bf29afe2c61aee0ad2454141fc007b8f06b
