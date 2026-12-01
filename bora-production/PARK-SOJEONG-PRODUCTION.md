@@ -4,9 +4,11 @@ This implementation is for `quddnr0107-lgtm/korean-voice`, production branch
 `integrated-lectures-premium-20261028`. The first prepared adapter was committed
 at `dae68c614e9697b48fdde4d495c2ead14fa6bc4a`; the existing CPU-wait test harness
 was corrected at `4113960f67410538dc98aad5881861c98f234755`. Its synthetic CI
-run `46360741445` passed 594 tests, with one skip. This is test execution only:
-Park synthesis and protected private delivery have not been dispatched or
-remotely validated. The private-delivery extension is based on `4113960f...`.
+run `46360741445` passed 594 tests, with one skip. Those are historical
+preparation results, not evidence of a later producer or private-delivery run.
+The bounded-checkpoint extension is prepared against
+`c2ecd07feb6e1a3b5146b4bd03b58dff73dad198` and tested with synthetic fixtures;
+preparing or testing that extension does not dispatch a protected job.
 No secret, permission, protected environment, source bank, or FP32 namespace is
 added or changed. The existing five FP32 jobs are preserved, apart from selecting
 the eager branch before its preflight.
@@ -15,9 +17,13 @@ the eager branch before its preflight.
 
 The new explicit `park_sojeong` request selects one protected job for one lesson.
 The existing trigger remains a push changing `bora-production/request.json`.
-The existing concurrency, `admin-law-premium-production` environment, and
-offline namespace/key checks remain in force. The existing workflow's global
-concurrency can queue different workers; this candidate does not increase it.
+The existing concurrency group, `admin-law-premium-production` environment, and
+offline namespace/key checks remain in force. `queue: max` retains up to 100
+pending runs in that same group, with `cancel-in-progress: false`; it does not
+increase the one-running-workflow limit or any parent worker/render allowance.
+This prevents a newer pending request from replacing the previous pending
+request under the default single-pending policy. The parent must still observe
+every real queued/run identity and maintain its existing lease checks.
 
 The frozen producer/profile/normalizer/supervisor in `park_sojeong_voice/` are
 copied byte for byte. The producer uses the documented Park Sojeong recipe:
@@ -117,7 +123,7 @@ exact flag IDs. It does not rewrite a pronunciation or silently waive a flag.
 
 The new job runs:
 
-`gate -> plan -> prepare/download -> probe -> optional model setup/preflight/render -> checkpoint upload -> complete-only assembly/candidate`
+`gate -> plan -> prepare/download -> probe -> optional model setup/preflight -> bounded offline render/keyless upload units -> final offline probe -> complete-only assembly/candidate`
 
 `plan`, `probe`, `render`, and `assemble` use the existing unprivileged offline
 network namespace and protected key checks. Key variables are consumed and
@@ -127,9 +133,22 @@ the private parent repository.
 
 The probe authenticates/decrypts checkpoint records before deciding that any
 chunk exists. A complete prefix skips model installation, download, and
-inference, then assembles and verifies the candidate. An incomplete prefix
-loads the frozen model once and continues the same frozen producer. It retains
-the actual failed-chunk marker and refuses automatic retry of that failure.
+inference, then assembles and verifies the candidate. An incomplete prefix uses
+the frozen producer's existing `--limit-chunks 4` option. Each sequential unit
+restores and authenticates the committed prefix, loads the same pinned model,
+and generates at most four missing chunks. Reloading the model between units
+has an overhead; it makes encrypted progress remotely recoverable between
+units without giving the offline producer network access or a job token.
+The actual failed-chunk marker remains authoritative and is never retried
+automatically. A final offline probe authenticates the remotely verified
+prefix before complete-only assembly.
+
+The 32 bounded composite calls run sequentially inside the same protected job,
+with the same actual run/attempt and parent binding. They create no jobs,
+leases, worker slots or new source/voice identities. The maximum is 128 newly
+generated chunks per job, subject to the earlier time deadline. If a prefix
+remains incomplete, it is preserved without a candidate; any later run still
+requires the existing parent launch/registration protocol.
 
 The preflight requires at least 6 GiB of actual available memory, respecting a
 finite cgroup memory limit, and verifies all pinned files and package versions
@@ -140,9 +159,14 @@ still require actual remote validation. Existing `setup_runtime.sh` and
 Whisper asset although this mode does not perform ASR. That extra download is
 not an additional voice/profile dependency.
 
-The adapter stops at the earlier of 240 minutes from render start or 300 minutes
-from the observed launch-gate start. A separate no-committed-progress watchdog
-is 20 minutes. Its one-second monitor can stop a chunk in flight through the
+The adapter stops at the earlier of 240 minutes from the first bounded render
+start or 300 minutes from the observed launch-gate start. An immutable local
+session clock binds that first start to the actual run, attempt, request,
+owner and launch acknowledgement; subsequent units cannot reset it. Time
+spent uploading or reloading between units counts against this same deadline.
+A unit also stops after 15 minutes once it has committed new progress; a
+separate no-committed-progress watchdog is 20 minutes. Its one-second monitor
+can stop a chunk in flight through the
 frozen supervisor; it does not wait until that chunk ends before enforcing the
 overall deadline. The 330-minute job limit leaves a final interval for encrypted
 checkpoint upload and, when complete, assembly/candidate transport. Model/setup
@@ -166,20 +190,32 @@ producer hook**: the next chunk may already be running while encryption occurs.
 Detection/sealing delay depends on filesystem and bundle size. Final cleanup
 captures the last committed prefix after a confirmed supervisor stop.
 
-Each observation updates a local ciphertext ZIP atomically. On a regular render
-exit, failure, or cancellation, the workflow's following keyless step uploads
-the final local bundle and reads the remote bytes back. **There is no remote
-upload while offline synthesis is running.** Runner loss before that upload
-can lose the current job's progress, including any chunks after its last local
-capture. A previously uploaded run's prefix remains durable. Do not describe
-this candidate as remotely durable after every individual chunk.
+Each observation updates a local ciphertext ZIP atomically. After the owned
+producer stops, the adapter freezes the exact ZIP bytes under a name containing
+their SHA-256. Multiple units in the same real run/attempt therefore have
+distinct immutable names without inventing run attempts. On a regular unit
+exit, failure, or cancellation, the following keyless step uploads the bundle
+and reads the remote bytes back. Only after every remote byte matches does it
+commit the verified ciphertext into the local resume directory and clear those
+unchanged outbox files. A failed upload/readback blocks the next unit and leaves
+the outbox available for an identical retry. Existing remote assets are never
+overwritten or deleted.
+
+**There is no remote upload while an offline unit is running.** Runner loss
+before its upload can lose the current unit's progress, at most four newly
+committed chunks; prior remotely verified units remain recoverable. The
+15-minute interval returns a new committed prefix when available, while the
+20-minute no-progress watchdog still fails a stalled producer. This is bounded
+unit durability, not synchronous remote durability after each individual
+chunk. Incomplete and failed states retain their original review requirements.
 
 The namespace and key ID are the existing crypto primitives. The envelope and
 release names are new Park-only identities, never renamed FP32 records:
 
 - `park-sojeong-48k-20261130-v1-{course}-checkpoints`
 - `park-sojeong-48k-20261130-v1-{course}-candidates`
-- `{lesson}-r{run}-a{attempt}.park-checkpoints.zip`
+- `{lesson}-r{run}-a{attempt}-s{zip_sha256}.park-checkpoints.zip`
+- `{lesson}-r{run}-a{attempt}.park-checkpoints.zip` (existing legacy checkpoints remain readable)
 - `{lesson}-r{run}-a{attempt}.park-candidate.zip`
 
 Both releases remain draft. Same-name uploads require identical bytes and are
@@ -248,11 +284,11 @@ park_sojeong_contract.py gate --output GATE
 park_sojeong_runtime.py plan --gate-report GATE --output PUBLIC_PLAN
 park_sojeong_runtime.py probe --lesson-id ID --plan PUBLIC_PLAN --resume-dir RESUME --output REPORT --github-output OUTPUT
 park_sojeong_runtime.py preflight --output REPORT
-park_sojeong_runtime.py render --lesson-id ID --plan PUBLIC_PLAN --resume-dir RESUME --output CIPHER --github-output OUTPUT
+park_sojeong_runtime.py render --lesson-id ID --plan PUBLIC_PLAN --resume-dir RESUME --output CIPHER --github-output OUTPUT --limit-chunks 4 --session SESSION
 park_sojeong_runtime.py assemble --lesson-id ID --plan PUBLIC_PLAN --resume-dir RESUME --new-checkpoint-dir CIPHER --output CANDIDATE
 park_sojeong_transport.py prepare --course COURSE
 park_sojeong_transport.py download --course COURSE --lesson ID --out RESUME
-park_sojeong_transport.py upload --course COURSE --directory CIPHER
+park_sojeong_transport.py upload --course COURSE --lesson ID --directory CIPHER --resume-out RESUME
 park_sojeong_transport.py candidate --course COURSE --lesson ID --directory CANDIDATE
 ```
 
@@ -261,6 +297,11 @@ roundtrips use fixed synthetic keys; PCM fixtures are generated numerical
 samples, with no voice/model synthesis. Tests cover request/ack scope, exact
 source bytes, pending normalization, complete/partial/failed coverage,
 checkpoint authentication and conflicts, candidate actual-byte binding,
-canonical JSON/ZIP containers, and FP32 workflow compatibility. These checks
+canonical JSON/ZIP containers, and FP32 workflow compatibility. The bounded
+chain test executes three fake producer units using real AES and tiny numerical
+PCM, deletes every local encrypted prefix between units, downloads it from the
+fake remote backend, and proves committed chunks are not generated again.
+It also exercises loss before upload, corrupted remote readback, identical
+retry, immutable names, clock exhaustion and cross-owner/run refusal. These checks
 do not establish hosted-runner performance, real source-bank coverage,
 environment approval, remote release access, or voice quality.

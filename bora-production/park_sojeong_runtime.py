@@ -30,6 +30,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 AUTHORITY = 'parent_verified_grant_child_bound_request'
 require = contract.require
+MAX_UNIT_CHUNKS = 4
+UNIT_CHECKPOINT_SECONDS = 15 * 60
 
 
 def source_bytes(lesson, campaign, source_key, expected_sha, root=ROOT):
@@ -119,7 +121,8 @@ def checkpoint_paths(directory, lesson):
     require(directory.is_dir() and not directory.is_symlink(), 'checkpoint_directory')
     paths = sorted(directory.iterdir())
     require(all(path.is_file() and not path.is_symlink()
-                and re.fullmatch(re.escape(lesson) + r'-r[1-9][0-9]{0,19}-a[1-9][0-9]{0,9}\.park-checkpoints\.zip', path.name)
+                and re.fullmatch(re.escape(lesson) + r'-r[1-9][0-9]{0,19}-a[1-9][0-9]{0,9}'
+                                 r'(?:-s[a-f0-9]{64})?\.park-checkpoints\.zip', path.name)
                 for path in paths), 'checkpoint_input_scope')
     return paths
 
@@ -136,7 +139,8 @@ def github_output(path, values):
     require(not path.is_symlink(), 'github_output_symlink')
     with path.open('a', encoding='ascii') as stream:
         for key, value in values.items():
-            require(key in ('needs_synthesis', 'complete') and type(value) is bool, 'github_output_scope')
+            require(key in ('needs_synthesis', 'complete', 'continue_render') and type(value) is bool,
+                    'github_output_scope')
             stream.write(key + '=' + str(value).lower() + '\n')
 
 
@@ -234,9 +238,41 @@ class CheckpointCapture:
         return state
 
 
-def remaining_budget(recipe, public, now_epoch=None):
+def remaining_budget(recipe, public, now_epoch=None, render_started_epoch=None):
     now_epoch = time.time() if now_epoch is None else now_epoch
-    return min(recipe['soft_limit_seconds'], public['launch_gate']['gate_started_epoch'] + 300 * 60 - now_epoch)
+    span = (recipe['soft_limit_seconds'] if render_started_epoch is None else
+            render_started_epoch + recipe['soft_limit_seconds'] - now_epoch)
+    return min(span, public['launch_gate']['gate_started_epoch'] + 300 * 60 - now_epoch)
+
+
+def render_session(path, request, public, actual):
+    """One immutable clock for all units of this same registered Actions job."""
+    path = Path(path)
+    require(not any(p.is_symlink() for p in (path, *path.parents)), 'render_session_symlink')
+    now = int(time.time())
+    expected = {'schema': 'park-sojeong-render-session/v1', **actual,
+                'request_sha256': contract.identity(request),
+                'owner_binding_sha256': request['owner_binding_sha256'],
+                'launch_gate_sha256': contract.identity(public['launch_gate'])}
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        value = {**expected, 'render_started_epoch': now}
+        # An existing clock is never reset by a later unit, retry or collision.
+        try:
+            with path.open('xb') as stream:
+                os.chmod(path, 0o600)
+                stream.write(contract.enc(value))
+                stream.flush()
+                os.fsync(stream.fileno())
+        except FileExistsError:
+            pass
+    session = contract.read(path, cap=65536)
+    require(set(session) == set(expected) | {'render_started_epoch'}
+            and all(session.get(key) == value for key, value in expected.items()), 'render_session_identity')
+    started = session['render_started_epoch']
+    require(type(started) is int and public['launch_gate']['gate_started_epoch'] <= started <= now,
+            'render_session_time')
+    return started
 
 
 def supervisor_exec(parent_pid, command):
@@ -269,9 +305,12 @@ def stop_supervisor(process, process_dir):
         process.wait(timeout=10)
 
 
-def run_producer(source, plan, directory, work, capture, recipe, public):
-    budget = remaining_budget(recipe, public)
+def run_producer(source, plan, directory, work, capture, recipe, public, *, limit_chunks=None,
+                 render_started_epoch=None):
+    budget = remaining_budget(recipe, public, render_started_epoch=render_started_epoch)
     require(budget > 60, 'job_budget_exhausted_before_synthesis')
+    require(limit_chunks is None or (type(limit_chunks) is int and 1 <= limit_chunks <= MAX_UNIT_CHUNKS),
+            'render_unit_bounds')
     contract.atomic(work / 'source.txt', source)
     contract.voice().atomic_json(work / 'plan.json', plan)
     process_dir = capture.process_dir
@@ -280,11 +319,14 @@ def run_producer(source, plan, directory, work, capture, recipe, public):
     command = [sys.executable, str(frozen / 'process_supervisor.py'), '--record-dir', str(process_dir), '--label', 'producer', '--',
                sys.executable, str(frozen / 'synthesize_park_sojeong.py'), 'render', '--source', str(work / 'source.txt'),
                '--plan', str(work / 'plan.json'), '--model-dir', os.environ['BORA_MODEL'], '--output-dir', str(directory)]
+    if limit_chunks is not None:
+        command += ['--limit-chunks', str(limit_chunks)]
     stopped, process, gate_opened = [], None, False
     old_handlers = {sig: signal.getsignal(sig) for sig in (signal.SIGTERM, signal.SIGINT)}
     for sig in old_handlers:
         signal.signal(sig, lambda signum, frame: stopped.append(signum))
     deadline = time.monotonic() + budget
+    checkpoint_deadline = time.monotonic() + UNIT_CHECKPOINT_SECONDS
     reason = None
     try:
         # No source/media key or token is inherited by the producer process.
@@ -310,6 +352,11 @@ def run_producer(source, plan, directory, work, capture, recipe, public):
                     reason = 'soft_job_deadline'
                 elif time.monotonic() - capture.last_progress > recipe['chunk_timeout_seconds']:
                     reason = 'chunk_progress_timeout'
+                elif (limit_chunks is not None and time.monotonic() >= checkpoint_deadline
+                      and state is not None and len(state['completed_chunks']) > capture.baseline_count):
+                    # A completed prefix becomes durable between offline units.
+                    # An in-flight chunk may be discarded, never marked passed.
+                    reason = 'checkpoint_interval'
                 if reason:
                     stop_supervisor(process, process_dir)
                     break
@@ -336,22 +383,55 @@ def render(args):
     require(not output.exists() or (output.is_dir() and not any(output.iterdir())), 'new_cipher_directory_not_empty')
     output.mkdir(mode=0o700, parents=True, exist_ok=True)
     actual = contract.context()
+    limit_chunks = getattr(args, 'limit_chunks', None)
+    session_path = getattr(args, 'session', None)
+    require((limit_chunks is None) == (session_path is None), 'bounded_render_requires_session')
+    require(limit_chunks is None or (type(limit_chunks) is int and 1 <= limit_chunks <= MAX_UNIT_CHUNKS),
+            'render_unit_bounds')
+    resume_paths = checkpoint_paths(args.resume_dir, request['lesson_id'])
+    if session_path is not None and not Path(session_path).exists():
+        current_prefix = f"{request['lesson_id']}-r{actual['run_id']}-a{actual['run_attempt']}"
+        require(not any(path.name.startswith(current_prefix + '-s')
+                        or path.name == current_prefix + '.park-checkpoints.zip' for path in resume_paths),
+                'render_session_missing_after_progress')
+    started = render_session(session_path, request, public, actual) if session_path is not None else None
     name = f"{request['lesson_id']}-r{actual['run_id']}-a{actual['run_attempt']}.park-checkpoints.zip"
     with tempfile.TemporaryDirectory(prefix='park-render-') as temporary:
         work, directory = Path(temporary), Path(temporary) / 'voice'
-        state = checkpoints.restore(checkpoint_paths(args.resume_dir, request['lesson_id']), key, plan, directory)
+        state = checkpoints.restore(resume_paths, key, plan, directory)
         counts = coverage(state, plan)
         require(not counts['complete'], 'complete_checkpoint_requires_assembly_only')
+        baseline = counts['completed_chunks']
+        if limit_chunks is not None and remaining_budget(recipe, public, render_started_epoch=started) <= 60:
+            github_output(args.github_output, {'complete': False, 'continue_render': False})
+            return {'status': 'checkpointed_partial', 'lesson_id': request['lesson_id'], **counts,
+                    'stop_reason': 'soft_job_deadline_before_unit', 'synthesis_started': False,
+                    'quality_approval': False, 'activation': False}
         capture = CheckpointCapture(directory, output / name, key, plan, counts['completed_chunks'], actual, work / 'process')
-        code, reason, terminal = run_producer(source, plan, directory, work, capture, recipe, public)
+        try:
+            code, reason, terminal = run_producer(source, plan, directory, work, capture, recipe, public,
+                                                 limit_chunks=limit_chunks, render_started_epoch=started)
+        finally:
+            # This runs after the supervisor's owned-process cleanup, including
+            # failure/cancellation. Each unit retains a distinct immutable name.
+            if limit_chunks is not None and (output / name).is_file():
+                checkpoints.freeze_bundle(output / name)
         counts = coverage(capture.last_state, plan)
+        if limit_chunks is not None:
+            require(baseline <= counts['completed_chunks'] <= baseline + limit_chunks, 'bounded_chunk_count_exceeded')
         success = code == 0 and reason is None
-        partial = reason == 'soft_job_deadline'
+        partial = reason in ('soft_job_deadline', 'checkpoint_interval')
+        require(not success or counts['completed_chunks'] > baseline, 'producer_made_no_progress')
+        keep_going = (limit_chunks is not None and not counts['complete']
+                      and (success or reason == 'checkpoint_interval')
+                      and remaining_budget(recipe, public, render_started_epoch=started) > 60)
         report = {'status': 'candidate_chunks_complete' if success and counts['complete'] else
-                  'checkpointed_partial' if partial else 'producer_failed_or_cancelled',
+                  'checkpointed_unit' if keep_going else 'checkpointed_partial' if partial else
+                  'checkpointed_unit' if success else 'producer_failed_or_cancelled',
                   'lesson_id': request['lesson_id'], **counts, 'process_exit_code': terminal['exit_code'],
                   'supervisor_exit_code': code, 'stop_reason': reason, 'quality_approval': False, 'activation': False}
-        github_output(args.github_output, {'complete': counts['complete'] and (success or partial)})
+        github_output(args.github_output, {'complete': counts['complete'] and (success or partial),
+                                          'continue_render': keep_going})
         require(success or partial, 'producer_failed_or_cancelled')
         return report
 
@@ -401,6 +481,9 @@ def main():
         sub.add_argument('--output', type=Path, required=True)
         if name in ('probe', 'render'):
             sub.add_argument('--github-output', type=Path, required=True)
+            if name == 'render':
+                sub.add_argument('--limit-chunks', type=int, choices=range(1, MAX_UNIT_CHUNKS + 1))
+                sub.add_argument('--session', type=Path)
         else:
             sub.add_argument('--new-checkpoint-dir', type=Path, required=True)
     args = parser.parse_args()

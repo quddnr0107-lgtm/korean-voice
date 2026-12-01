@@ -12,6 +12,7 @@ import cpu_wait_policy as policy
 
 
 WORKFLOW = Path(__file__).resolve().parents[1]/'.github/workflows/bora-fp32-production.yml'
+PARK_UNIT = Path(__file__).resolve().parents[1]/'.github/actions/park-checkpoint-unit/action.yml'
 WAIT_HINTS = {'OMP_WAIT_POLICY': 'PASSIVE', 'GOMP_SPINCOUNT': '0', 'KMP_BLOCKTIME': '0'}
 NAMESPACE = 'unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python)"'
 LEGACY_JOBS = ('preflight', 'plan', 'render', 'assemble', 'publish')
@@ -58,6 +59,19 @@ class CpuWaitWorkflowTests(unittest.TestCase):
         self.text = WORKFLOW.read_text()
         self.jobs = job_sections(self.text)
         self.legacy_text = '\n'.join(self.jobs[job] for job in LEGACY_JOBS)
+        self.park_unit = PARK_UNIT.read_text()
+
+    def park_namespace_commands(self):
+        commands = {}
+        blocks = re.split(r'^      - ', self.jobs['park_sojeong'], flags=re.MULTILINE)
+        blocks += re.split(r'^    - ', self.park_unit, flags=re.MULTILINE)
+        for block in blocks:
+            for verb, value in namespace_commands(block, 'park_sojeong_runtime.py').items():
+                key = 'final_probe' if block.startswith('id: final_probe\n') else verb
+                if key in commands:
+                    raise ValueError('duplicate runtime namespace command')
+                commands[key] = value
+        return commands
 
     def test_exact_measured_cpu_only_and_keyless_public_exports(self):
         target = 'model name : '+policy.TARGET_MODEL+'\n'
@@ -138,7 +152,7 @@ class CpuWaitWorkflowTests(unittest.TestCase):
         self.assertLess(section.index('park_sojeong_runtime.py probe'), section.index(selector))
         for command in ('run: bash bora-production/setup_runtime.sh',
                         'run: python bora-production/download_models.py',
-                        'park_sojeong_runtime.py preflight', 'park_sojeong_runtime.py render'):
+                        'park_sojeong_runtime.py preflight', 'uses: ./.github/actions/park-checkpoint-unit'):
             self.assertLess(section.index(selector), section.index(command))
         step = next(block for block in re.split(r'^      - ', section, flags=re.MULTILINE)
                     if selector in block)
@@ -147,8 +161,8 @@ class CpuWaitWorkflowTests(unittest.TestCase):
         self.assertIn("if: steps.probe.outputs.needs_synthesis == 'true'", step)
 
     def test_park_model_namespace_preserves_hints_and_model_without_expanding_keys(self):
-        commands = namespace_commands(self.jobs['park_sojeong'], 'park_sojeong_runtime.py')
-        self.assertEqual(set(commands), {'preflight', 'plan', 'probe', 'render', 'assemble'})
+        commands = self.park_namespace_commands()
+        self.assertEqual(set(commands), {'preflight', 'plan', 'probe', 'final_probe', 'render', 'assemble'})
         context = {'GITHUB_REPOSITORY', 'GITHUB_EVENT_NAME', 'GITHUB_REF', 'GITHUB_SHA',
                    'GITHUB_WORKFLOW_REF', 'GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT'}
         source = {'ADMIN_LAW_PREMIUM_SOURCE_KEY_B64'}
@@ -160,7 +174,7 @@ class CpuWaitWorkflowTests(unittest.TestCase):
         self.assertEqual(commands['preflight'][0], model)
         self.assertEqual(commands['render'][0], model | telemetry | context | keys | set(WAIT_HINTS))
         self.assertEqual(commands['plan'][0], offline | context | source)
-        for verb in ('probe', 'assemble'):
+        for verb in ('probe', 'final_probe', 'assemble'):
             self.assertEqual(commands[verb][0], offline | context | keys)
         for verb, (names, command) in commands.items():
             self.assertIn(NAMESPACE, command)
@@ -172,8 +186,8 @@ class CpuWaitWorkflowTests(unittest.TestCase):
         section = self.jobs['park_sojeong']
         with self.assertRaisesRegex(ValueError, 'unterminated namespace command'):
             namespace_commands(section)
-        for bad in (section.replace('park_sojeong_runtime.py render', 'unexpected_runtime.py render'),
-                    section.replace('BORA_HOST_NETNS,BORA_MODEL', 'BORA_HOST_NETNS,BORA_HOST_NETNS,BORA_MODEL', 1)):
+        for bad in (self.park_unit.replace('park_sojeong_runtime.py render', 'unexpected_runtime.py render'),
+                    self.park_unit.replace('BORA_HOST_NETNS,BORA_MODEL', 'BORA_HOST_NETNS,BORA_HOST_NETNS,BORA_MODEL', 1)):
             with self.subTest(duplicate='BORA_HOST_NETNS,BORA_HOST_NETNS' in bad), self.assertRaises(ValueError):
                 namespace_commands(bad, 'park_sojeong_runtime.py')
 
@@ -226,7 +240,7 @@ class CpuWaitWorkflowTests(unittest.TestCase):
                 'ok=actual==expected and os.environ.get("BORA_MODEL")=='+repr(sentinel)+'; '
                 'print("park_environment_present" if ok else "park_environment_missing"); '
                 'sys.exit(0 if ok else 42)')
-        commands = namespace_commands(self.jobs['park_sojeong'], 'park_sojeong_runtime.py')
+        commands = self.park_namespace_commands()
         for preserve_hints, preserve_model in ((True, True), (False, True), (True, False)):
             with self.subTest(preserve_hints=preserve_hints, preserve_model=preserve_model):
                 omitted = (set() if preserve_hints else set(WAIT_HINTS)) | (set() if preserve_model else {'BORA_MODEL'})

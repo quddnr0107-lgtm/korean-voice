@@ -9,6 +9,7 @@ permissions:
 concurrency:
   group: bora-fp32-production-${{ github.ref }}
   cancel-in-progress: false
+  queue: max
 env:
   OMP_NUM_THREADS: '4'
   OPENBLAS_NUM_THREADS: '4'
@@ -398,29 +399,154 @@ jobs:
             bora-production/park_sojeong_runtime.py preflight --output "$RUNNER_TEMP/park-model-preflight.json"
       - id: render
         if: steps.probe.outputs.needs_synthesis == 'true'
-        name: Render frozen BF16 chunks offline with encrypted checkpoints
-        # The adapter stops at min(240 minutes, gate start + 300 minutes),
-        # leaving the final job interval for checkpoint and candidate transport.
-        timeout-minutes: 255
+        uses: ./.github/actions/park-checkpoint-unit
+        # Sequential units share the actual job, parent binding and immutable
+        # session clock. No additional render slots or grants are created.
+        with: &park_checkpoint_inputs
+          source-key: ${{ secrets.ADMIN_LAW_PREMIUM_SOURCE_KEY_B64 }}
+          media-key: ${{ secrets.ADMIN_LAW_PREMIUM_MEDIA_KEY_B64 }}
+          github-token: ${{ github.token }}
+      - id: render_02
+        if: ${{ success() && !cancelled() && steps.render.outputs.continue_render == 'true' }}
+        uses: ./.github/actions/park-checkpoint-unit
+        with: *park_checkpoint_inputs
+      - id: render_03
+        if: ${{ success() && !cancelled() && steps.render_02.outputs.continue_render == 'true' }}
+        uses: ./.github/actions/park-checkpoint-unit
+        with: *park_checkpoint_inputs
+      - id: render_04
+        if: ${{ success() && !cancelled() && steps.render_03.outputs.continue_render == 'true' }}
+        uses: ./.github/actions/park-checkpoint-unit
+        with: *park_checkpoint_inputs
+      - id: render_05
+        if: ${{ success() && !cancelled() && steps.render_04.outputs.continue_render == 'true' }}
+        uses: ./.github/actions/park-checkpoint-unit
+        with: *park_checkpoint_inputs
+      - id: render_06
+        if: ${{ success() && !cancelled() && steps.render_05.outputs.continue_render == 'true' }}
+        uses: ./.github/actions/park-checkpoint-unit
+        with: *park_checkpoint_inputs
+      - id: render_07
+        if: ${{ success() && !cancelled() && steps.render_06.outputs.continue_render == 'true' }}
+        uses: ./.github/actions/park-checkpoint-unit
+        with: *park_checkpoint_inputs
+      - id: render_08
+        if: ${{ success() && !cancelled() && steps.render_07.outputs.continue_render == 'true' }}
+        uses: ./.github/actions/park-checkpoint-unit
+        with: *park_checkpoint_inputs
+      - id: render_09
+        if: ${{ success() && !cancelled() && steps.render_08.outputs.continue_render == 'true' }}
+        uses: ./.github/actions/park-checkpoint-unit
+        with: *park_checkpoint_inputs
+      - id: render_10
+        if: ${{ success() && !cancelled() && steps.render_09.outputs.continue_render == 'true' }}
+        uses: ./.github/actions/park-checkpoint-unit
+        with: *park_checkpoint_inputs
+      - id: render_11
+        if: ${{ success() && !cancelled() && steps.render_10.outputs.continue_render == 'true' }}
+        uses: ./.github/actions/park-checkpoint-unit
+        with: *park_checkpoint_inputs
+      - id: render_12
+        if: ${{ success() && !cancelled() && steps.render_11.outputs.continue_render == 'true' }}
+        uses: ./.github/actions/park-checkpoint-unit
+        with: *park_checkpoint_inputs
+      - id: render_13
+        if: ${{ success() && !cancelled() && steps.render_12.outputs.continue_render == 'true' }}
+        uses: ./.github/actions/park-checkpoint-unit
+        with: *park_checkpoint_inputs
+      - id: render_14
+        if: ${{ success() && !cancelled() && steps.render_13.outputs.continue_render == 'true' }}
+        uses: ./.github/actions/park-checkpoint-unit
+        with: *park_checkpoint_inputs
+      - id: render_15
+        if: ${{ success() && !cancelled() && steps.render_14.outputs.continue_render == 'true' }}
+        uses: ./.github/actions/park-checkpoint-unit
+        with: *park_checkpoint_inputs
+      - id: render_16
+        if: ${{ success() && !cancelled() && steps.render_15.outputs.continue_render == 'true' }}
+        uses: ./.github/actions/park-checkpoint-unit
+        with: *park_checkpoint_inputs
+      - id: render_17
+        if: ${{ success() && !cancelled() && steps.render_16.outputs.continue_render == 'true' }}
+        uses: ./.github/actions/park-checkpoint-unit
+        with: *park_checkpoint_inputs
+      - id: render_18
+        if: ${{ success() && !cancelled() && steps.render_17.outputs.continue_render == 'true' }}
+        uses: ./.github/actions/park-checkpoint-unit
+        with: *park_checkpoint_inputs
+      - id: render_19
+        if: ${{ success() && !cancelled() && steps.render_18.outputs.continue_render == 'true' }}
+        uses: ./.github/actions/park-checkpoint-unit
+        with: *park_checkpoint_inputs
+      - id: render_20
+        if: ${{ success() && !cancelled() && steps.render_19.outputs.continue_render == 'true' }}
+        uses: ./.github/actions/park-checkpoint-unit
+        with: *park_checkpoint_inputs
+      - id: render_21
+        if: ${{ success() && !cancelled() && steps.render_20.outputs.continue_render == 'true' }}
+        uses: ./.github/actions/park-checkpoint-unit
+        with: *park_checkpoint_inputs
+      - id: render_22
+        if: ${{ success() && !cancelled() && steps.render_21.outputs.continue_render == 'true' }}
+        uses: ./.github/actions/park-checkpoint-unit
+        with: *park_checkpoint_inputs
+      - id: render_23
+        if: ${{ success() && !cancelled() && steps.render_22.outputs.continue_render == 'true' }}
+        uses: ./.github/actions/park-checkpoint-unit
+        with: *park_checkpoint_inputs
+      - id: render_24
+        if: ${{ success() && !cancelled() && steps.render_23.outputs.continue_render == 'true' }}
+        uses: ./.github/actions/park-checkpoint-unit
+        with: *park_checkpoint_inputs
+      - id: render_25
+        if: ${{ success() && !cancelled() && steps.render_24.outputs.continue_render == 'true' }}
+        uses: ./.github/actions/park-checkpoint-unit
+        with: *park_checkpoint_inputs
+      - id: render_26
+        if: ${{ success() && !cancelled() && steps.render_25.outputs.continue_render == 'true' }}
+        uses: ./.github/actions/park-checkpoint-unit
+        with: *park_checkpoint_inputs
+      - id: render_27
+        if: ${{ success() && !cancelled() && steps.render_26.outputs.continue_render == 'true' }}
+        uses: ./.github/actions/park-checkpoint-unit
+        with: *park_checkpoint_inputs
+      - id: render_28
+        if: ${{ success() && !cancelled() && steps.render_27.outputs.continue_render == 'true' }}
+        uses: ./.github/actions/park-checkpoint-unit
+        with: *park_checkpoint_inputs
+      - id: render_29
+        if: ${{ success() && !cancelled() && steps.render_28.outputs.continue_render == 'true' }}
+        uses: ./.github/actions/park-checkpoint-unit
+        with: *park_checkpoint_inputs
+      - id: render_30
+        if: ${{ success() && !cancelled() && steps.render_29.outputs.continue_render == 'true' }}
+        uses: ./.github/actions/park-checkpoint-unit
+        with: *park_checkpoint_inputs
+      - id: render_31
+        if: ${{ success() && !cancelled() && steps.render_30.outputs.continue_render == 'true' }}
+        uses: ./.github/actions/park-checkpoint-unit
+        with: *park_checkpoint_inputs
+      - id: render_32
+        if: ${{ success() && !cancelled() && steps.render_31.outputs.continue_render == 'true' }}
+        uses: ./.github/actions/park-checkpoint-unit
+        with: *park_checkpoint_inputs
+      - id: final_probe
+        if: ${{ success() && !cancelled() && steps.probe.outputs.needs_synthesis == 'true' }}
+        name: Authenticate all remotely verified checkpoints before complete-only assembly
+        timeout-minutes: 15
         env:
           ADMIN_LAW_PREMIUM_SOURCE_KEY_B64: ${{ secrets.ADMIN_LAW_PREMIUM_SOURCE_KEY_B64 }}
           ADMIN_LAW_PREMIUM_MEDIA_KEY_B64: ${{ secrets.ADMIN_LAW_PREMIUM_MEDIA_KEY_B64 }}
         run: |
           umask 077
           export BORA_HOST_NETNS="$(readlink /proc/self/ns/net)"
-          sudo --preserve-env=ADMIN_LAW_PREMIUM_SOURCE_KEY_B64,ADMIN_LAW_PREMIUM_MEDIA_KEY_B64,BORA_HOST_NETNS,BORA_MODEL,OMP_NUM_THREADS,OPENBLAS_NUM_THREADS,OMP_WAIT_POLICY,GOMP_SPINCOUNT,KMP_BLOCKTIME,ORT_DISABLE_TELEMETRY,HF_HUB_DISABLE_TELEMETRY,DO_NOT_TRACK,GITHUB_REPOSITORY,GITHUB_EVENT_NAME,GITHUB_REF,GITHUB_SHA,GITHUB_WORKFLOW_REF,GITHUB_RUN_ID,GITHUB_RUN_ATTEMPT,RUNNER_TEMP \
+          sudo --preserve-env=ADMIN_LAW_PREMIUM_SOURCE_KEY_B64,ADMIN_LAW_PREMIUM_MEDIA_KEY_B64,BORA_HOST_NETNS,GITHUB_REPOSITORY,GITHUB_EVENT_NAME,GITHUB_REF,GITHUB_SHA,GITHUB_WORKFLOW_REF,GITHUB_RUN_ID,GITHUB_RUN_ATTEMPT,RUNNER_TEMP \
             unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python)" \
-            bora-production/park_sojeong_runtime.py render --lesson-id "$BORA_LESSON" \
+            bora-production/park_sojeong_runtime.py probe --lesson-id "$BORA_LESSON" \
             --plan "$RUNNER_TEMP/park-plan/public-plan.json" --resume-dir "$RUNNER_TEMP/park-resume" \
-            --output "$RUNNER_TEMP/park-cipher" --github-output "$GITHUB_OUTPUT"
-      - name: Preserve encrypted Park Sojeong checkpoints after any started render
-        if: ${{ always() && (steps.render.outcome == 'success' || steps.render.outcome == 'failure' || steps.render.outcome == 'cancelled') }}
-        timeout-minutes: 15
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: python bora-production/park_sojeong_transport.py upload --course "$BORA_COURSE" --directory "$RUNNER_TEMP/park-cipher"
+            --output "$RUNNER_TEMP/park-final-probe.json" --github-output "$GITHUB_OUTPUT"
       - id: assemble
-        if: ${{ success() && !cancelled() && (steps.probe.outputs.complete == 'true' || steps.render.outputs.complete == 'true') }}
+        if: ${{ success() && !cancelled() && (steps.probe.outputs.complete == 'true' || steps.final_probe.outputs.complete == 'true') }}
         name: Verify complete audio and seal candidate assets offline
         timeout-minutes: 10
         env:

@@ -4,11 +4,14 @@ This mode extends `.github/workflows/bora-private-yebijun.yml`; it does not add 
 workflow, secret, environment, permission, recipient or service. The old export
 job body, pinned reader checkout, FP32 conditions and original audio paths are
 preserved. Its existing repository guard also excludes the explicit Park
-delivery message domain. Existing global concurrency is unchanged.
+delivery message domain. The existing global concurrency group is retained;
+`queue: max` allows up to 100 pending runs and `cancel-in-progress: false`
+preserves the running delivery. This changes pending retention, not the number
+of running deliveries or the parent ownership/lease requirements.
 
-**Status:** implemented and validated with synthetic fixtures. No real Park
-producer or private-delivery job has been launched to validate these paths.
-The earlier adapter's CI run `46360741445` passed at preparation base commit
+**Preparation validation:** implementation tests use synthetic fixtures and do
+not dispatch a producer or private-delivery job. The earlier adapter's CI run
+`46360741445` passed at preparation base commit
 `4113960f67410538dc98aad5881861c98f234755`; that run does not establish real
 source-bank equality, protected credentials, production capacity or delivery.
 Preparation commits use the exact first line:

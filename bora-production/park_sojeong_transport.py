@@ -20,7 +20,8 @@ SCHEMAS = {'checkpoints': 'park-sojeong-checkpoint-bundle/v1',
            'candidate': 'park-sojeong-candidate-bundle/v2'}
 NAME_RE = re.compile(
     r'(?P<lesson>(?:TB|RL|DR|MS)-[0-9]{3})-r(?P<run>[1-9][0-9]{0,19})'
-    r'-a(?P<attempt>[1-9][0-9]{0,9})\.park-(?P<kind>checkpoints|candidate)\.zip')
+    r'-a(?P<attempt>[1-9][0-9]{0,9})(?:-s(?P<snapshot>[a-f0-9]{64}))?'
+    r'\.park-(?P<kind>checkpoints|candidate)\.zip')
 require = legacy.require
 TransportError = legacy.TransportError
 
@@ -35,7 +36,8 @@ def tag_for(course, kind='checkpoints'):
 def _name(name, course, kind):
     match = NAME_RE.fullmatch(name)
     require(match is not None and match['kind'] == kind
-            and match['lesson'] in legacy.course_ids(course), 'park_asset_scope')
+            and match['lesson'] in legacy.course_ids(course)
+            and (kind == 'checkpoints' or match['snapshot'] is None), 'park_asset_scope')
     return match
 
 
@@ -44,6 +46,8 @@ def _validate(path, course, kind):
     require(path.is_file() and 0 < path.stat().st_size <= legacy.MAX_BUNDLE,
             'park_bundle_file')
     match = _name(path.name, course, kind)
+    if match['snapshot'] is not None:
+        require(legacy._sha(path) == match['snapshot'], 'checkpoint_snapshot_digest')
     from park_sojeong_checkpoint import validate_bundle, validate_candidate
     report = (validate_bundle if kind == 'checkpoints' else validate_candidate)(path, course)
     require(isinstance(report, dict) and report.get('schema') == SCHEMAS[kind]
@@ -108,13 +112,45 @@ def prepare(course, backend=None):
     return dict(status='ready', course=course, tag=release['tag_name'])
 
 
-def _upload(directory, course, kind, lesson_id=None, backend=None):
+def _resume_snapshot(path, destination, course):
+    """Commit the already read-back ciphertext; never overwrite local history."""
+    target = legacy._safe(destination / path.name)
+    if target.exists():
+        _validate(target, course, 'checkpoints')
+        require(legacy._sha(target) == legacy._sha(path), 'local_resume_collision')
+        return
+    # The temporary file is on the destination filesystem so link() is atomic.
+    with tempfile.TemporaryDirectory(prefix='.park-resume-', dir=destination) as temporary:
+        pending = Path(temporary) / path.name
+        with path.open('rb') as source, pending.open('xb') as output:
+            os.chmod(pending, 0o600)
+            while block := source.read(1024 * 1024):
+                output.write(block)
+            output.flush()
+            os.fsync(output.fileno())
+        _validate(pending, course, 'checkpoints')
+        require(legacy._sha(pending) == legacy._sha(path), 'local_resume_copy_changed')
+        try:
+            os.link(pending, target)
+        except FileExistsError:
+            _validate(target, course, 'checkpoints')
+            require(legacy._sha(target) == legacy._sha(path), 'local_resume_collision')
+
+
+def _upload(directory, course, kind, lesson_id=None, backend=None, resume_dir=None):
     legacy.assert_keyless()
     tag_for(course, kind)
     if lesson_id is not None:
         legacy._lesson(lesson_id, course)
     directory = legacy._safe(directory)
     require(directory.is_dir(), 'upload_directory')
+    destination = None
+    if resume_dir is not None:
+        require(kind == 'checkpoints' and lesson_id is not None, 'resume_requires_checkpoint_lesson')
+        destination = legacy._safe(resume_dir)
+        require(destination != directory and not destination.is_relative_to(directory)
+                and not directory.is_relative_to(destination), 'resume_directory_overlap')
+        require(not destination.exists() or destination.is_dir(), 'resume_directory')
     files = sorted(directory.iterdir())
     require(all(path.is_file() and not path.is_symlink() for path in files), 'upload_files')
     if kind == 'candidate':
@@ -147,6 +183,19 @@ def _upload(directory, course, kind, lesson_id=None, backend=None):
         release = _draft(backend, course, kind, create=True)
         assets = _assets(backend, release, course, kind)
         added = sum(_put(backend, release, path, assets, course, kind) for path in snapshots)
+        if destination is not None:
+            destination.mkdir(parents=True, exist_ok=True, mode=0o700)
+            # No next unit may see this prefix until every remote byte has been
+            # read back and compared. Failed uploads leave the outbox untouched.
+            for path in snapshots:
+                _resume_snapshot(path, destination, course)
+            # A source path could have changed during a network request. Never
+            # delete replacement bytes or use them as an authenticated prefix.
+            require(all(source.is_file() and not source.is_symlink()
+                        and legacy._sha(source) == legacy._sha(snapshot)
+                        for source, snapshot in zip(files, snapshots)), 'upload_source_changed_before_resume')
+            for source in files:
+                source.unlink()
     return dict(status='candidate_stored' if kind == 'candidate' else 'uploaded',
                 course=course, uploaded=added, skipped=len(files)-added,
                 quality_approval=False, activation=False)
@@ -154,6 +203,11 @@ def _upload(directory, course, kind, lesson_id=None, backend=None):
 
 def upload_directory(directory, course, backend=None):
     return _upload(directory, course, 'checkpoints', backend=backend)
+
+
+def upload_and_resume(directory, course, lesson_id, resume_dir, backend=None):
+    return _upload(directory, course, 'checkpoints', lesson_id=lesson_id,
+                   backend=backend, resume_dir=resume_dir)
 
 
 def upload_candidate(directory, course, lesson_id, backend=None):
@@ -212,6 +266,8 @@ def main(argv=None):
     upload_parser = commands.add_parser('upload')
     upload_parser.add_argument('--course', required=True, choices=tuple(legacy.COURSES))
     upload_parser.add_argument('--directory', type=Path, required=True)
+    upload_parser.add_argument('--lesson')
+    upload_parser.add_argument('--resume-out', type=Path)
     candidate_parser = commands.add_parser('candidate')
     candidate_parser.add_argument('--course', required=True, choices=tuple(legacy.COURSES))
     candidate_parser.add_argument('--lesson', required=True)
@@ -222,7 +278,9 @@ def main(argv=None):
     elif args.command == 'download':
         report = download_lesson(args.lesson, args.out, args.course)
     elif args.command == 'upload':
-        report = upload_directory(args.directory, args.course)
+        require((args.lesson is None) == (args.resume_out is None), 'resume_requires_checkpoint_lesson')
+        report = (upload_directory(args.directory, args.course) if args.resume_out is None else
+                  upload_and_resume(args.directory, args.course, args.lesson, args.resume_out))
     else:
         report = upload_candidate(args.directory, args.course, args.lesson)
     print(json.dumps(report, sort_keys=True))

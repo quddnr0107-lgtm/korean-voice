@@ -171,11 +171,18 @@ def open_checkpoint(key, envelope, binding):
 
 def _zip(path, schema, suffix, course):
     path = Path(path)
-    match = re.fullmatch(r'((?:TB|RL|DR|MS)-[0-9]{3})-r([1-9][0-9]{0,19})-a([1-9][0-9]{0,9})\.' + suffix + r'\.zip', path.name)
+    # Only checkpoint snapshots may carry a content address. The actual Actions
+    # run/attempt stay unchanged across bounded units; candidate names stay v2.
+    snapshot = r'(?:-s([a-f0-9]{64}))?' if suffix == 'park-checkpoints' else ''
+    match = re.fullmatch(r'((?:TB|RL|DR|MS)-[0-9]{3})-r([1-9][0-9]{0,19})-a([1-9][0-9]{0,9})'
+                        + snapshot + r'\.' + suffix + r'\.zip', path.name)
     require(match is not None and match[1].startswith(course + '-') and path.is_file()
             and not path.is_symlink() and 0 < path.stat().st_size <= MAX_BUNDLE, 'park_bundle_path')
     require(not any(parent.is_symlink() for parent in path.parents), 'park_bundle_parent_symlink')
-    bundle = canonical_archive(path.read_bytes(), MAX_BUNDLE)
+    raw = path.read_bytes()
+    if suffix == 'park-checkpoints' and match[4] is not None:
+        require(sha(raw) == match[4], 'checkpoint_snapshot_digest')
+    bundle = canonical_archive(raw, MAX_BUNDLE)
     try:
         names = bundle.namelist()
         require('report.json' in names and len(names) == len(set(names))
@@ -241,6 +248,25 @@ def write_bundle(path, binding, run, attempt, records, completed, total):
     atomic(path, raw)
     validate_bundle(path, binding['lesson_id'][:2])
     return report
+
+
+def freeze_bundle(path):
+    """Give a stopped unit's exact ciphertext its own immutable remote name."""
+    path = Path(path)
+    match = re.fullmatch(r'((?:TB|RL|DR|MS)-[0-9]{3})-r([1-9][0-9]{0,19})-a([1-9][0-9]{0,9})'
+                        r'\.park-checkpoints\.zip', path.name)
+    require(match is not None, 'checkpoint_snapshot_source_name')
+    validate_bundle(path, match[1][:2])
+    raw = path.read_bytes()
+    target = path.with_name(f'{match[1]}-r{match[2]}-a{match[3]}-s{sha(raw)}.park-checkpoints.zip')
+    require(not target.exists() or (target.is_file() and not target.is_symlink()
+            and target.read_bytes() == raw), 'checkpoint_snapshot_collision')
+    if not target.exists():
+        atomic(target, raw)
+    validate_bundle(target, match[1][:2])
+    require(path.read_bytes() == raw, 'checkpoint_changed_while_freezing')
+    path.unlink()
+    return target
 
 
 def restore(paths, key, plan, directory):

@@ -5,7 +5,10 @@ on:
     paths: [.github/workflows/bora-private-yebijun.yml, bora-production/private-final15-ready.json, bora-production/park-sojeong-delivery-request.json]
 permissions:
   contents: read
-concurrency: bora-private-yebijun
+concurrency:
+  group: bora-private-yebijun
+  cancel-in-progress: false
+  queue: max
 jobs:
   export:
     # GitHub requires push access to read a draft release. Source calls remain GET-only.

@@ -54,12 +54,13 @@ class ParkDeliveryWorkflowTests(unittest.TestCase):
 
     def test_existing_environment_permissions_and_global_concurrency_remain(self):
         prefix=self.workflow.split('jobs:\n',1)[0]
-        self.assertIn('permissions:\n  contents: read\nconcurrency: bora-private-yebijun\n',prefix)
+        self.assertIn('permissions:\n  contents: read\nconcurrency:\n  group: bora-private-yebijun\n'
+                      '  cancel-in-progress: false\n  queue: max\n',prefix)
         for block in (self.old,self.park):
             self.assertIn('    permissions:\n      contents: write\n',block)
             self.assertIn('    environment: admin-law-premium-production\n',block)
         self.assertNotIn('workflow_dispatch',self.workflow)
-        self.assertNotIn('cancel-in-progress',self.workflow)
+        self.assertNotIn('cancel-in-progress: true',self.workflow)
 
     def test_new_request_path_is_explicit_and_ack_paths_do_not_trigger(self):
         prefix=self.workflow.split('jobs:\n',1)[0]

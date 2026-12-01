@@ -142,13 +142,16 @@ class ProductionWorkflowBoundaryTests(unittest.TestCase):
         cls.text = (Path(__file__).resolve().parents[1]/'.github/workflows/bora-fp32-production.yml').read_text()
         cls.park = cls.text.split('\n  park_sojeong:\n', 1)[1]
         cls.steps = re.split(r'(?m)^      - ', cls.park)[1:]
+        cls.unit = (Path(__file__).resolve().parents[1]/'.github/actions/park-checkpoint-unit/action.yml').read_text()
+        cls.unit_steps = re.split(r'(?m)^    - ', cls.unit)[1:]
 
     def step(self, identifier):
         return next(step for step in self.steps if step.startswith('id: '+identifier+'\n'))
 
-    def test_existing_trigger_permissions_and_concurrency_are_byte_exact(self):
+    def test_trigger_permissions_and_concurrency_group_remain_with_durable_pending_queue(self):
         prefix = self.text.split('jobs:\n', 1)[0]
-        self.assertEqual(hashlib.sha256(prefix.encode()).hexdigest(),
+        self.assertEqual(prefix.count('  queue: max\n'), 1)
+        self.assertEqual(hashlib.sha256(prefix.replace('  queue: max\n', '', 1).encode()).hexdigest(),
                          '45b64d33be9aa2653b833b7f2b145985353b2b32a908ed61628c630bcc423905')
 
     def test_legacy_five_jobs_change_only_the_routing_guard(self):
@@ -182,15 +185,39 @@ class ProductionWorkflowBoundaryTests(unittest.TestCase):
         self.assertNotIn('continue-on-error', self.park)
 
     def test_keys_are_only_present_in_offline_bound_steps(self):
-        protected = [s for s in self.steps if 'secrets.' in s]
+        protected = [s for s in self.steps if 'secrets.' in s and 'uses:' not in s]
         self.assertEqual([s.splitlines()[0] for s in protected],
-                         ['id: plan', 'id: probe', 'id: render', 'id: assemble'])
-        for step in protected:
+                         ['id: plan', 'id: probe', 'id: final_probe', 'id: assemble'])
+        unit_render, unit_upload = self.unit_steps
+        for step in protected + [unit_render]:
             self.assertIn('unshare --net --setgid "$(id -g)" --setuid "$(id -u)"', step)
             self.assertIn('umask 077', step)
             self.assertIn('GITHUB_SHA', step)
             self.assertNotIn('GITHUB_TOKEN', step)
         self.assertNotIn('ADMIN_LAW_PREMIUM_MEDIA_KEY_B64', self.step('plan'))
+        self.assertIn('ADMIN_LAW_PREMIUM_SOURCE_KEY_B64: ${{ inputs.source-key }}', unit_render)
+        self.assertIn('ADMIN_LAW_PREMIUM_MEDIA_KEY_B64: ${{ inputs.media-key }}', unit_render)
+        self.assertIn('GITHUB_TOKEN: ${{ inputs.github-token }}', unit_upload)
+        self.assertNotIn('inputs.source-key', unit_upload)
+        self.assertNotIn('inputs.media-key', unit_upload)
+        self.assertNotIn('continue-on-error', self.unit)
+
+    def test_units_are_sequential_in_the_same_job_and_share_one_clock(self):
+        units = [step for step in self.steps if 'uses: ./.github/actions/park-checkpoint-unit\n' in step]
+        self.assertEqual(len(units), 32)
+        self.assertIn("if: steps.probe.outputs.needs_synthesis == 'true'", units[0])
+        self.assertIn('with: &park_checkpoint_inputs', units[0])
+        self.assertEqual(re.findall(r'secrets\.([A-Z0-9_]+)', units[0]),
+                         ['ADMIN_LAW_PREMIUM_SOURCE_KEY_B64', 'ADMIN_LAW_PREMIUM_MEDIA_KEY_B64'])
+        for index, step in enumerate(units[1:], 2):
+            previous = 'render' if index == 2 else f'render_{index-1:02d}'
+            self.assertTrue(step.startswith(f'id: render_{index:02d}\n'))
+            self.assertIn("success() && !cancelled() && steps."+previous+".outputs.continue_render == 'true'", step)
+            self.assertIn('with: *park_checkpoint_inputs', step)
+        self.assertIn('--limit-chunks 4 --session "$RUNNER_TEMP/park-render-session.json"', self.unit)
+        self.assertNotIn('strategy:', self.park)
+        self.assertNotIn('workflow_dispatch', self.park)
+        self.assertNotIn('request.json', self.unit)
 
     def test_complete_checkpoint_skips_all_model_steps(self):
         for step in self.steps:
@@ -199,15 +226,18 @@ class ProductionWorkflowBoundaryTests(unittest.TestCase):
                                                    'park_sojeong_runtime.py render')):
                 self.assertIn("if: steps.probe.outputs.needs_synthesis == 'true'", step)
         assembly = self.step('assemble')
-        self.assertIn("steps.probe.outputs.complete == 'true' || steps.render.outputs.complete == 'true'", assembly)
+        self.assertIn("steps.probe.outputs.complete == 'true' || steps.final_probe.outputs.complete == 'true'", assembly)
+        self.assertIn('park_sojeong_runtime.py probe ', self.step('final_probe'))
+        self.assertIn("success() && !cancelled() && steps.probe.outputs.needs_synthesis == 'true'", self.step('final_probe'))
         self.assertIn('--new-checkpoint-dir "$RUNNER_TEMP/park-cipher"', assembly)
 
     def test_upload_survives_failed_render_but_never_activates_or_uses_fp32_transport(self):
-        upload = next(s for s in self.steps if 'park_sojeong_transport.py upload ' in s)
+        upload = next(s for s in self.unit_steps if 'park_sojeong_transport.py upload ' in s)
         self.assertIn('always()', upload)
         self.assertIn("steps.render.outcome == 'failure'", upload)
         self.assertIn("steps.render.outcome == 'cancelled'", upload)
         self.assertNotIn("steps.render.outcome != 'skipped'", upload)
+        self.assertIn('--resume-out "$RUNNER_TEMP/park-resume"', upload)
         self.assertNotIn('bora-production/transport.py ', self.park)
         self.assertNotIn('bora-production/runtime.py ', self.park)
         self.assertNotRegex(self.park, r'\b(publish|activate)\b')
