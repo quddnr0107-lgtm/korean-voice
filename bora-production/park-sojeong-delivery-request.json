@@ -1,1 +1,46 @@
-{"candidate":{"asset_id":812792901,"bytes":94909559,"name":"MS-157-r46419610452-a1.park-candidate.zip","release_id":463408363,"release_tag":"park-sojeong-48k-20261130-v1-ms-candidates","sha256":"099c3924d946ce0c7cdcdc00eae42b8b3d28b09d40d91f098a68dc1d157d6a25"},"execution_profile":"park_sojeong_private_delivery","expected_mp3_sha256":"5ff13df55264d22f991b98d15dd80cc6061606c7ff7a741f3dd765cf1a842675","expected_script_sha256":"af014cbdc3452dfa6e94200681ad34618e3eab0e7dcd1756fd412f9b8929470d","expected_source_revision_id":"sha256:24b0b6c4cc766dbb0d317e07d799badea955bbd00a02e805403761b6fd2b875a","expected_wav_sha256":"c8f7fab802bef328c487c0a42cb9a850aa51ed76c123bb93b5ec102ca45367ec","lesson_id":"MS-157","migration_id":"exam80-park-sojeong-48k-20261130-v1","owner_binding_sha256":"519285fb61732423d754914eccfdd3cb76ce85441010194e109098570a5454a6","producer":{"owner_binding_sha256":"7bd0a2e868919685cc44947e02dea9ebe45b2f7b0818476e7ca5b3fed496e852","request_commit":"558e8c6a9fc309e2d2c475c88b8caca99c93ad45","request_sha256":"28d0ff3b40d1ce9ab2b3bea65ef2d4b7360de48dd2dd92272ec42382fe9fc56a","run_attempt":"1","run_id":"46419610452","worker_key":"W06"},"producer_request":{"campaign_sha256":"811eeb894fc0097e6e61377dc3546f73d32ff896ab9bc98de57a3c5b9bcdf0ea","execution_profile":"park_sojeong","expected_script_sha256":"af014cbdc3452dfa6e94200681ad34618e3eab0e7dcd1756fd412f9b8929470d","lesson_id":"MS-157","migration_id":"exam80-park-sojeong-48k-20261130-v1","owner_binding_sha256":"7bd0a2e868919685cc44947e02dea9ebe45b2f7b0818476e7ca5b3fed496e852","recipe_sha256":"dfeb78ca125c187587e627175b83861fe16fb1337f37bd40f03c2f1e6ae3c9f4","request_id":"w06-ms157-existing-route-20261130t122951696292z","schema":"park-sojeong-request/v1","voice_profile_commit":"6ed950d0201d0208f3d4e85d73064434ff22c92b","voice_profile_id":"park-sojeong","worker_key":"W06"},"recipe_sha256":"dfeb78ca125c187587e627175b83861fe16fb1337f37bd40f03c2f1e6ae3c9f4","request_id":"w06-park-ms157-private-delivery-20261130t133719347260z","schema":"park-sojeong-delivery-request/v1","voice_profile_commit":"6ed950d0201d0208f3d4e85d73064434ff22c92b","voice_profile_id":"park-sojeong","worker_key":"W06"}
+{
+  "schema": "park-sojeong-delivery-request/v1",
+  "execution_profile": "park_sojeong_private_delivery",
+  "migration_id": "exam80-park-sojeong-48k-20261130-v1",
+  "voice_profile_id": "park-sojeong",
+  "voice_profile_commit": "6ed950d0201d0208f3d4e85d73064434ff22c92b",
+  "recipe_sha256": "7d8d10aa911ffe5699bfc121c75c3793dc7592c005848ef7e0480abd80aa6d26",
+  "request_id": "w07-dr043-private-delivery-20261201t045310970153z",
+  "worker_key": "W07",
+  "owner_binding_sha256": "d45bf10db5c9d5c5d66a858f4834a853377fdcd8f94c7c46762ebe12ab7869f6",
+  "lesson_id": "DR-043",
+  "expected_script_sha256": "7685f0f129f848bc69435c44b3b184880f330268ba41ad2d89c2c20a41ee7634",
+  "producer": {
+    "run_id": "46569544988",
+    "run_attempt": "1",
+    "request_commit": "7ba2871b3501a1547e45e4c51f6a9d67b6149914",
+    "request_sha256": "1f610f6376f3d5aa482e60b4bf37340a6be2aba6a9647d59ba9f86b649dca668",
+    "worker_key": "W07",
+    "owner_binding_sha256": "88f30f5c20b041b607dcf9d4de52eecc496863243412564d64d6530a3eee1d7e"
+  },
+  "candidate": {
+    "release_tag": "park-sojeong-48k-20261130-v1-dr-candidates",
+    "release_id": 464280208,
+    "asset_id": 815761635,
+    "name": "DR-043-r46569544988-a1.park-candidate.zip",
+    "bytes": 83576712,
+    "sha256": "70ac55bb7baefced5e2f6f8178f37985ef61a7ca188c5e2d446c73dc53e7582e"
+  },
+  "expected_source_revision_id": "sha256:85224f29c6c9df9b94faf4f4ec18c3c57646c53d6ac78c7f511cdb5eb7d4ad13",
+  "expected_wav_sha256": "9bb0ecdb99642af2db6853dc69f2128731891d35e39c11584fe27781a3f7610c",
+  "expected_mp3_sha256": "d88ab88bd81c50723e4e8ab91afcf4e05d45a485e8d4fc760ca41579f88849ca",
+  "producer_request": {
+    "schema": "park-sojeong-request/v1",
+    "execution_profile": "park_sojeong",
+    "migration_id": "exam80-park-sojeong-48k-20261130-v1",
+    "voice_profile_id": "park-sojeong",
+    "voice_profile_commit": "6ed950d0201d0208f3d4e85d73064434ff22c92b",
+    "recipe_sha256": "7d8d10aa911ffe5699bfc121c75c3793dc7592c005848ef7e0480abd80aa6d26",
+    "campaign_sha256": "84711bc874a61bb223e437dfe464ba693a504a7abab8ab61c53d100c1b74c93e",
+    "request_id": "w07-dr043-source-fixed-20261201t033154902481z",
+    "lesson_id": "DR-043",
+    "expected_script_sha256": "7685f0f129f848bc69435c44b3b184880f330268ba41ad2d89c2c20a41ee7634",
+    "worker_key": "W07",
+    "owner_binding_sha256": "88f30f5c20b041b607dcf9d4de52eecc496863243412564d64d6530a3eee1d7e"
+  }
+}
