@@ -6,9 +6,9 @@
   "voice_profile_commit": "6ed950d0201d0208f3d4e85d73064434ff22c92b",
   "recipe_sha256": "dfeb78ca125c187587e627175b83861fe16fb1337f37bd40f03c2f1e6ae3c9f4",
   "campaign_sha256": "811eeb894fc0097e6e61377dc3546f73d32ff896ab9bc98de57a3c5b9bcdf0ea",
-  "request_id": "w06-ms157-existing-route-20261130t122951696292z",
-  "lesson_id": "MS-157",
-  "expected_script_sha256": "af014cbdc3452dfa6e94200681ad34618e3eab0e7dcd1756fd412f9b8929470d",
-  "worker_key": "W06",
-  "owner_binding_sha256": "7bd0a2e868919685cc44947e02dea9ebe45b2f7b0818476e7ca5b3fed496e852"
+  "request_id": "w07-dr043-protected-20261201t025515106585z",
+  "lesson_id": "DR-043",
+  "expected_script_sha256": "7685f0f129f848bc69435c44b3b184880f330268ba41ad2d89c2c20a41ee7634",
+  "worker_key": "W07",
+  "owner_binding_sha256": "5b2918715918a229ec2eb4c40934627d70d79c57e81c6fed66b396b8b072e8aa"
 }
