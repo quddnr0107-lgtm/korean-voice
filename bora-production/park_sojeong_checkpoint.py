@@ -12,7 +12,7 @@ import zipfile
 
 import lecture_crypto as crypto
 from park_sojeong_contract import (HERE, HASH, MIGRATION, PROFILE_COMMIT, RECIPE_SHA256,
-                                   atomic, enc, identity, read, require, sha, voice)
+                                   atomic, enc, execution_campaign, identity, read, require, sha, voice)
 
 KEY_ID = 'integrated-lectures-media-v1'
 MAX_RECORD = 64 * 1024 * 1024
@@ -93,15 +93,16 @@ def make_binding(plan):
     return {**voice().identity(plan), 'execution_recipe_sha256': RECIPE_SHA256}
 
 
-def validate_binding(binding):
+def validate_binding(binding, *, historical_delivery=False):
     recipe = read(HERE / 'park-sojeong-recipe.json')
     require(identity(recipe) == RECIPE_SHA256, 'park_recipe_changed')
     require(isinstance(binding, dict) and set(binding) == BINDING_KEYS, 'checkpoint_binding_fields')
     require(all(isinstance(binding[k], str) and HASH.fullmatch(binding[k]) for k in HASH_KEYS), 'checkpoint_hash')
     crypto.namespace_for(binding['lesson_id'])
+    execution_campaign(binding['execution_recipe_sha256'], binding['lesson_id'],
+                       binding['script_sha256'], historical_delivery=historical_delivery)
     require(binding['migration_id'] == MIGRATION and binding['voice_profile_id'] == 'park-sojeong'
             and binding['voice_profile_commit'] == PROFILE_COMMIT
-            and binding['execution_recipe_sha256'] == RECIPE_SHA256
             and binding['recipe_sha256'] == recipe['voice_recipe_sha256']
             and binding['profile_sha256'] == recipe['frozen_files']['park-sojeong-profile.json']
             and binding['renderer_sha256'] == recipe['frozen_files']['synthesize_park_sojeong.py']
@@ -169,7 +170,7 @@ def open_checkpoint(key, envelope, binding):
     return meta['content'], wav
 
 
-def _zip(path, schema, suffix, course):
+def _zip(path, schema, suffix, course, *, historical_delivery=False):
     path = Path(path)
     # Only checkpoint snapshots may carry a content address. The actual Actions
     # run/attempt stay unchanged across bounded units; candidate names stay v2.
@@ -193,7 +194,7 @@ def _zip(path, schema, suffix, course):
         require(report.get('schema') == schema and report.get('lesson_id') == match[1]
                 and report.get('run_id') == match[2] and report.get('run_attempt') == match[3]
                 and report.get('quality_approval') is False and report.get('activation') is False, 'park_report_scope')
-        validate_binding(report['binding'])
+        validate_binding(report['binding'], historical_delivery=historical_delivery)
         require(report['binding']['lesson_id'] == report['lesson_id'], 'park_report_lesson')
         records = report.get('records')
         require(isinstance(records, list) and len(records) == len(names) - 1
@@ -428,8 +429,9 @@ def _validate_candidate_contents(bundle, report):
     return report
 
 
-def validate_candidate(path, course):
-    bundle, report = _zip(path, CANDIDATE_SCHEMA, 'park-candidate', course)
+def validate_candidate(path, course, *, historical_delivery=False):
+    bundle, report = _zip(path, CANDIDATE_SCHEMA, 'park-candidate', course,
+                          historical_delivery=historical_delivery)
     with bundle:
         return _validate_candidate_contents(bundle, report)
 
@@ -492,9 +494,11 @@ def _check_generation(generation, plan, report, plain, frozen):
     return generation
 
 
-def open_candidate(path, key, plan=None, destination=None, expected=None):
+def open_candidate(path, key, plan=None, destination=None, expected=None, *, historical_delivery=False):
     """Authenticate the current plan and actual audio before exposing any bytes."""
     frozen = voice()
+    require(not historical_delivery or (plan is None and expected is not None),
+            'historical_delivery_external_expectation_required')
     require(plan is not None or expected is not None, 'candidate_external_expectation_required')
     if expected is not None:
         validate_expected(expected)
@@ -503,7 +507,8 @@ def open_candidate(path, key, plan=None, destination=None, expected=None):
         frozen.validate_plan(plan, plan['source_text'].encode('utf-8'))
         frozen.require_renderable(plan)
     lesson = plan['lesson_id'] if plan is not None else expected['lesson_id']
-    bundle, report = _zip(path, CANDIDATE_SCHEMA, 'park-candidate', lesson[:2])
+    bundle, report = _zip(path, CANDIDATE_SCHEMA, 'park-candidate', lesson[:2],
+                          historical_delivery=historical_delivery)
     with bundle:
         _validate_candidate_contents(bundle, report)
         require(report['lesson_id'] == lesson, 'candidate_expected_lesson')
@@ -531,7 +536,9 @@ def open_candidate(path, key, plan=None, destination=None, expected=None):
     require(plan is None or plan == embedded, 'candidate_embedded_plan_changed')
     plan = embedded
     expected_binding = make_binding(plan)
-    validate_binding(expected_binding)
+    if historical_delivery:
+        expected_binding['execution_recipe_sha256'] = report['binding']['execution_recipe_sha256']
+    validate_binding(expected_binding, historical_delivery=historical_delivery)
     require(report['binding'] == expected_binding, 'candidate_expected_binding')
     generation = private['generation']
     _check_generation(generation, plan, report, plain, frozen)

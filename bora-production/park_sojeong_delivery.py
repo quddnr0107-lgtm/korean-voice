@@ -35,9 +35,8 @@ require = c.require
 
 def validate_request(request):
     fixed = {'schema': 'park-sojeong-delivery-request/v1', 'execution_profile': 'park_sojeong_private_delivery',
-             'migration_id': c.MIGRATION, 'voice_profile_id': 'park-sojeong', 'voice_profile_commit': c.PROFILE_COMMIT,
-             'recipe_sha256': c.RECIPE_SHA256}
-    fields = set(fixed) | {'request_id', 'worker_key', 'owner_binding_sha256', 'lesson_id',
+             'migration_id': c.MIGRATION, 'voice_profile_id': 'park-sojeong', 'voice_profile_commit': c.PROFILE_COMMIT}
+    fields = set(fixed) | {'recipe_sha256', 'request_id', 'worker_key', 'owner_binding_sha256', 'lesson_id',
                           'expected_script_sha256', 'expected_wav_sha256', 'expected_mp3_sha256',
                           'expected_source_revision_id', 'producer', 'producer_request', 'candidate'}
     require(isinstance(request, dict) and set(request) == fields
@@ -46,7 +45,8 @@ def validate_request(request):
             and request['worker_key'] in ('W06', 'W07'), 'delivery_current_worker')
     for name in ('owner_binding_sha256', 'expected_script_sha256', 'expected_wav_sha256', 'expected_mp3_sha256'):
         require(isinstance(request[name], str) and c.HASH.fullmatch(request[name]), 'delivery_expected_hash')
-    original = c.validate_request(request['producer_request'])
+    original = c.validate_request(request['producer_request'], historical_delivery=True)
+    require(request['recipe_sha256'] == original['recipe_sha256'], 'delivery_execution_recipe_changed')
     require(request['lesson_id'] == original['lesson_id']
             and request['expected_script_sha256'] == original['expected_script_sha256'], 'delivery_original_source_changed')
     producer = request['producer']
@@ -74,7 +74,7 @@ def validate_request(request):
 def configuration(path=REQUEST):
     request = validate_request(c.read(path, cap=65536))
     # Reuse exact campaign/frozen-file admission without reading its source key.
-    c.configuration(request=request['producer_request'])
+    c.configuration(request=request['producer_request'], historical_delivery=True)
     return request
 
 
@@ -171,7 +171,7 @@ def verify_producer_provider(request, backend):
     raw = base64.b64decode(''.join(response['content'].split()), validate=True)
     require(len(raw) <= 65536 and hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == response.get('sha'),
             'delivery_original_request_blob')
-    original = c.validate_request(c.parse(raw))
+    original = c.validate_request(c.parse(raw), historical_delivery=True)
     require(original == request['producer_request'] and c.identity(original) == producer['request_sha256'],
             'delivery_original_request_changed')
 
@@ -182,9 +182,10 @@ def verify_public_candidate(path, request):
     require(path.is_file() and not path.is_symlink() and path.name == request['candidate']['name']
             and path.stat().st_size == request['candidate']['bytes']
             and c.sha(path.read_bytes()) == request['candidate']['sha256'], 'delivery_candidate_bytes')
-    report = k.validate_candidate(path, request['lesson_id'][:2])
+    report = k.validate_candidate(path, request['lesson_id'][:2], historical_delivery=True)
     expected = expected_candidate(request)
-    require(report['lesson_id'] == expected['lesson_id'] and report['producer'] == expected['producer']
+    require(report['binding']['execution_recipe_sha256'] == request['producer_request']['recipe_sha256']
+            and report['lesson_id'] == expected['lesson_id'] and report['producer'] == expected['producer']
             and report['binding']['script_sha256'] == expected['script_sha256']
             and report['manifest']['source_revision_id'] == expected['source_revision_id']
             and report['manifest']['wav_sha256'] == expected['wav_sha256']
@@ -262,7 +263,8 @@ def recover(args):
         c.atomic(snapshot, source.read_bytes())
         verify_public_candidate(snapshot, request)
         destination = temporary / 'verified'
-        generation = k.open_candidate(snapshot, key, expected=expected_candidate(request), destination=destination)
+        generation = k.open_candidate(snapshot, key, expected=expected_candidate(request), destination=destination,
+                                      historical_delivery=True)
         c.atomic(destination / 'provenance.json', c.enc(provenance(request)))
         require({p.name for p in destination.iterdir()} == {'audio.wav', 'audio.mp3', 'manifest.json', 'provenance.json'},
                 'delivery_verified_inventory')
@@ -288,8 +290,8 @@ def verified_plain_files(directory, request):
     manifest = c.read(directory / 'manifest.json', cap=8 * 1024 * 1024)
     import park_sojeong_checkpoint as k
     binding = {**{name: manifest.get(name) for name in k.BINDING_KEYS - {'execution_recipe_sha256'}},
-               'execution_recipe_sha256': c.RECIPE_SHA256}
-    k.validate_binding(binding)
+               'execution_recipe_sha256': request['producer_request']['recipe_sha256']}
+    k.validate_binding(binding, historical_delivery=True)
     require(manifest.get('schema') == 'production303-voice-generation-manifest/v1'
             and manifest.get('lesson_id') == request['lesson_id'] and manifest.get('script_sha256') == request['expected_script_sha256']
             and manifest.get('voice_profile_id') == 'park-sojeong' and manifest.get('voice_profile_commit') == c.PROFILE_COMMIT

@@ -14,8 +14,22 @@ import park_sojeong_contract as c
 ROOT = c.HERE.parent
 BASE_CAMPAIGN_SHA = "60e9763ab344e8a59264ec634a47ee60321667bc426108100f2973a04cfdca76"
 OLD_ADAPTER_RECIPE_SHA = "d8c4b688a08a8af8fb09e8202d008f43da10abc222ee19f3bf8bfccaa551a945"
+MS157_CAMPAIGN_SHA = "811eeb894fc0097e6e61377dc3546f73d32ff896ab9bc98de57a3c5b9bcdf0ea"
+MS157_RECIPE_SHA = "dfeb78ca125c187587e627175b83861fe16fb1337f37bd40f03c2f1e6ae3c9f4"
+DR043_SOURCE_NAME = "DR-043.source-7685f0f129f848bc69435c44b3b184880f330268ba41ad2d89c2c20a41ee7634.sealed.json"
 SOURCE_NAME = "MS-157.source-af014cbdc3452dfa6e94200681ad34618e3eab0e7dcd1756fd412f9b8929470d.sealed.json"
 PRESERVED_BLOBS = {
+    "bora-production/park-source-campaigns/811eeb894fc0097e6e61377dc3546f73d32ff896ab9bc98de57a3c5b9bcdf0ea.json": "9f5775c0f41c2dc26f3d6b1a3760c78d5f51956f",
+    "lecture-military-b/inputs/MS-157.source-af014cbdc3452dfa6e94200681ad34618e3eab0e7dcd1756fd412f9b8929470d.sealed.json": "4684a10b11763a9d5b3e11e859da838f76c37f42",
+    "lecture-premium/inputs/DR-043.sealed.json": "dbdeef74ec07c502a98a24570401d4d30997e952",
+    "lecture-premium/queue.json": "2e7960986a6b1d3c3fc45d07314bc6eba899c9a9",
+    "lecture-premium/CODE_SHA256.txt": "7d1611209ba553afde12efae4849c1f2d7d93d16",
+    "lecture-premium/recipe.json": "9b4f814986732c301d9859ec3e8651de020c13b8",
+    "bora-production/lecture_crypto.py": "1ca4d6da5b9272b3f5fae171d533bc2447716b7d",
+    "bora-production/receiver-public.json": "0b1adeeec635952f6052cf3f63217a4c09a1b5cd",
+    "bora-production/receiver-wrapped.json": "8f3a3c501adc67bb3daa59f734579bea047279c6",
+    ".github/workflows/bora-fp32-production.yml": "839f07dcc5dfbe2f3a0f208ac6a428147fb955ae",
+    ".github/workflows/bora-private-yebijun.yml": "b6a75a805c40d3840b1f34d7d980985ac58b205f",
     "bora-production/campaign.json": "eb68a4ce93c4b39844c0f637fd4cafe717e252b5",
     "lecture-military-b/inputs/MS-157.sealed.json": "d9604f2f68c71679bf5dfafb281891bfd3de54ab",
     "lecture-military-b/queue.json": "8d05c594cdc6a8314f311c3a43d03471c568ec7a",
@@ -56,12 +70,10 @@ class SourceSnapshotTests(unittest.TestCase):
                 self.assertEqual(blob, expected)
 
     def test_snapshot_changes_only_ms157_source_pointer(self):
-        recipe, snapshot, _ = c.configuration(request=request())
+        snapshot = c.read(c.HERE / "park-source-campaigns" / (MS157_CAMPAIGN_SHA + ".json"))
         baseline = c.read(c.HERE / "campaign.json")
         self.assertEqual(c.identity(baseline), BASE_CAMPAIGN_SHA)
-        self.assertEqual(Path(c.CAMPAIGN_PATH).parts, ("park-source-campaigns", c.CAMPAIGN_SHA256 + ".json"))
-        self.assertEqual(c.identity(snapshot), c.CAMPAIGN_SHA256)
-        self.assertEqual(recipe["source_bank_campaign_sha256"], c.CAMPAIGN_SHA256)
+        self.assertEqual(c.identity(snapshot), MS157_CAMPAIGN_SHA)
         self.assertEqual(len(snapshot["inputs"]), 303)
         old = next(row for row in baseline["inputs"] if row["id"] == "MS-157")
         new = next(row for row in snapshot["inputs"] if row["id"] == "MS-157")
@@ -79,6 +91,31 @@ class SourceSnapshotTests(unittest.TestCase):
         self.assertEqual(envelope["record"]["header"]["receiver"], crypto.PINNED_PUBLIC)
         self.assertEqual(envelope["record"]["header"]["namespace"], crypto.namespace_for("MS-157"))
         self.assertEqual(envelope["record"]["header"]["lesson_id"], "MS-157")
+
+    def test_latest_snapshot_changes_only_dr043_source_pointer(self):
+        recipe, snapshot, _ = c.configuration(request=request())
+        previous = c.read(c.HERE / "park-source-campaigns" / (MS157_CAMPAIGN_SHA + ".json"))
+        self.assertEqual(c.identity(previous), MS157_CAMPAIGN_SHA)
+        self.assertEqual(Path(c.CAMPAIGN_PATH).parts, ("park-source-campaigns", c.CAMPAIGN_SHA256 + ".json"))
+        self.assertEqual(c.identity(snapshot), c.CAMPAIGN_SHA256)
+        self.assertEqual(recipe["source_bank_campaign_sha256"], c.CAMPAIGN_SHA256)
+        self.assertEqual(len(snapshot["inputs"]), 303)
+        old = next(row for row in previous["inputs"] if row["id"] == "DR-043")
+        new = next(row for row in snapshot["inputs"] if row["id"] == "DR-043")
+        self.assertEqual(new["source_directory"], old["source_directory"])
+        self.assertEqual(new["file"], DR043_SOURCE_NAME)
+        self.assertEqual(set(new), set(old))
+        restored = copy.deepcopy(snapshot)
+        restored["inputs"] = [copy.deepcopy(old) if row["id"] == "DR-043" else row for row in restored["inputs"]]
+        self.assertEqual(restored, previous)
+        envelope = c.read(ROOT / new["source_directory"] / "inputs" / new["file"])
+        cipher = base64.b64decode(envelope["cipher_b64"], validate=True)
+        self.assertNotEqual(new["cipher_sha256"], old["cipher_sha256"])
+        self.assertEqual(c.sha(cipher), new["cipher_sha256"])
+        self.assertEqual(envelope["record"]["cipher_sha256"], new["cipher_sha256"])
+        self.assertEqual(envelope["record"]["header"]["receiver"], crypto.PINNED_PUBLIC)
+        self.assertEqual(envelope["record"]["header"]["namespace"], crypto.namespace_for("DR-043"))
+        self.assertEqual(envelope["record"]["header"]["lesson_id"], "DR-043")
 
     def test_missing_snapshot_does_not_fall_back_to_shared_campaign(self):
         root = self.temporary_root(include_snapshot=False)
@@ -102,7 +139,9 @@ class SourceSnapshotTests(unittest.TestCase):
 
     def test_stale_campaign_or_adapter_recipe_pin_is_rejected(self):
         for key, old in (("campaign_sha256", BASE_CAMPAIGN_SHA),
-                         ("recipe_sha256", OLD_ADAPTER_RECIPE_SHA)):
+                         ("recipe_sha256", OLD_ADAPTER_RECIPE_SHA),
+                         ("campaign_sha256", MS157_CAMPAIGN_SHA),
+                         ("recipe_sha256", MS157_RECIPE_SHA)):
             value = request()
             value[key] = old
             with self.subTest(key=key), self.assertRaisesRegex(ValueError, "park_request_pins"):
