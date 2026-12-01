@@ -1,0 +1,14 @@
+{
+  "schema": "park-sojeong-parent-launch-ack/v1",
+  "request_sha256": "84945dcdca1a7f68a89a175d8409cee1015b4d769322ab008c44f5a9145b97bc",
+  "run_id": "46565567432",
+  "run_attempt": "1",
+  "request_commit": "4ab2e8cc0024ad8a9a135ed984fe08c050b0ea3f",
+  "worker_key": "W07",
+  "owner_binding_sha256": "5b2918715918a229ec2eb4c40934627d70d79c57e81c6fed66b396b8b072e8aa",
+  "status": "job_registered",
+  "authority_mode": "parent_verified_grant_child_bound_request",
+  "child_live_grant_verification": false,
+  "registered_at": "2026-12-01T03:05:06.367325Z",
+  "registration_journal_sha256": "2e1bc85bd831c3e29b505e1ea3a7503dd1cb919378a028067782ebd082693271"
+}
