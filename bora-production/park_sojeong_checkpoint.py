@@ -12,7 +12,8 @@ import zipfile
 
 import lecture_crypto as crypto
 from park_sojeong_contract import (HERE, HASH, MIGRATION, PROFILE_COMMIT, RECIPE_SHA256,
-                                   atomic, enc, execution_campaign, identity, read, require, sha, voice)
+                                   RL001_RECIPE_SHA256, RL001_SCRIPT_SHA256, atomic, enc, execution_campaign,
+                                   identity, read, require, sha, voice)
 
 KEY_ID = 'integrated-lectures-media-v1'
 MAX_RECORD = 64 * 1024 * 1024
@@ -90,7 +91,11 @@ def cipher_bytes(value):
 
 
 def make_binding(plan):
-    return {**voice().identity(plan), 'execution_recipe_sha256': RECIPE_SHA256}
+    binding = voice().identity(plan)
+    recipe = RECIPE_SHA256
+    if binding['lesson_id'] == 'RL-001' and binding['script_sha256'] == RL001_SCRIPT_SHA256:
+        recipe = RL001_RECIPE_SHA256
+    return {**binding, 'execution_recipe_sha256': recipe}
 
 
 def validate_binding(binding, *, historical_delivery=False):

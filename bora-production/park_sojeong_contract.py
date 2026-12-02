@@ -28,6 +28,9 @@ PROFILE_COMMIT = '6ed950d0201d0208f3d4e85d73064434ff22c92b'
 CAMPAIGN_PATH = 'park-source-campaigns/84711bc874a61bb223e437dfe464ba693a504a7abab8ab61c53d100c1b74c93e.json'
 CAMPAIGN_SHA256 = '84711bc874a61bb223e437dfe464ba693a504a7abab8ab61c53d100c1b74c93e'
 RECIPE_SHA256 = '7d8d10aa911ffe5699bfc121c75c3793dc7592c005848ef7e0480abd80aa6d26'
+RL001_SCRIPT_SHA256 = '220bb35353ba58c5cf34b31d2e8c2979f30f2f95fc8aee899e84400a08175c4f'
+RL001_RECIPE_SHA256 = '06fccc16375e4fd6c9fc549c1c35e41bedf378a09d72b2710b570a1b468b6ffb'
+RL001_CAMPAIGN_SHA256 = '6ddc18914c55ce8893deb7bbec64146dce2f7da07e3ddc0a607049bd7c8befbb'
 HISTORICAL_DELIVERY_RECIPE_SHA256 = 'dfeb78ca125c187587e627175b83861fe16fb1337f37bd40f03c2f1e6ae3c9f4'
 HISTORICAL_DELIVERY_CAMPAIGN_SHA256 = '811eeb894fc0097e6e61377dc3546f73d32ff896ab9bc98de57a3c5b9bcdf0ea'
 HISTORICAL_DELIVERY_LESSON = 'MS-157'
@@ -88,7 +91,10 @@ def atomic(path, raw):
 
 
 def execution_campaign(execution_recipe_sha256, lesson_id, script_sha256, *, historical_delivery=False):
-    """Two fixed data revisions; old MS157 is read-only delivery scope only."""
+    """Resolve the fixed recipe and campaign for an exact source revision."""
+    if execution_recipe_sha256 == RL001_RECIPE_SHA256:
+        require(lesson_id == 'RL-001' and script_sha256 == RL001_SCRIPT_SHA256, 'park_rl001_source_scope')
+        return RL001_CAMPAIGN_SHA256
     if execution_recipe_sha256 == RECIPE_SHA256:
         return CAMPAIGN_SHA256
     require(historical_delivery is True
@@ -100,11 +106,13 @@ def execution_campaign(execution_recipe_sha256, lesson_id, script_sha256, *, his
 
 def validate_request(request, *, historical_delivery=False):
     recipe_pin, campaign_pin = RECIPE_SHA256, CAMPAIGN_SHA256
-    if historical_delivery:
-        require(isinstance(request, dict), 'park_request_fields')
+    require(isinstance(request, dict), 'park_request_fields')
+    if historical_delivery or request.get('recipe_sha256') == RL001_RECIPE_SHA256:
         recipe_pin = request.get('recipe_sha256')
         campaign_pin = execution_campaign(recipe_pin, request.get('lesson_id'),
-            request.get('expected_script_sha256'), historical_delivery=True)
+            request.get('expected_script_sha256'), historical_delivery=historical_delivery)
+    if recipe_pin == RL001_RECIPE_SHA256:
+        require(request.get('worker_key') == 'W07', 'park_rl001_source_worker')
     expected = {'schema': 'park-sojeong-request/v1', 'execution_profile': PROFILE,
                 'migration_id': MIGRATION, 'voice_profile_id': 'park-sojeong',
                 'voice_profile_commit': PROFILE_COMMIT, 'recipe_sha256': recipe_pin,
@@ -143,7 +151,14 @@ def configuration(root=HERE, request=None, *, historical_delivery=False):
             'park_source_bank_recipe_mismatch')
     campaign_pin = request['campaign_sha256']
     path = CAMPAIGN_PATH
-    if request['recipe_sha256'] != RECIPE_SHA256:
+    if request['recipe_sha256'] == RL001_RECIPE_SHA256:
+        revised = read(root / 'park-source-recipes' / (RL001_RECIPE_SHA256 + '.json'))
+        require(identity(revised) == RL001_RECIPE_SHA256
+                and revised == {**recipe, 'source_bank_campaign_sha256': RL001_CAMPAIGN_SHA256},
+                'park_rl001_recipe_changed')
+        recipe = revised
+        path = 'park-source-campaigns/' + RL001_CAMPAIGN_SHA256 + '.json'
+    elif request['recipe_sha256'] != RECIPE_SHA256:
         # The acoustic recipe is identical. Reconstruct the one fixed old data
         # revision without changing its digest or the authenticated media.
         recipe = {**recipe, 'source_bank_campaign_sha256': campaign_pin}
