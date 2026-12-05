@@ -1,12 +1,12 @@
-name: Park Sojeong RL-021 standard audio production
+name: Park Sojeong RL-034 standard audio production
 on:
   push:
-    branches: [pilot/rl021-park-audio-20261205]
-    paths: [park-audio-rl021/batch-request.json]
+    branches: [pilot/rl034-park-audio-20261205]
+    paths: [park-audio-rl034/batch-request.json]
 permissions:
   contents: read
 concurrency:
-  group: park-audio-rl021-series-production-20261205
+  group: park-audio-rl034-series-production-20261205
   cancel-in-progress: false
 jobs:
   preflight:
@@ -21,22 +21,22 @@ jobs:
           persist-credentials: false
       - run: |
           set -eu
-          echo '43ca5c005bac3b5b30f56084efd055f01c72aa717770b33de53361857b89f5a7  park-audio-rl021/RL-021.txt' | sha256sum -c -
-          sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python3)" park-audio-rl021/namespace_guard.py --uid "$(id -u)" --host-netns "$(readlink /proc/self/ns/net)"
+          echo 'd9d598fd808a9321c654d704c7288dfc91addc3668b212b3ee6591e6d91683fc  park-audio-rl034/RL-034.txt' | sha256sum -c -
+          sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python3)" park-audio-rl034/namespace_guard.py --uid "$(id -u)" --host-netns "$(readlink /proc/self/ns/net)"
       - id: queue
         name: Validate nonoverlapping, bounded public batch
         run: |
           python3 - <<'PYQUEUE'
           import json, os, re
           from pathlib import Path
-          r=json.loads(Path('park-audio-rl021/batch-request.json').read_text())
+          r=json.loads(Path('park-audio-rl034/batch-request.json').read_text())
           assert set(r)=={'schema','lesson','starts','source_sha256','plan_sha256'}
-          assert r['schema']=='lecture-audio-shards/v1' and r['lesson']=='RL-021'
-          assert r['source_sha256']=='43ca5c005bac3b5b30f56084efd055f01c72aa717770b33de53361857b89f5a7'
-          assert r['plan_sha256']=='2dff426901da406572147ae9ed43822ab34d11f7b9e17d9b8fe1cfdcdeec3ae9'
+          assert r['schema']=='lecture-audio-shards/v1' and r['lesson']=='RL-034'
+          assert r['source_sha256']=='d9d598fd808a9321c654d704c7288dfc91addc3668b212b3ee6591e6d91683fc'
+          assert r['plan_sha256']=='ee33e470fda654b3513e1bc3e1a657f8323c828665db9cb052b5195d7c9fd4c8'
           jobs=r['starts']
-          assert jobs == list(range(0,173,6))
-          assert len(jobs)==29 and len(jobs)==len(set(jobs))
+          assert jobs == list(range(0,124,6))
+          assert len(jobs)==21 and len(jobs)==len(set(jobs))
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
               print('starts='+json.dumps(jobs,separators=(',',':')),file=f)
           PYQUEUE
@@ -47,7 +47,7 @@ jobs:
     timeout-minutes: 105
     strategy:
       fail-fast: false
-      max-parallel: 27
+      max-parallel: 21
       matrix:
         start: ${{ fromJSON(needs.preflight.outputs.starts) }}
     env:
@@ -123,9 +123,9 @@ jobs:
           export PYTHONPATH="$GITHUB_WORKSPACE/frozen/bora-production/park_sojeong_voice"
           export HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 DO_NOT_TRACK=1 ORT_DISABLE_TELEMETRY=1
           if ! sudo --preserve-env=PYTHONPATH,HF_HUB_DISABLE_TELEMETRY,HF_HUB_OFFLINE,TRANSFORMERS_OFFLINE,DO_NOT_TRACK,ORT_DISABLE_TELEMETRY,GITHUB_RUN_ID -- \
-            unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python)" park-audio-rl021/run_batches.py --start "$RANGE_START" \
+            unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python)" park-audio-rl034/run_batches.py --start "$RANGE_START" \
             --host-netns "$(readlink /proc/self/ns/net)" --uid "$(id -u)" \
-            --source park-audio-rl021/RL-021.txt \
+            --source park-audio-rl034/RL-034.txt \
             --model "$RUNNER_TEMP/park-model" --out "$RUNNER_TEMP/park-public" > "$RUNNER_TEMP/park-private.log" 2>&1; then
             echo 'Isolated pilot failed before public export.'
             exit 1
@@ -135,12 +135,12 @@ jobs:
         run: |
           set -- "$RUNNER_TEMP"/park-public/*.mp3
           test "$#" -eq 1
-          python park-audio-rl021/audio_only.py "$1"
+          python park-audio-rl034/audio_only.py "$1"
           test "$(find "$RUNNER_TEMP/park-public" -type f | wc -l)" -eq 2
           test -s "$RUNNER_TEMP/park-public/receipt.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: RL-021-audio-batch-${{ github.run_id }}-start-${{ matrix.start }}
+          name: RL-034-audio-batch-${{ github.run_id }}-start-${{ matrix.start }}
           path: |
             ${{ runner.temp }}/park-public/*.mp3
             ${{ runner.temp }}/park-public/receipt.json
