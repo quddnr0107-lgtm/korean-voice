@@ -4,9 +4,9 @@ from pathlib import Path
 import namespace_guard as ns
 import audio_only
 
-LESSON='MS-116'
-SCRIPT='867b090db93a4fa055d23fea136adb3fc2f28969adfcab1fbfeeed8744ede990'
-PLAN='06477a9390c9dfd543ddd33ba37970f4ed5c27b7a466e5127409b4222814b37b'
+LESSON='RL-017'
+SCRIPT='e00541f0086131a37b63936c8c7a4a4d6c253527fe8e792ba0b2ca04691f24b3'
+PLAN='3d379683846589321b9d24090f72d6dfaf32b76f43ef963f26fdf970ef6333cc'
 LIMIT=6
 
 def require(ok):
@@ -20,8 +20,8 @@ def main():
     for name in ('source','model','out'):
         args.add_argument('--'+name,type=Path,required=True)
     a=args.parse_args()
-    require(0<=a.start<132 and a.start%6==0)
-    count=min(LIMIT,132-a.start)
+    require(0<=a.start<103 and a.start%6==0)
+    count=min(LIMIT,103-a.start)
     os.umask(0o077)
     ns.validate_snapshot(os.getuid(),a.uid,socket.if_nameindex(),Path('/proc/net/route').read_text(),
                          os.readlink('/proc/self/ns/net'),a.host_netns,Path('/proc/net/ipv6_route').read_text())
@@ -30,7 +30,7 @@ def main():
     source=a.source.read_bytes()
     require(hashlib.sha256(source).hexdigest()==SCRIPT)
     plan=synth.make_plan(source,LESSON)
-    require(plan['plan_sha256']==PLAN and len(plan['chunks'])==132 and not plan['unreviewed_flag_ids'])
+    require(plan['plan_sha256']==PLAN and len(plan['chunks'])==103 and not plan['unreviewed_flag_ids'])
     with tempfile.TemporaryDirectory() as td:
         working=Path(td)/'private-audio'
         working.mkdir()
@@ -59,7 +59,7 @@ def main():
                 f.write(np.asarray(raw))
                 written+=len(raw)
         a.out.mkdir(parents=True,exist_ok=False)
-        mp3=a.out/f'MS-116-{a.start+1:03}-{a.start+count:03}.mp3'
+        mp3=a.out/f'RL-017-{a.start+1:03}-{a.start+count:03}.mp3'
         subprocess.run(['ffmpeg','-nostdin','-v','error','-xerror','-i',str(wavefile),'-map','0:a:0','-map_metadata','-1',
                         '-c:a','libmp3lame','-b:a','48k','-ar','24000','-ac','1','-write_xing','1',str(mp3)],
                        check=True,capture_output=True,timeout=60)
