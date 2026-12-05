@@ -1,0 +1,17 @@
+{
+  "schema": "tb003-batch-request/v1",
+  "lesson": "TB-003",
+  "starts": [
+    40,
+    48,
+    56,
+    64,
+    72,
+    80,
+    88,
+    96
+  ],
+  "verified_prefix": 40,
+  "previous_run": 47473471612,
+  "evidence_sha256": "5c7b79bea030f6012b815728503e0743ed50cdcb04c189f04fb40f4578db7e4a"
+}
