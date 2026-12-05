@@ -1,6 +1,6 @@
 {
   "schema": "lecture-audio-shards/v1",
-  "lesson": "RL-034",
+  "lesson": "MS-116",
   "starts": [
     0,
     6,
@@ -22,8 +22,9 @@
     102,
     108,
     114,
-    120
+    120,
+    126
   ],
-  "source_sha256": "d9d598fd808a9321c654d704c7288dfc91addc3668b212b3ee6591e6d91683fc",
-  "plan_sha256": "ee33e470fda654b3513e1bc3e1a657f8323c828665db9cb052b5195d7c9fd4c8"
+  "source_sha256": "867b090db93a4fa055d23fea136adb3fc2f28969adfcab1fbfeeed8744ede990",
+  "plan_sha256": "06477a9390c9dfd543ddd33ba37970f4ed5c27b7a466e5127409b4222814b37b"
 }
