@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: park-audio-tb003-batches-20261205
+  group: park-audio-tb003-tail-reservation-20261205
   cancel-in-progress: false
 jobs:
   preflight:
@@ -30,14 +30,14 @@ jobs:
           import json, os, re
           from pathlib import Path
           r=json.loads(Path('park-audio-pilot/batch-request.json').read_text())
-          assert set(r)=={'schema','lesson','starts','verified_prefix','previous_run','evidence_sha256'}
-          assert r['schema']=='tb003-batch-request/v1' and r['lesson']=='TB-003'
-          jobs=r['starts']; prefix=r['verified_prefix']
-          assert type(prefix) is int and 40<=prefix<467 and prefix%8==0
-          assert isinstance(jobs,list) and 1<=len(jobs)<=40 and all(type(x) is int and 40<=x<467 and x%8==0 for x in jobs)
-          assert jobs==list(range(prefix,prefix+len(jobs)*8,8))
-          assert type(r['previous_run']) is int and r['previous_run']>0
-          assert re.fullmatch('[a-f0-9]{64}',r['evidence_sha256'])
+          assert set(r)=={'schema','lesson','starts','verified_prefix','reserved_through','previous_run','evidence_sha256'}
+          assert r['schema']=='tb003-tail-reservation/v2' and r['lesson']=='TB-003'
+          jobs=r['starts']
+          assert r['verified_prefix']==120 and r['reserved_through']==168
+          assert r['previous_run']==47481718360
+          assert r['evidence_sha256']=='a9068bac1eb0aafca20dd95f4d7a92a40c680a7d96cdb4268e38bb07ba486598'
+          # 121–168 belong to run 47481718360; this run must never render them.
+          assert jobs==list(range(168,467,8)) and len(jobs)<=40
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
               print('starts='+json.dumps(jobs,separators=(',',':')),file=f)
           PYQUEUE
