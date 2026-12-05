@@ -2,16 +2,16 @@
   "schema": "tb003-batch-request/v1",
   "lesson": "TB-003",
   "starts": [
-    40,
-    48,
-    56,
-    64,
-    72,
-    80,
-    88,
-    96
+    104,
+    112,
+    120,
+    128,
+    136,
+    144,
+    152,
+    160
   ],
-  "verified_prefix": 40,
-  "previous_run": 47473471612,
-  "evidence_sha256": "5c7b79bea030f6012b815728503e0743ed50cdcb04c189f04fb40f4578db7e4a"
+  "verified_prefix": 104,
+  "previous_run": 47477129625,
+  "evidence_sha256": "486042891dcf95873cb7a2d57b660cc4f40e087101162095a31b87932f947014"
 }
