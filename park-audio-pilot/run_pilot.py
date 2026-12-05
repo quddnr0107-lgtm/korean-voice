@@ -1,0 +1,65 @@
+"""Bounded KoreaVoice pilot. Public egress is one verified MP3 and a receipt."""
+import argparse, hashlib, json, os, socket, subprocess, tempfile
+from pathlib import Path
+import namespace_guard as ns
+import audio_only
+
+LESSON='TB-003'
+SCRIPT='d140465ea4a4b2bc57a46b0fa5f5ec1145a445189503c68e241a29e7eede9e2f'
+PLAN='2c86451428c6dc9ea1a80c8f2b20e1451846a5a00a4eec8120eb2371198443b8'
+LIMIT=8
+
+def require(ok):
+    if not ok: raise ValueError('invalid pilot scope')
+
+def main():
+    args=argparse.ArgumentParser()
+    args.add_argument('--host-netns', required=True)
+    args.add_argument('--uid',type=int,required=True)
+    for name in ('source','model','out'):
+        args.add_argument('--'+name,type=Path,required=True)
+    a=args.parse_args()
+    os.umask(0o077)
+    ns.validate_snapshot(os.getuid(),a.uid,socket.if_nameindex(),Path('/proc/net/route').read_text(),
+                         os.readlink('/proc/self/ns/net'),a.host_netns,Path('/proc/net/ipv6_route').read_text())
+    require(not any(os.environ.get(k) for k in ['GH_TOKEN','GITHUB_TOKEN','ADMIN_LAW_PREMIUM_SOURCE_KEY_B64','ADMIN_LAW_PREMIUM_MEDIA_KEY_B64']))
+    import synthesize_park_sojeong as synth
+    source=a.source.read_bytes()
+    require(hashlib.sha256(source).hexdigest()==SCRIPT)
+    plan=synth.make_plan(source,LESSON)
+    require(plan['plan_sha256']==PLAN and len(plan['chunks'])==467 and not plan['unreviewed_flag_ids'])
+    with tempfile.TemporaryDirectory() as td:
+        working=Path(td)/'private-audio'
+        synth.render(plan,source,a.model,working,limit_chunks=LIMIT)
+        checkpoint=json.loads((working/'checkpoint.json').read_text())
+        rows=synth.verify_checkpoint(checkpoint,plan,working)
+        require(len(rows)==LIMIT and not checkpoint.get('failed_chunk'))
+        import numpy as np
+        import soundfile as sf
+        wavefile=Path(td)/'staged.wav'
+        with sf.SoundFile(wavefile,mode='w',samplerate=24000,channels=1,subtype='FLOAT') as f:
+            written=0
+            for idx,row in enumerate(rows):
+                if idx:
+                    f.write(np.zeros(36000,dtype='float32'))
+                    written+=36000
+                raw, rate=sf.read(working/row['wav_file'],dtype='float32')
+                require(rate==24000 and raw.ndim==1 and len(raw)==row['signal']['samples'])
+                f.write(np.asarray(raw))
+                written+=len(raw)
+        a.out.mkdir(parents=True,exist_ok=False)
+        mp3=a.out/'TB-003-pilot-first-8.mp3'
+        subprocess.run(['ffmpeg','-nostdin','-v','error','-xerror','-i',str(wavefile),'-map','0:a:0','-map_metadata','-1',
+                        '-c:a','libmp3lame','-b:a','48k','-ar','24000','-ac','1','-write_xing','1',str(mp3)],
+                       check=True,capture_output=True,timeout=60)
+        require(synth.decode_sample_count(mp3)==written)
+        receipt=audio_only.verify(mp3)
+        receipt.update({'lesson':LESSON,'sentence_count':LIMIT,'run_id':int(os.environ['GITHUB_RUN_ID']),
+                        'status':'pilot_only_not_full_lecture','sample_count':written,'plan_sha256':PLAN})
+        (a.out/'receipt.json').write_text(json.dumps(receipt,sort_keys=True)+'\n')
+
+if __name__=='__main__':
+    try:
+        main()
+    except Exception:
+        raise SystemExit('Pilot stopped: source, isolation, synthesis, or export verification failed') from None
