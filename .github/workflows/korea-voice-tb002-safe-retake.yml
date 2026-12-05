@@ -1,0 +1,148 @@
+name: Park Sojeong TB-002 civilian example replacement only
+on:
+  push:
+    branches: [pilot/tb002-safe-retake-park-audio-20261205]
+    paths: [park-audio-tb002-safe-retake/batch-request.json]
+permissions:
+  contents: read
+concurrency:
+  group: park-audio-tb002-safe-retake-series-production-20261205
+  cancel-in-progress: false
+jobs:
+  preflight:
+    if: github.repository == 'quddnr0107-lgtm/korean-voice' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      starts: ${{ steps.queue.outputs.starts }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: |
+          set -eu
+          echo 'b19c355f5bccb83402fc8ae0ba1d0bd3713a78039319870c1a3b9c3d22366a82  park-audio-tb002-safe-retake/TB-002.txt' | sha256sum -c -
+          sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python3)" park-audio-tb002-safe-retake/namespace_guard.py --uid "$(id -u)" --host-netns "$(readlink /proc/self/ns/net)"
+      - id: queue
+        name: Validate nonoverlapping, bounded public batch
+        run: |
+          python3 - <<'PYQUEUE'
+          import json, os, re
+          from pathlib import Path
+          r=json.loads(Path('park-audio-tb002-safe-retake/batch-request.json').read_text())
+          assert set(r)=={'schema','lesson','starts','source_sha256','plan_sha256'}
+          assert r['schema']=='lecture-audio-shards/v1' and r['lesson']=='TB-002'
+          assert r['source_sha256']=='b19c355f5bccb83402fc8ae0ba1d0bd3713a78039319870c1a3b9c3d22366a82'
+          assert r['plan_sha256']=='b6c5384fd3de33e55e94cbeabf8d038b59abf825b6cdaeba9c3ede5bd32dc6fa'
+          jobs=r['starts']
+          assert jobs == list(range(0,11,8))
+          assert len(jobs)==2 and len(jobs)==len(set(jobs))
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              print('starts='+json.dumps(jobs,separators=(',',':')),file=f)
+          PYQUEUE
+  pilot:
+    needs: preflight
+    if: needs.preflight.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 105
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        start: ${{ fromJSON(needs.preflight.outputs.starts) }}
+    env:
+      RANGE_START: ${{ matrix.start }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 9729621e16e72a0f2b5d294901427c090fad5168
+          path: frozen
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Install pinned public runtime
+        timeout-minutes: 15
+        run: bash frozen/bora-production/setup_runtime.sh
+      - name: Download and hash-check only the pinned public model
+        timeout-minutes: 15
+        env:
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          DO_NOT_TRACK: '1'
+        run: |
+          export PYTHONPATH="$GITHUB_WORKSPACE/frozen/bora-production/park_sojeong_voice"
+          python - <<'PY'
+          import os, time
+          from pathlib import Path
+          from huggingface_hub import snapshot_download
+          import synthesize_park_sojeong as s
+          p=s.load_profile()['model']
+          path=Path(os.environ['RUNNER_TEMP'])/'park-model'
+          waits=(45,120,240)
+          deadline=time.monotonic()+780
+          for retry in range(len(waits)+1):
+              try:
+                  snapshot_download(repo_id=p['repository'],revision=p['revision'],
+                                    allow_patterns=list(p['files']),local_dir=path,max_workers=2)
+                  break
+              except Exception as exc:
+                  cause=exc
+                  response=None
+                  while cause is not None:
+                      candidate=getattr(cause,'response',None)
+                      if getattr(candidate,'status_code',None)==429:
+                          response=candidate
+                          break
+                      cause=cause.__cause__ or cause.__context__
+                  if response is None or retry==len(waits):
+                      raise
+                  from email.utils import parsedate_to_datetime
+                  header=response.headers.get('Retry-After')
+                  delay=0
+                  if header:
+                      try:
+                          delay=int(header)
+                      except ValueError:
+                          delay=max(0,int(parsedate_to_datetime(header).timestamp()-time.time())+1)
+                  delay=max(waits[retry],delay)
+                  if time.monotonic()+delay>=deadline:
+                      raise
+                  print(f'Upstream asked to wait; backing off {delay}s before bounded retry.')
+                  time.sleep(delay)
+          s.verify_model(path)
+          print('All pinned model file digests passed.')
+          PY
+      - name: Render eight exact sentences inside a verified network-free namespace
+        timeout-minutes: 60
+        run: |
+          set -eu
+          umask 077
+          export PYTHONPATH="$GITHUB_WORKSPACE/frozen/bora-production/park_sojeong_voice"
+          export HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 DO_NOT_TRACK=1 ORT_DISABLE_TELEMETRY=1
+          if ! sudo --preserve-env=PYTHONPATH,HF_HUB_DISABLE_TELEMETRY,HF_HUB_OFFLINE,TRANSFORMERS_OFFLINE,DO_NOT_TRACK,ORT_DISABLE_TELEMETRY,GITHUB_RUN_ID -- \
+            unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python)" park-audio-tb002-safe-retake/run_batches.py --start "$RANGE_START" \
+            --host-netns "$(readlink /proc/self/ns/net)" --uid "$(id -u)" \
+            --source park-audio-tb002-safe-retake/TB-002.txt \
+            --model "$RUNNER_TEMP/park-model" --out "$RUNNER_TEMP/park-public" > "$RUNNER_TEMP/park-private.log" 2>&1; then
+            echo 'Isolated pilot failed before public export.'
+            exit 1
+          fi
+          rm -f "$RUNNER_TEMP/park-private.log"
+      - name: Verify public MP3 and receipt before publishing
+        run: |
+          set -- "$RUNNER_TEMP"/park-public/*.mp3
+          test "$#" -eq 1
+          python park-audio-tb002-safe-retake/audio_only.py "$1"
+          test "$(find "$RUNNER_TEMP/park-public" -type f | wc -l)" -eq 2
+          test -s "$RUNNER_TEMP/park-public/receipt.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: TB-002-audio-batch-${{ github.run_id }}-start-${{ matrix.start }}
+          path: |
+            ${{ runner.temp }}/park-public/*.mp3
+            ${{ runner.temp }}/park-public/receipt.json
+          if-no-files-found: error
+          retention-days: 3
