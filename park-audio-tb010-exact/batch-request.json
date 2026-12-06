@@ -1,1 +1,1 @@
-{"schema":"lecture-audio-shards/v1","lesson":"TB-010","starts":[0,7,14,21,28,35,42,49,56,63,70,77,84,91,98,105,112,119,126,133,140,147,154],"source_sha256":"6b1fbd4569190c8b3f481274ede34ba08171e60b22eacee62a2c7da23984b476","plan_sha256":"36df6a465320ae96d4ff025eee4591bf48be50832974f804c2123f8bd088512b"}
+{"schema":"lecture-audio-shards/v1","lesson":"TB-010","starts":[161,168,175],"source_sha256":"6b1fbd4569190c8b3f481274ede34ba08171e60b22eacee62a2c7da23984b476","plan_sha256":"36df6a465320ae96d4ff025eee4591bf48be50832974f804c2123f8bd088512b"}
