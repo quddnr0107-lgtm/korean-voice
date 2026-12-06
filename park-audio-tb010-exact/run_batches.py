@@ -5,9 +5,9 @@ import namespace_guard as ns
 import audio_only
 
 LESSON='TB-010'
-SCRIPT='62e146a31bccf8c6fff05a8a4c7157f451d8c3c350c505a8c04340621190b387'
-PLAN='7d87b8de79b1416c8d3a948fe94e8495649cb5a9480475bc97a605dce6b26500'
-STARTS=tuple(range(0,532,7))
+SCRIPT='6b1fbd4569190c8b3f481274ede34ba08171e60b22eacee62a2c7da23984b476'
+PLAN='36df6a465320ae96d4ff025eee4591bf48be50832974f804c2123f8bd088512b'
+STARTS=tuple(range(0,320,7))
 
 def require(ok):
     if not ok: raise ValueError('invalid pilot scope')
@@ -21,7 +21,7 @@ def main():
         args.add_argument('--'+name,type=Path,required=True)
     a=args.parse_args()
     require(a.start in STARTS)
-    count=(*STARTS,532)[STARTS.index(a.start)+1]-a.start
+    count=(*STARTS,320)[STARTS.index(a.start)+1]-a.start
     os.umask(0o077)
     ns.validate_snapshot(os.getuid(),a.uid,socket.if_nameindex(),Path('/proc/net/route').read_text(),
                          os.readlink('/proc/self/ns/net'),a.host_netns,Path('/proc/net/ipv6_route').read_text())
@@ -32,7 +32,7 @@ def main():
     source=a.source.read_bytes()
     require(hashlib.sha256(source).hexdigest()==SCRIPT)
     plan=synth.make_plan(source,LESSON)
-    require(plan['plan_sha256']==PLAN and len(plan['chunks'])==532 and not plan['unreviewed_flag_ids'])
+    require(plan['plan_sha256']==PLAN and len(plan['chunks'])==320 and not plan['unreviewed_flag_ids'])
     with tempfile.TemporaryDirectory() as td:
         working=Path(td)/'private-audio'
         working.mkdir()

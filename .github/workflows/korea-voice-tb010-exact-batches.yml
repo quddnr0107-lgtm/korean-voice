@@ -21,7 +21,7 @@ jobs:
           persist-credentials: false
       - run: |
           set -eu
-          echo '62e146a31bccf8c6fff05a8a4c7157f451d8c3c350c505a8c04340621190b387  park-audio-tb010-exact/TB-010.txt' | sha256sum -c -
+          echo '6b1fbd4569190c8b3f481274ede34ba08171e60b22eacee62a2c7da23984b476  park-audio-tb010-exact/TB-010.txt' | sha256sum -c -
           sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python3)" park-audio-tb010-exact/namespace_guard.py --uid "$(id -u)" --host-netns "$(readlink /proc/self/ns/net)"
       - id: queue
         name: Validate nonoverlapping, bounded public batch
@@ -32,11 +32,11 @@ jobs:
           r=json.loads(Path('park-audio-tb010-exact/batch-request.json').read_text())
           assert set(r)=={'schema','lesson','starts','source_sha256','plan_sha256'}
           assert r['schema']=='lecture-audio-shards/v1' and r['lesson']=='TB-010'
-          assert r['source_sha256']=='62e146a31bccf8c6fff05a8a4c7157f451d8c3c350c505a8c04340621190b387'
-          assert r['plan_sha256']=='7d87b8de79b1416c8d3a948fe94e8495649cb5a9480475bc97a605dce6b26500'
+          assert r['source_sha256']=='6b1fbd4569190c8b3f481274ede34ba08171e60b22eacee62a2c7da23984b476'
+          assert r['plan_sha256']=='36df6a465320ae96d4ff025eee4591bf48be50832974f804c2123f8bd088512b'
           jobs=r['starts']
           assert isinstance(jobs,list) and 1<=len(jobs)<=40
-          assert jobs == sorted(set(jobs)) and all(type(x) is int and x in range(0,532,7) for x in jobs)
+          assert jobs == sorted(set(jobs)) and all(type(x) is int and x in range(0,320,7) for x in jobs)
           assert len(jobs)==len(set(jobs))
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
               print('starts='+json.dumps(jobs,separators=(',',':')),file=f)
