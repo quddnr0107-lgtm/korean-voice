@@ -1,0 +1,11 @@
+{
+  "schema": "lecture-audio-shards/v1",
+  "lesson": "TB-024",
+  "starts": [
+    0,
+    6,
+    12
+  ],
+  "source_sha256": "79a872aecba0c2a00e5a8c6ac6b35e044441454c30b89a4e7acc5908d3f7802a",
+  "plan_sha256": "0145e3f6c214ec4faa62b60cb50eb1d747bf7f01cb01f7db52d4f79fb76d4d16"
+}
