@@ -2,11 +2,15 @@
   "schema": "lecture-audio-shards/v1",
   "lesson": "TB-013",
   "starts": [
-    392,
-    399,
-    406,
-    413,
-    420
+    427,
+    434,
+    441,
+    448,
+    455,
+    462,
+    469,
+    476,
+    483
   ],
   "source_sha256": "404a9835f5c00a4b50e1ac4e1f586cc81e6be121241cc1506e1e206cab2377ba",
   "plan_sha256": "0162f29fd9b5c61ec9148c22c9449c6d1c4790bf1e63b9872a8c49ea57515b5e"
