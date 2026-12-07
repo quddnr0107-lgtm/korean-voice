@@ -1,7 +1,0 @@
-# Install in its own CUDA environment; select the CUDA wheel index for torch.
-# Do not install these into the frozen CPU producer or a vLLM/SGLang environment.
-torch==2.8.0
-qwen-tts==0.1.1
-transformers==4.57.3
-numpy==2.5.4
-soundfile==0.14.0
