@@ -1,4 +1,0 @@
-# OPTIONAL: separate server environment, after official SGLang-Omni prerequisites.
-# Install this selector with --no-deps. Follow the pinned cookbook for qwen-tts/sox
-# --no-deps installation; their dependency resolution must not replace this stack.
-sglang-omni @ git+https://github.com/sgl-project/sglang-omni.git@7b2818129760a5cb105b2ff5f7ec64220675b0a1
