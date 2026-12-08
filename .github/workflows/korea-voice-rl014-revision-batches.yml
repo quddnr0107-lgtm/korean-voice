@@ -1,7 +1,7 @@
 name: Park Sojeong RL-014 approved minimal revision audio production
 on:
   push:
-    branches: [pilot/rl014-park-regular-0421-test-20261208]
+    branches: [pilot/rl014-park-refill-1015-20261208]
     paths: [park-audio-rl014-revision/batch-request.json]
 permissions:
   contents: read
