@@ -48,7 +48,7 @@ jobs:
     timeout-minutes: 105
     strategy:
       fail-fast: false
-      max-parallel: 21
+      max-parallel: 16
       matrix:
         start: ${{ fromJSON(needs.preflight.outputs.starts) }}
     env:
