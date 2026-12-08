@@ -1,7 +1,7 @@
 name: Park Sojeong RL-008 approved minimal revision audio production
 on:
   push:
-    branches: [pilot/rl008-park-refill-0930-recovered-20261208]
+    branches: [pilot/rl008-park-refill-0935-recovered-20261208]
     paths: [park-audio-rl008-revision/batch-request.json]
 permissions:
   contents: read
@@ -48,7 +48,7 @@ jobs:
     timeout-minutes: 105
     strategy:
       fail-fast: false
-      max-parallel: 14
+      max-parallel: 1
       matrix:
         start: ${{ fromJSON(needs.preflight.outputs.starts) }}
     env:
