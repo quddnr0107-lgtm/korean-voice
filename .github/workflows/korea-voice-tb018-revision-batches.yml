@@ -7,7 +7,7 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: park-audio-public-303
+  group: park-audio-public-303-tb018-main
   cancel-in-progress: false
 jobs:
   preflight:
@@ -17,6 +17,7 @@ jobs:
     outputs:
       starts: ${{ steps.queue.outputs.starts }}
       reused: ${{ steps.bridge.outputs.starts }}
+      capacity: ${{ steps.bridge.outputs.capacity }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -26,7 +27,7 @@ jobs:
           echo '7bdf5f87c1f20f323c1cff0f3fedec35cf36b638d01340675044b6f486bd796c  park-audio-tb018-revision/TB-018.txt' | sha256sum -c -
           sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python3)" park-audio-tb018-revision/namespace_guard.py --uid "$(id -u)" --host-netns "$(readlink /proc/self/ns/net)"
       - id: bridge
-        name: Wait for prior runs and identify the refill shards to preserve
+        name: Calculate safe available capacity and preserve finished refill shards
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -37,16 +38,24 @@ jobs:
           import json,os,re
           from pathlib import Path
           tmp=Path(os.environ['RUNNER_TEMP'])
-          def workers(filename,count):
+          def workers(filename,count,terminal):
               a=json.loads((tmp/filename).read_text())
               j=[i for i in a['jobs'] if i['name'].startswith('pilot (')]
-              assert a['total_count']==len(a['jobs']) and len(j)==count and all(i['status']=='completed' for i in j)
+              assert a['total_count']==len(a['jobs']) and len(j)==count
+              assert not terminal or all(i['status']=='completed' for i in j)
               return j
-          workers('prior.json',54)
-          p=[(int(re.fullmatch(r'pilot \((\d+)\)',j['name']).group(1)),j['conclusion']) for j in workers('bridge.json',5)]
+          prior=workers('prior.json',54,False)
+          outstanding=sum(j['status']!='completed' for j in prior)
+          prior_jobs=json.loads((tmp/'prior.json').read_text())['jobs']
+          archive_done=any(j['name']=='archive' and j['status']=='completed' for j in prior_jobs)
+          capacity=40-outstanding-(not archive_done)
+          assert 1<=capacity<=40
+          print(f'TB-024 workers not terminal: {outstanding}; admission cap for TB-018: {capacity}.')
+          p=[(int(re.fullmatch(r'pilot \((\d+)\)',j['name']).group(1)),j['conclusion']) for j in workers('bridge.json',5,True)]
           assert {i for i,_ in p}=={0,7,14,21,28}
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
               print('starts='+json.dumps(sorted(i for i,v in p if v=='success'),separators=(',',':')),file=f)
+              print('capacity='+str(capacity),file=f)
           PY
       - id: queue
         name: Validate batch without repeating successful refill jobs
@@ -77,7 +86,7 @@ jobs:
     timeout-minutes: 105
     strategy:
       fail-fast: false
-      max-parallel: 40
+      max-parallel: ${{ fromJSON(needs.preflight.outputs.capacity) }}
       matrix:
         start: ${{ fromJSON(needs.preflight.outputs.starts) }}
     env:
