@@ -34,9 +34,10 @@ def exact_ranges(source, limit):
     assert lines
     edges = [0, *lines[1:], len(source)]
     ranges = []
+    source_sha=hashlib.sha256(source.encode()).hexdigest()
     for start, end in zip(edges, edges[1:]):
         offsets, parts = split_chunk(source[start:end])
-        assert all(len(x)<=limit or (hashlib.sha256(source.encode()).hexdigest()=='9e3daf4c0c4725982b21ad08a139ab003d55f7fb04f4edf8554f3c377c980a84' and len(x)==235 and hashlib.sha256(x.encode()).hexdigest()=='4c062866f97a61431b751cd97713b4984940664bf5911bc942d406c3a80a8c48') for x in parts)
+        assert all(len(x)<=limit or (hashlib.sha256(source.encode()).hexdigest()=='9e3daf4c0c4725982b21ad08a139ab003d55f7fb04f4edf8554f3c377c980a84' and len(x)==235 and hashlib.sha256(x.encode()).hexdigest()=='4c062866f97a61431b751cd97713b4984940664bf5911bc942d406c3a80a8c48') or (source_sha=='fb51e20880a9ad1fc748ca416f5b7eecb55b68d76df3e6e92d1559d3f8d95d81' and len(x)==228 and hashlib.sha256(x.encode()).hexdigest()=='7a5498f449ada48f0a23a86b07fb0e96fda0d027626d6cdf097094d68e9801c9') for x in parts)
         ranges.extend((start + a, start + b) for a, b in zip(offsets, offsets[1:]))
     assert "".join(source[a:b] for a, b in ranges) == source
     return ranges

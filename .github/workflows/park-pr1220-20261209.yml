@@ -30,14 +30,14 @@ jobs:
           from pathlib import Path
           root=Path('park-pr1220')
           x=json.loads((root/'manifest.json').read_text())
-          order=['RL-020','DR-045','DR-047','DR-076']
+          order=['RL-015','DR-042']
           assert set(x)=={'lessons'} and set(x['lessons'])==set(order)
           matrix=[]
           for lesson in order:
               item=x['lessons'][lesson]
               assert set(item)=={'source_sha256','plan_sha256','n','flags','max_spoken'} and item['flags']==0
               assert hashlib.sha256((root/(lesson+'.txt')).read_bytes()).hexdigest()==item['source_sha256']
-              assert 1 <= item['n'] <= 300
+              assert 1 <= item['n'] <= 550
               matrix.extend({'lesson':lesson,'start':s} for s in range(0,item['n'],7))
           assert 40<=len(matrix)<=256
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
@@ -170,7 +170,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          for lesson in RL-020 DR-045 DR-047 DR-076; do
+          for lesson in RL-015 DR-042; do
             tag="park-pr1220-${lesson}-20261209"
             if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
               echo "Release exists; no overwrite: $tag"

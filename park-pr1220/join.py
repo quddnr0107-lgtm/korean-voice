@@ -3,7 +3,7 @@ from pathlib import Path
 
 HOME=Path(__file__).parent
 manifest=json.loads((HOME/'manifest.json').read_text())['lessons']
-order=['RL-020','DR-045','DR-047','DR-076']
+order=['RL-015','DR-042']
 incoming=Path(sys.argv[1])
 run_id=int(os.environ['GITHUB_RUN_ID'])
 out=Path(sys.argv[2])

@@ -30,7 +30,9 @@ def main():
     synth.source_ranges=exact_ranges
     source=a.source.read_bytes()
     require(hashlib.sha256(source).hexdigest()==entry['source_sha256'])
-    plan=synth.make_plan(source,lesson)
+    review_path=a.source.with_name(lesson+'-review.json')
+    review=json.loads(review_path.read_text()) if review_path.exists() else None
+    plan=synth.make_plan(source,lesson,review=review)
     require(plan['plan_sha256']==entry['plan_sha256'] and len(plan['chunks'])==entry['n'] and not plan['unreviewed_flag_ids'])
     with tempfile.TemporaryDirectory() as td:
         working=Path(td)/'private-audio'
