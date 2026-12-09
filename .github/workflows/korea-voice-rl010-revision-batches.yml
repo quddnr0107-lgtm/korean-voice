@@ -1,12 +1,13 @@
 name: Park Sojeong RL-010 approved minimal revision audio production
 on:
   push:
-    branches: [pilot/rl010-park-refill-0745-20261208]
+    branches: [production/park-rl010-20261210]
     paths: [park-audio-rl010-revision/batch-request.json]
 permissions:
   contents: read
+  actions: read
 concurrency:
-  group: park-audio-rl010-revision-${{ github.sha }}
+  group: park-audio-public-303-rl010-main
   cancel-in-progress: false
 jobs:
   preflight:
@@ -15,6 +16,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       starts: ${{ steps.queue.outputs.starts }}
+      capacity: ${{ steps.capacity.outputs.count }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -23,6 +25,49 @@ jobs:
           set -eu
           echo 'a2bb6aa1d271ad71e69d083d74552f682628de3abcaa18b20c31993c2e4fcaac  park-audio-rl010-revision/RL-010.txt' | sha256sum -c -
           sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python3)" park-audio-rl010-revision/namespace_guard.py --uid "$(id -u)" --host-netns "$(readlink /proc/self/ns/net)"
+      - id: capacity
+        name: Fill unused standard runner capacity only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48428830081/jobs?per_page=100" > "$RUNNER_TEMP/prior.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48429563625/jobs?per_page=100" > "$RUNNER_TEMP/second.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48430373946/jobs?per_page=100" > "$RUNNER_TEMP/third.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48432673718/jobs?per_page=100" > "$RUNNER_TEMP/fourth.json"
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          d=json.loads((Path(os.environ['RUNNER_TEMP'])/'prior.json').read_text())
+          jobs=d['jobs']
+          workers=[j for j in jobs if j['name'].startswith('pilot (')]
+          assert d['total_count']==len(jobs) and len(workers)==34
+          remaining=sum(j['status']!='completed' for j in workers)
+          reserved=int(not any(j['name']=='archive' and j['status']=='completed' for j in jobs))
+          d2=json.loads((Path(os.environ['RUNNER_TEMP'])/'second.json').read_text())
+          j2=d2['jobs']
+          w2=[j for j in j2 if j['name'].startswith('pilot (')]
+          assert d2['total_count']==len(j2) and len(w2)==40
+          used2=min(9,sum(j['status']!='completed' for j in w2))
+          reserved2=int(not any(j['name']=='archive' and j['status']=='completed' for j in j2))
+          d3=json.loads((Path(os.environ['RUNNER_TEMP'])/'third.json').read_text())
+          j3=d3['jobs']
+          w3=[j for j in j3 if j['name'].startswith('pilot (')]
+          assert d3['total_count']==len(j3) and len(w3)==95
+          used3=min(20,sum(j['status']!='completed' for j in w3))
+          reserved3=int(not any(j['name']=='archive' and j['status']=='completed' for j in j3))
+          d4=json.loads((Path(os.environ['RUNNER_TEMP'])/'fourth.json').read_text())
+          j4=d4['jobs']
+          w4=[j for j in j4 if j['name'].startswith('pilot (')]
+          assert d4['total_count']==len(j4) and len(w4)==75
+          used4=min(3,sum(j['status']!='completed' for j in w4))
+          reserved4=int(not any(j['name']=='archive' and j['status']=='completed' for j in j4))
+          spare=40-remaining-reserved-used2-reserved2-used3-reserved3-used4-reserved4
+          assert 1<=spare<=40
+          print('RL-001 running',sum(j['status']=='in_progress' for j in workers),'queued',sum(j['status']=='queued' for j in workers),'RL-010 admitted',spare)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              print('count='+str(spare),file=f)
+          PY
       - id: queue
         name: Validate nonoverlapping, bounded public batch
         run: |
@@ -35,7 +80,7 @@ jobs:
           assert r['source_sha256']=='a2bb6aa1d271ad71e69d083d74552f682628de3abcaa18b20c31993c2e4fcaac'
           assert r['plan_sha256']=='2fbefcc4f0cd6465de424c6c5d6b9d453460a6479c2c6c737d6f3fb6af3d4bc2'
           jobs=r['starts']
-          assert isinstance(jobs,list) and 1<=len(jobs)<=40
+          assert isinstance(jobs,list) and len(jobs)==68
           assert jobs == sorted(set(jobs)) and all(type(x) is int and x in [0, 7, 13, 20, 27, 34, 41, 48, 55, 62, 69, 76, 83, 90, 97, 104, 111, 118, 125, 132, 139, 145, 152, 159, 166, 173, 180, 187, 193, 199, 206, 213, 220, 226, 233, 240, 247, 254, 261, 268, 275, 282, 289, 296, 303, 310, 317, 324, 331, 338, 345, 352, 359, 366, 373, 380, 387, 394, 401, 408, 415, 422, 429, 436, 443, 450, 457, 464] for x in jobs)
           assert len(jobs)==len(set(jobs))
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
@@ -45,10 +90,10 @@ jobs:
     needs: preflight
     if: needs.preflight.result == 'success'
     runs-on: ubuntu-24.04
-    timeout-minutes: 105
+    timeout-minutes: 140
     strategy:
       fail-fast: false
-      max-parallel: 10
+      max-parallel: ${{ fromJSON(needs.preflight.outputs.capacity) }}
       matrix:
         start: ${{ fromJSON(needs.preflight.outputs.starts) }}
     env:
@@ -117,7 +162,7 @@ jobs:
           print('All pinned model file digests passed.')
           PY
       - name: Render up to seven exact sentences inside a verified network-free namespace
-        timeout-minutes: 60
+        timeout-minutes: 90
         run: |
           set -eu
           umask 077
@@ -146,4 +191,85 @@ jobs:
             ${{ runner.temp }}/park-public/*.mp3
             ${{ runner.temp }}/park-public/receipt.json
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 3
+  archive:
+    needs: [preflight, pilot]
+    if: needs.pilot.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      STARTS: ${{ needs.preflight.outputs.starts }}
+    steps:
+      - name: Ensure FFmpeg is installed
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: RL-010-revision-audio-batch-${{ github.run_id }}-start-*
+          path: shards
+          merge-multiple: false
+      - name: Verify all 471 sentences and assemble the exact full MP3
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, hashlib, subprocess as sp, os
+          from pathlib import Path
+          from zipfile import ZipFile
+          run=int(os.environ['GITHUB_RUN_ID'])
+          starts=json.loads(os.environ['STARTS'])
+          dirs=Path('shards')
+          source='a2bb6aa1d271ad71e69d083d74552f682628de3abcaa18b20c31993c2e4fcaac'
+          plan='2fbefcc4f0cd6465de424c6c5d6b9d453460a6479c2c6c737d6f3fb6af3d4bc2'
+          prefix=f'RL-010-revision-audio-batch-{run}-start-'
+          assert len(starts)==68 and list(sorted(starts))==starts
+          assert {p.name for p in dirs.iterdir()}=={prefix+str(i) for i in starts}
+          final=Path('final')
+          final.mkdir()
+          pcm=Path('audio.s16le')
+          def cmd(*argv):
+              return sp.check_output(argv,stderr=sp.PIPE)
+          def decode(file):
+              return cmd('ffmpeg','-nostdin','-v','error','-xerror','-i',str(file),'-map','0:a:0','-ar','24000','-ac','1','-f','s16le','-')
+          total=0
+          timings=[]
+          with pcm.open('wb') as f:
+              for i,start in enumerate(starts):
+                  end=(starts+[471])[i+1]
+                  d=dirs/(prefix+str(start))
+                  mp=d/f'RL-010-{start+1:03}-{end:03}.mp3'
+                  assert {v.name for v in d.iterdir()}=={mp.name,'receipt.json'}
+                  rec=json.loads((d/'receipt.json').read_text())
+                  assert (rec['run_id'],rec['plan_sha256'],rec['lesson'],rec['first_sentence'],rec['last_sentence'])==(run,plan,'RL-010',start+1,end)
+                  assert rec['sentence_count']==end-start and rec['gap_samples']==36000
+                  assert hashlib.sha256(mp.read_bytes()).hexdigest()==rec['sha256']
+                  sizes=rec['chunk_samples']
+                  assert len(sizes)==end-start and all(type(k) is int and k>0 for k in sizes)
+                  assert sum(sizes)+36000*(len(sizes)-1)==rec['sample_count']
+                  data=decode(mp)
+                  assert len(data)==2*rec['sample_count'] and len(data)>0
+                  if i:
+                      f.write(bytes(72000))
+                      total+=36000
+                  position=total
+                  for j,samples in enumerate(sizes):
+                      timings.append({'sentence':start+j+1,'start_sample':position,'end_sample':position+samples,'origin_run_id':run})
+                      position+=samples+(36000 if j+1<len(sizes) else 0)
+                  assert position==total+rec['sample_count']
+                  f.write(data)
+                  total+=len(data)//2
+          assert len(timings)==471 and timings[-1]['end_sample']==total
+          dest=final/'RL-010.mp3'
+          cmd('ffmpeg','-nostdin','-v','error','-xerror','-f','s16le','-ar','24000','-ac','1','-i',str(pcm),'-map_metadata','-1','-c:a','libmp3lame','-b:a','48k','-write_xing','1',str(dest))
+          assert len(decode(dest))==2*total
+          rec={'lesson':'RL-010','voice':'Park Sojeong','sentences':471,'shards':68,'sample_rate_hz':24000,'channels':1,'bitrate_kbps':48,'gap_samples':36000,'decoded_sample_count':total,'source_sha256':source,'plan_sha256':plan,'run_id':run,'sha256':hashlib.sha256(dest.read_bytes()).hexdigest(),'bytes':dest.stat().st_size}
+          rec['sentence_timing']=timings
+          (final/'RL-010.json').write_text(json.dumps(rec,sort_keys=True)+'\n')
+          print(json.dumps({k:v for k,v in rec.items() if k!='sentence_timing'},sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: RL-010-full-verified-${{ github.run_id }}
+          path: final/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
