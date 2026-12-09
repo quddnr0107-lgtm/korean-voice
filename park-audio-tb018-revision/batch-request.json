@@ -1,1 +1,13 @@
-{"schema": "lecture-audio-shards/v1", "lesson": "TB-018", "starts": [272, 279, 286, 293, 300, 307, 314, 321, 328, 334, 341, 348, 355, 362, 369, 376, 383, 390, 397], "source_sha256": "7bdf5f87c1f20f323c1cff0f3fedec35cf36b638d01340675044b6f486bd796c", "plan_sha256": "0a85ea26486e4a60a83699a5310e8bd9d842247681b52c06716c845415d72c52"}
+{
+  "schema": "lecture-audio-shards/v1",
+  "lesson": "TB-018",
+  "starts": [
+    0,
+    7,
+    14,
+    21,
+    28
+  ],
+  "source_sha256": "7bdf5f87c1f20f323c1cff0f3fedec35cf36b638d01340675044b6f486bd796c",
+  "plan_sha256": "0a85ea26486e4a60a83699a5310e8bd9d842247681b52c06716c845415d72c52"
+}
