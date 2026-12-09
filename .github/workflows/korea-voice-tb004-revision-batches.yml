@@ -1,13 +1,13 @@
 name: Park Sojeong TB-004 full approved audio production
 on:
   push:
-    branches: [production/park-tb004-20261209]
+    branches: [repair/park-tb004-retry500-20261209]
     paths: [park-audio-tb004-revision/batch-request.json]
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: park-audio-public-303-tb004-main
+  group: park-audio-public-303-tb004-retry500
   cancel-in-progress: false
 jobs:
   preflight:
@@ -31,15 +31,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48312238553/jobs?per_page=100" > "$RUNNER_TEMP/48312238553.json"
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48309399386/jobs?per_page=100" > "$RUNNER_TEMP/48309399386.json"
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48311256994/jobs?per_page=100" > "$RUNNER_TEMP/48311256994.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48327821053/jobs?per_page=100" > "$RUNNER_TEMP/48327821053.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48338310411/jobs?per_page=100" > "$RUNNER_TEMP/48338310411.json"
           python3 - <<'PY'
           import json,os
           from pathlib import Path
           root=Path(os.environ['RUNNER_TEMP'])
           used=0
-          for run,expected,maximum in [[48312238553,2,2],[48309399386,53,36],[48311256994,72,23]]:
+          for run,expected,maximum in [[48327821053,65,13],[48338310411,85,30]]:
               d=json.loads((root/f'{run}.json').read_text())
               jobs=d['jobs']
               workers=[j for j in jobs if j['name'].startswith('pilot (')]
@@ -49,7 +48,7 @@ jobs:
               archive_done=any(j['name']=='archive' and j['status']=='completed' for j in jobs)
               used+=limited+int(not archive_done)
               print(run,'synthesis running',sum(j['status']=='in_progress' for j in workers),'queued',sum(j['status']=='queued' for j in workers),'conservative limit',limited)
-          cap=40-used
+          cap=min(1,40-used)
           assert 1<=cap<=40
           print('Maximum admitted TB-004 workers:',cap)
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
@@ -67,7 +66,7 @@ jobs:
           assert r['source_sha256']=='076485ad45785c6af3fba8cfd38b62a695f89bba4361922bcacc1380b84fd28e'
           assert r['plan_sha256']=='10414b911c57a43b42cca6b5696328cb5858b3dcca9ffb5991b66c4463d09bcd'
           jobs=r['starts']
-          assert isinstance(jobs,list) and len(jobs)==78
+          assert jobs == [500]
           assert jobs == sorted(set(jobs)) and all(type(x) is int and x in [0, 7, 14, 21, 28, 32, 39, 46, 53, 60, 67, 74, 81, 88, 95, 102, 109, 116, 123, 130, 137, 144, 151, 158, 165, 172, 179, 186, 193, 200, 207, 214, 221, 228, 235, 242, 249, 256, 263, 270, 277, 284, 291, 298, 305, 312, 319, 326, 333, 340, 347, 354, 360, 367, 374, 381, 388, 395, 402, 409, 416, 423, 430, 437, 444, 451, 458, 465, 472, 479, 486, 493, 500, 506, 513, 520, 527, 534] for x in jobs)
           assert len(jobs)==len(set(jobs))
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
@@ -151,7 +150,7 @@ jobs:
       - name: Ensure FFmpeg is installed
         run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: Render up to seven exact sentences inside a verified network-free namespace
-        timeout-minutes: 60
+        timeout-minutes: 90
         run: |
           set -eu
           umask 077
@@ -198,6 +197,13 @@ jobs:
           pattern: TB-004-revision-audio-batch-${{ github.run_id }}-start-*
           path: shards
           merge-multiple: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48316853519
+          pattern: TB-004-revision-audio-batch-48316853519-start-*
+          path: shards
+          merge-multiple: false
       - name: Verify all 541 sentences and assemble the exact full MP3
         shell: bash
         run: |
@@ -207,13 +213,18 @@ jobs:
           from pathlib import Path
           from zipfile import ZipFile
           run=int(os.environ['GITHUB_RUN_ID'])
-          starts=json.loads(os.environ['STARTS'])
+          assert json.loads(os.environ['STARTS']) == [500]
+          starts=[0, 7, 14, 21, 28, 32, 39, 46, 53, 60, 67, 74, 81, 88, 95, 102, 109, 116, 123, 130, 137, 144, 151, 158, 165, 172, 179, 186, 193, 200, 207, 214, 221, 228, 235, 242, 249, 256, 263, 270, 277, 284, 291, 298, 305, 312, 319, 326, 333, 340, 347, 354, 360, 367, 374, 381, 388, 395, 402, 409, 416, 423, 430, 437, 444, 451, 458, 465, 472, 479, 486, 493, 500, 506, 513, 520, 527, 534]
+          original=48316853519
+          def origin(start):
+              return run if start==500 else original
           dirs=Path('shards')
           source='076485ad45785c6af3fba8cfd38b62a695f89bba4361922bcacc1380b84fd28e'
           plan='10414b911c57a43b42cca6b5696328cb5858b3dcca9ffb5991b66c4463d09bcd'
-          prefix=f'TB-004-revision-audio-batch-{run}-start-'
+          def shard(start):
+              return f'TB-004-revision-audio-batch-{origin(start)}-start-{start}'
           assert len(starts)==78 and list(sorted(starts))==starts
-          assert {p.name for p in dirs.iterdir()}=={prefix+str(i) for i in starts}
+          assert {p.name for p in dirs.iterdir()}=={shard(i) for i in starts}
           final=Path('final')
           final.mkdir()
           pcm=Path('audio.s16le')
@@ -226,11 +237,11 @@ jobs:
           with pcm.open('wb') as f:
               for i,start in enumerate(starts):
                   end=(starts+[541])[i+1]
-                  d=dirs/(prefix+str(start))
+                  d=dirs/shard(start)
                   mp=d/f'TB-004-{start+1:03}-{end:03}.mp3'
                   assert {v.name for v in d.iterdir()}=={mp.name,'receipt.json'}
                   rec=json.loads((d/'receipt.json').read_text())
-                  assert (rec['run_id'],rec['plan_sha256'],rec['lesson'],rec['first_sentence'],rec['last_sentence'])==(run,plan,'TB-004',start+1,end)
+                  assert (rec['run_id'],rec['plan_sha256'],rec['lesson'],rec['first_sentence'],rec['last_sentence'])==(origin(start),plan,'TB-004',start+1,end)
                   assert rec['sentence_count']==end-start and rec['gap_samples']==36000
                   assert hashlib.sha256(mp.read_bytes()).hexdigest()==rec['sha256']
                   sizes=rec['chunk_samples']
@@ -243,7 +254,7 @@ jobs:
                       total+=36000
                   position=total
                   for j,samples in enumerate(sizes):
-                      timings.append({'sentence':start+j+1,'start_sample':position,'end_sample':position+samples,'origin_run_id':run})
+                      timings.append({'sentence':start+j+1,'start_sample':position,'end_sample':position+samples,'origin_run_id':origin(start)})
                       position+=samples+(36000 if j+1<len(sizes) else 0)
                   assert position==total+rec['sample_count']
                   f.write(data)
@@ -252,7 +263,7 @@ jobs:
           dest=final/'TB-004.mp3'
           cmd('ffmpeg','-nostdin','-v','error','-xerror','-f','s16le','-ar','24000','-ac','1','-i',str(pcm),'-map_metadata','-1','-c:a','libmp3lame','-b:a','48k','-write_xing','1',str(dest))
           assert len(decode(dest))==2*total
-          rec={'lesson':'TB-004','voice':'Park Sojeong','sentences':541,'shards':78,'sample_rate_hz':24000,'channels':1,'bitrate_kbps':48,'gap_samples':36000,'decoded_sample_count':total,'source_sha256':source,'plan_sha256':plan,'run_id':run,'sha256':hashlib.sha256(dest.read_bytes()).hexdigest(),'bytes':dest.stat().st_size}
+          rec={'lesson':'TB-004','voice':'Park Sojeong','sentences':541,'shards':78,'sample_rate_hz':24000,'channels':1,'bitrate_kbps':48,'gap_samples':36000,'decoded_sample_count':total,'source_sha256':source,'plan_sha256':plan,'run_id':run,'source_run_id':original,'sha256':hashlib.sha256(dest.read_bytes()).hexdigest(),'bytes':dest.stat().st_size}
           rec['sentence_timing']=timings
           (final/'TB-004.json').write_text(json.dumps(rec,sort_keys=True)+'\n')
           print(json.dumps({k:v for k,v in rec.items() if k!='sentence_timing'},sort_keys=True))
