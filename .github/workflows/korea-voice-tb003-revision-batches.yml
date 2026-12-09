@@ -1,12 +1,12 @@
-name: Park Sojeong TB-003 approved minimal revision audio production
+name: Park Sojeong TB-003 full approved audio production
 on:
   push:
-    branches: [pilot/tb003-revision-wave-0400-20261207]
+    branches: [production/park-tb003-20261209]
     paths: [park-audio-tb003-revision/batch-request.json]
 permissions:
   contents: read
 concurrency:
-  group: park-audio-tb003-revision-${{ github.sha }}
+  group: park-audio-public-303
   cancel-in-progress: false
 jobs:
   preflight:
@@ -35,7 +35,7 @@ jobs:
           assert r['source_sha256']=='82bda5132f1347cc50e563af59eb350a43a3a6c7c5e3dc637f715cda34fef983'
           assert r['plan_sha256']=='e7f8800bca777c85acfaca161be5cbe36c0c0a9ffd668022652a14c80d1bdc53'
           jobs=r['starts']
-          assert isinstance(jobs,list) and 1<=len(jobs)<=40
+          assert isinstance(jobs,list) and len(jobs)==68
           assert jobs == sorted(set(jobs)) and all(type(x) is int and x in [0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126, 133, 140, 146, 153, 159, 166, 173, 180, 186, 193, 200, 206, 213, 220, 227, 234, 241, 247, 254, 260, 267, 274, 281, 288, 295, 302, 309, 316, 323, 330, 337, 344, 351, 358, 365, 372, 379, 386, 393, 400, 407, 414, 421, 428, 435, 442, 449, 456, 463] for x in jobs)
           assert len(jobs)==len(set(jobs))
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
@@ -48,7 +48,7 @@ jobs:
     timeout-minutes: 105
     strategy:
       fail-fast: false
-      max-parallel: 9
+      max-parallel: 40
       matrix:
         start: ${{ fromJSON(needs.preflight.outputs.starts) }}
     env:
@@ -116,6 +116,8 @@ jobs:
           s.verify_model(path)
           print('All pinned model file digests passed.')
           PY
+      - name: Ensure FFmpeg is installed
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: Render up to seven exact sentences inside a verified network-free namespace
         timeout-minutes: 60
         run: |
@@ -146,4 +148,86 @@ jobs:
             ${{ runner.temp }}/park-public/*.mp3
             ${{ runner.temp }}/park-public/receipt.json
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 3
+
+  archive:
+    needs: [preflight, pilot]
+    if: needs.pilot.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      STARTS: ${{ needs.preflight.outputs.starts }}
+    steps:
+      - name: Ensure FFmpeg is installed
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: TB-003-revision-audio-batch-${{ github.run_id }}-start-*
+          path: shards
+          merge-multiple: false
+      - name: Verify all 470 sentences and assemble the exact full MP3
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, hashlib, subprocess as sp, os
+          from pathlib import Path
+          from zipfile import ZipFile
+          run=int(os.environ['GITHUB_RUN_ID'])
+          starts=json.loads(os.environ['STARTS'])
+          dirs=Path('shards')
+          source='82bda5132f1347cc50e563af59eb350a43a3a6c7c5e3dc637f715cda34fef983'
+          plan='e7f8800bca777c85acfaca161be5cbe36c0c0a9ffd668022652a14c80d1bdc53'
+          prefix=f'TB-003-revision-audio-batch-{run}-start-'
+          assert len(starts)==68 and list(sorted(starts))==starts
+          assert {p.name for p in dirs.iterdir()}=={prefix+str(i) for i in starts}
+          final=Path('final')
+          final.mkdir()
+          pcm=Path('audio.s16le')
+          def cmd(*argv):
+              return sp.check_output(argv,stderr=sp.PIPE)
+          def decode(file):
+              return cmd('ffmpeg','-nostdin','-v','error','-xerror','-i',str(file),'-map','0:a:0','-ar','24000','-ac','1','-f','s16le','-')
+          total=0
+          timings=[]
+          with pcm.open('wb') as f:
+              for i,start in enumerate(starts):
+                  end=(starts+[470])[i+1]
+                  d=dirs/(prefix+str(start))
+                  mp=d/f'TB-003-{start+1:03}-{end:03}.mp3'
+                  assert {v.name for v in d.iterdir()}=={mp.name,'receipt.json'}
+                  rec=json.loads((d/'receipt.json').read_text())
+                  assert (rec['run_id'],rec['plan_sha256'],rec['lesson'],rec['first_sentence'],rec['last_sentence'])==(run,plan,'TB-003',start+1,end)
+                  assert rec['sentence_count']==end-start and rec['gap_samples']==36000
+                  assert hashlib.sha256(mp.read_bytes()).hexdigest()==rec['sha256']
+                  sizes=rec['chunk_samples']
+                  assert len(sizes)==end-start and all(type(k) is int and k>0 for k in sizes)
+                  assert sum(sizes)+36000*(len(sizes)-1)==rec['sample_count']
+                  data=decode(mp)
+                  assert len(data)==2*rec['sample_count'] and len(data)>0
+                  if i:
+                      f.write(bytes(72000))
+                      total+=36000
+                  position=total
+                  for j,samples in enumerate(sizes):
+                      timings.append({'sentence':start+j+1,'start_sample':position,'end_sample':position+samples,'origin_run_id':run})
+                      position+=samples+(36000 if j+1<len(sizes) else 0)
+                  assert position==total+rec['sample_count']
+                  f.write(data)
+                  total+=len(data)//2
+          assert len(timings)==470 and timings[-1]['end_sample']==total
+          dest=final/'TB-003.mp3'
+          cmd('ffmpeg','-nostdin','-v','error','-xerror','-f','s16le','-ar','24000','-ac','1','-i',str(pcm),'-map_metadata','-1','-c:a','libmp3lame','-b:a','48k','-write_xing','1',str(dest))
+          assert len(decode(dest))==2*total
+          rec={'lesson':'TB-003','voice':'Park Sojeong','sentences':470,'shards':68,'sample_rate_hz':24000,'channels':1,'bitrate_kbps':48,'gap_samples':36000,'decoded_sample_count':total,'source_sha256':source,'plan_sha256':plan,'run_id':run,'sha256':hashlib.sha256(dest.read_bytes()).hexdigest(),'bytes':dest.stat().st_size}
+          rec['sentence_timing']=timings
+          (final/'TB-003.json').write_text(json.dumps(rec,sort_keys=True)+'\n')
+          print(json.dumps({k:v for k,v in rec.items() if k!='sentence_timing'},sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: TB-003-full-verified-${{ github.run_id }}
+          path: final/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
