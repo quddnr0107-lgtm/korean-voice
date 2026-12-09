@@ -5,8 +5,9 @@ on:
     paths: [park-audio-tb005-revision/batch-request.json]
 permissions:
   contents: read
+  actions: read
 concurrency:
-  group: park-audio-public-303
+  group: park-audio-public-303-tb005-main
   cancel-in-progress: false
 jobs:
   preflight:
@@ -15,6 +16,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       starts: ${{ steps.queue.outputs.starts }}
+      capacity: ${{ steps.capacity.outputs.count }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -23,6 +25,33 @@ jobs:
           set -eu
           echo '4e4492f704ea8210a7151c284a6afc7d0f1537fb5c7dbfe83802e83e80f5affd  park-audio-tb005-revision/TB-005.txt' | sha256sum -c -
           sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python3)" park-audio-tb005-revision/namespace_guard.py --uid "$(id -u)" --host-netns "$(readlink /proc/self/ns/net)"
+      - id: capacity
+        name: Count outstanding jobs in both earlier lectures and reserve their archive slots
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48300561892/jobs?per_page=100" > "$RUNNER_TEMP/prior24.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48309399386/jobs?per_page=100" > "$RUNNER_TEMP/prior18.json"
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          base=Path(os.environ['RUNNER_TEMP'])
+          capacity=40
+          for file,expected in [('prior24.json',54),('prior18.json',53)]:
+              d=json.loads((base/file).read_text())
+              jobs=d['jobs']
+              workers=[j for j in jobs if j['name'].startswith('pilot (')]
+              assert len(jobs)==d['total_count'] and len(workers)==expected
+              outstanding=sum(j['status']!='completed' for j in workers)
+              archive_done=any(j['name']=='archive' and j['status']=='completed' for j in jobs)
+              print(file,'running',sum(j['status']=='in_progress' for j in workers),'queued',sum(j['status']=='queued' for j in workers),'nonterminal',outstanding)
+              capacity-=outstanding+int(not archive_done)
+          assert 1<=capacity<=40
+          print('Maximum admitted TB-005 workers:',capacity)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              print('count='+str(capacity),file=f)
+          PY
       - id: queue
         name: Validate nonoverlapping, bounded public batch
         run: |
@@ -48,7 +77,7 @@ jobs:
     timeout-minutes: 105
     strategy:
       fail-fast: false
-      max-parallel: 40
+      max-parallel: ${{ fromJSON(needs.preflight.outputs.capacity) }}
       matrix:
         start: ${{ fromJSON(needs.preflight.outputs.starts) }}
     env:
@@ -189,6 +218,7 @@ jobs:
           def decode(file):
               return cmd('ffmpeg','-nostdin','-v','error','-xerror','-i',str(file),'-map','0:a:0','-ar','24000','-ac','1','-f','s16le','-')
           total=0
+          timings=[]
           with pcm.open('wb') as f:
               for i,start in enumerate(starts):
                   end=(starts+[504])[i+1]
@@ -199,19 +229,29 @@ jobs:
                   assert (rec['run_id'],rec['plan_sha256'],rec['lesson'],rec['first_sentence'],rec['last_sentence'])==(run,plan,'TB-005',start+1,end)
                   assert rec['sentence_count']==end-start and rec['gap_samples']==36000
                   assert hashlib.sha256(mp.read_bytes()).hexdigest()==rec['sha256']
+                  sizes=rec['chunk_samples']
+                  assert len(sizes)==end-start and all(type(k) is int and k>0 for k in sizes)
+                  assert sum(sizes)+36000*(len(sizes)-1)==rec['sample_count']
                   data=decode(mp)
                   assert len(data)==2*rec['sample_count'] and len(data)>0
                   if i:
                       f.write(bytes(72000))
                       total+=36000
+                  position=total
+                  for j,samples in enumerate(sizes):
+                      timings.append({'sentence':start+j+1,'start_sample':position,'end_sample':position+samples,'origin_run_id':run})
+                      position+=samples+(36000 if j+1<len(sizes) else 0)
+                  assert position==total+rec['sample_count']
                   f.write(data)
                   total+=len(data)//2
+          assert len(timings)==504 and timings[-1]['end_sample']==total
           dest=final/'TB-005.mp3'
           cmd('ffmpeg','-nostdin','-v','error','-xerror','-f','s16le','-ar','24000','-ac','1','-i',str(pcm),'-map_metadata','-1','-c:a','libmp3lame','-b:a','48k','-write_xing','1',str(dest))
           assert len(decode(dest))==2*total
           rec={'lesson':'TB-005','voice':'Park Sojeong','sentences':504,'shards':72,'sample_rate_hz':24000,'channels':1,'bitrate_kbps':48,'gap_samples':36000,'decoded_sample_count':total,'source_sha256':source,'plan_sha256':plan,'run_id':run,'sha256':hashlib.sha256(dest.read_bytes()).hexdigest(),'bytes':dest.stat().st_size}
+          rec['sentence_timing']=timings
           (final/'TB-005.json').write_text(json.dumps(rec,sort_keys=True)+'\n')
-          print(json.dumps(rec,sort_keys=True))
+          print(json.dumps({k:v for k,v in rec.items() if k!='sentence_timing'},sort_keys=True))
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
