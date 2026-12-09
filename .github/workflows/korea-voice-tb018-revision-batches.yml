@@ -1,12 +1,13 @@
-name: Park Sojeong TB-018 approved minimal revision audio production
+name: Park Sojeong TB-018 bounded refill bridge
 on:
   push:
-    branches: [pilot/tb018-revision-final-0455-20261207]
+    branches: [production/park-tb018-bridge-20261209]
     paths: [park-audio-tb018-revision/batch-request.json]
 permissions:
   contents: read
+  actions: read
 concurrency:
-  group: park-audio-tb018-revision-${{ github.sha }}
+  group: park-audio-public-303-bridge
   cancel-in-progress: false
 jobs:
   preflight:
@@ -23,6 +24,26 @@ jobs:
           set -eu
           echo '7bdf5f87c1f20f323c1cff0f3fedec35cf36b638d01340675044b6f486bd796c  park-audio-tb018-revision/TB-018.txt' | sha256sum -c -
           sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python3)" park-audio-tb018-revision/namespace_guard.py --uid "$(id -u)" --host-netns "$(readlink /proc/self/ns/net)"
+      - name: Check the exact active run before admitting five refill jobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48300561892/jobs?per_page=100" > "$RUNNER_TEMP/prior.json"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          d=json.loads((Path(os.environ['RUNNER_TEMP'])/'prior.json').read_text())
+          jobs=d['jobs']
+          assert d['total_count']==len(jobs)
+          workers=[j for j in jobs if j['name'].startswith('pilot (')]
+          assert len(workers)==54
+          unknown=[j for j in jobs if j['status']!='completed']
+          assert len(unknown)+5<=40, 'Not enough confirmed runner headroom'
+          print('Prior synthesis jobs running:',sum(j['status']=='in_progress' for j in workers))
+          print('Prior synthesis jobs queued:',sum(j['status']=='queued' for j in workers))
+          print('Prior jobs not terminal, including archive:',len(unknown),'; admitting only five')
+          PY
       - id: queue
         name: Validate nonoverlapping, bounded public batch
         run: |
@@ -35,7 +56,7 @@ jobs:
           assert r['source_sha256']=='7bdf5f87c1f20f323c1cff0f3fedec35cf36b638d01340675044b6f486bd796c'
           assert r['plan_sha256']=='0a85ea26486e4a60a83699a5310e8bd9d842247681b52c06716c845415d72c52'
           jobs=r['starts']
-          assert isinstance(jobs,list) and 1<=len(jobs)<=40
+          assert jobs == [0, 7, 14, 21, 28]
           assert jobs == sorted(set(jobs)) and all(type(x) is int and x in [0, 7, 14, 21, 28, 35, 42, 49, 55, 62, 69, 76, 83, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181, 188, 195, 202, 209, 216, 223, 230, 237, 244, 251, 258, 265, 272, 279, 286, 293, 300, 307, 314, 321, 328, 334, 341, 348, 355, 362, 369, 376, 383, 390, 397] for x in jobs)
           assert len(jobs)==len(set(jobs))
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
@@ -48,7 +69,7 @@ jobs:
     timeout-minutes: 105
     strategy:
       fail-fast: false
-      max-parallel: 1
+      max-parallel: 5
       matrix:
         start: ${{ fromJSON(needs.preflight.outputs.starts) }}
     env:
@@ -116,6 +137,8 @@ jobs:
           s.verify_model(path)
           print('All pinned model file digests passed.')
           PY
+      - name: Ensure FFmpeg is installed
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: Render up to seven exact sentences inside a verified network-free namespace
         timeout-minutes: 60
         run: |
@@ -146,4 +169,4 @@ jobs:
             ${{ runner.temp }}/park-public/*.mp3
             ${{ runner.temp }}/park-public/receipt.json
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 3
