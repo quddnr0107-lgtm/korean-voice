@@ -1,0 +1,97 @@
+name: Recover PR 1220 audio archives without synthesis
+on:
+  push:
+    branches: [repair/park-pr1220-archive-20261209]
+    paths: [park-pr1220/archive-repair-request.txt]
+concurrency:
+  group: park-pr1220-audio-20261209
+  cancel-in-progress: false
+permissions:
+  actions: read
+  contents: write
+jobs:
+  archive-only:
+    if: github.repository == 'quddnr0107-lgtm/korean-voice' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Verify source synthesis jobs before recovering audio
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          for pair in '48263314056 91' '48263466538 104'; do
+            set -- $pair
+            run_id="$1"; count="$2"
+            base="repos/$GITHUB_REPOSITORY/actions/runs/$run_id"
+            status="$(gh api "$base" --jq .status)"
+            test "$status" = completed
+            good="$(gh api --paginate "$base/jobs?per_page=100" --jq '.jobs[]|select((.name|startswith("pilot (")) and .conclusion=="success")|.id' | wc -l)"
+            if [ "$good" = "$count" ]; then
+              printf 'ok%s=true\n' "$run_id" >> "$GITHUB_OUTPUT"
+            else
+              printf 'ok%s=false\n' "$run_id" >> "$GITHUB_OUTPUT"
+              echo "::warning::Run $run_id has $good / $count successful synthesis shards."
+            fi
+          done
+      - name: Install ffmpeg on the standard runner
+        run: |
+          set -eu
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          ffmpeg -version | sed -n '1p'
+          ffprobe -version | sed -n '1p'
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 87ccd6db30d50e13880fcf3552b19d619375fd06
+          path: wave-one
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 2babb98eed20b4136b07fc189eac63541bf16719
+          path: wave-two
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: steps.source.outputs.ok48263314056 == 'true'
+        with:
+          pattern: '*-pr1220-audio-48263314056-start-*'
+          path: ${{ runner.temp }}/parts1
+          run-id: '48263314056'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: steps.source.outputs.ok48263466538 == 'true'
+        with:
+          pattern: '*-pr1220-audio-48263466538-start-*'
+          path: ${{ runner.temp }}/parts2
+          run-id: '48263466538'
+          github-token: ${{ github.token }}
+      - name: Assemble exact existing MP3 segments and verify decoded sample counts
+        run: |
+          set -eu
+          if [ -d "$RUNNER_TEMP/parts1" ]; then
+            env GITHUB_RUN_ID=48263314056 python3 wave-one/park-pr1220/join.py "$RUNNER_TEMP/parts1" "$RUNNER_TEMP/final1"
+          fi
+          if [ -d "$RUNNER_TEMP/parts2" ]; then
+            env GITHUB_RUN_ID=48263466538 python3 wave-two/park-pr1220/join.py "$RUNNER_TEMP/parts2" "$RUNNER_TEMP/final2"
+          fi
+          test -d "$RUNNER_TEMP/final1" || test -d "$RUNNER_TEMP/final2"
+      - name: Store verified audio only in lecture order
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          for lesson in RL-015 RL-020 DR-042 DR-045 DR-047 DR-076; do
+            case "$lesson" in
+              RL-015|DR-042) dir="$RUNNER_TEMP/final2"; head=2babb98eed20b4136b07fc189eac63541bf16719 ;;
+              *) dir="$RUNNER_TEMP/final1"; head=87ccd6db30d50e13880fcf3552b19d619375fd06 ;;
+            esac
+            test -s "$dir/$lesson.mp3" || continue
+            test -s "$dir/$lesson.json"
+            tag="park-pr1220-${lesson}-20261209"
+            if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              echo "Existing release left unchanged: $tag"
+              continue
+            fi
+            gh release create "$tag" "$dir/$lesson.mp3" "$dir/$lesson.json" --repo "$GITHUB_REPOSITORY" --target "$head" --title "$lesson revised Park Sojeong audio" --notes "Verified lesson MP3. Reassembled from existing synthesis shards. No site deployment." --latest=false
+          done
