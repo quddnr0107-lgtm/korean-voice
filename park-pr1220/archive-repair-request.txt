@@ -1,1 +1,1 @@
-Recover verified source runs 48263314056 (91) and 48263466538 (104), including all REST pages. Archive only; no synthesis.
+Recover verified source runs 48263314056 and 48263466538; preserve final MP3 and receipt as Actions artifact without Releases writes. No synthesis.
