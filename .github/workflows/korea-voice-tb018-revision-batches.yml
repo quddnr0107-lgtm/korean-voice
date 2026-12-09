@@ -5,6 +5,7 @@ on:
     paths: [park-audio-tb018-revision/batch-request.json]
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: park-audio-public-303
   cancel-in-progress: false
@@ -15,6 +16,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       starts: ${{ steps.queue.outputs.starts }}
+      reused: ${{ steps.bridge.outputs.starts }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -23,8 +25,33 @@ jobs:
           set -eu
           echo '7bdf5f87c1f20f323c1cff0f3fedec35cf36b638d01340675044b6f486bd796c  park-audio-tb018-revision/TB-018.txt' | sha256sum -c -
           sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python3)" park-audio-tb018-revision/namespace_guard.py --uid "$(id -u)" --host-netns "$(readlink /proc/self/ns/net)"
+      - id: bridge
+        name: Wait for prior runs and identify the refill shards to preserve
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48304186340/jobs?per_page=100" > "$RUNNER_TEMP/bridge.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48300561892/jobs?per_page=100" > "$RUNNER_TEMP/prior.json"
+          python3 - <<'PY'
+          import json,os,re
+          from pathlib import Path
+          tmp=Path(os.environ['RUNNER_TEMP'])
+          def workers(filename,count):
+              a=json.loads((tmp/filename).read_text())
+              j=[i for i in a['jobs'] if i['name'].startswith('pilot (')]
+              assert a['total_count']==len(a['jobs']) and len(j)==count and all(i['status']=='completed' for i in j)
+              return j
+          workers('prior.json',54)
+          p=[(int(re.fullmatch(r'pilot \((\d+)\)',j['name']).group(1)),j['conclusion']) for j in workers('bridge.json',5)]
+          assert {i for i,_ in p}=={0,7,14,21,28}
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              print('starts='+json.dumps(sorted(i for i,v in p if v=='success'),separators=(',',':')),file=f)
+          PY
       - id: queue
-        name: Validate nonoverlapping, bounded public batch
+        name: Validate batch without repeating successful refill jobs
+        env:
+          ALREADY_DONE: ${{ steps.bridge.outputs.starts }}
         run: |
           python3 - <<'PYQUEUE'
           import json, os, re
@@ -35,7 +62,9 @@ jobs:
           assert r['source_sha256']=='7bdf5f87c1f20f323c1cff0f3fedec35cf36b638d01340675044b6f486bd796c'
           assert r['plan_sha256']=='0a85ea26486e4a60a83699a5310e8bd9d842247681b52c06716c845415d72c52'
           jobs=r['starts']
-          assert isinstance(jobs,list) and len(jobs)==57
+          assert isinstance(jobs,list) and 53<=len(jobs)<=58
+          done=json.loads(os.environ['ALREADY_DONE'])
+          assert jobs==[i for i in [0,7,14,21,28,35,42,49,55,62,69,76,83,90,97,104,111,118,125,132,139,146,153,160,167,174,181,188,195,202,209,216,223,230,237,244,251,258,265,272,279,286,293,300,307,314,321,328,334,341,348,355,362,369,376,383,390,397] if i not in done]
           assert jobs == sorted(set(jobs)) and all(type(x) is int and x in [0, 7, 14, 21, 28, 35, 42, 49, 55, 62, 69, 76, 83, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181, 188, 195, 202, 209, 216, 223, 230, 237, 244, 251, 258, 265, 272, 279, 286, 293, 300, 307, 314, 321, 328, 334, 341, 348, 355, 362, 369, 376, 383, 390, 397] for x in jobs)
           assert len(jobs)==len(set(jobs))
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
@@ -157,6 +186,7 @@ jobs:
     timeout-minutes: 12
     env:
       STARTS: ${{ needs.preflight.outputs.starts }}
+      REUSED: ${{ needs.preflight.outputs.reused }}
     steps:
       - name: Ensure FFmpeg is installed
         run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
@@ -164,6 +194,15 @@ jobs:
         with:
           pattern: TB-018-revision-audio-batch-${{ github.run_id }}-start-*
           path: shards
+          merge-multiple: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: needs.preflight.outputs.reused != '[]'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48304186340
+          repository: quddnr0107-lgtm/korean-voice
+          pattern: TB-018-revision-audio-batch-48304186340-start-*
+          path: bridge-shards
           merge-multiple: false
       - name: Verify all 404 sentences and assemble the exact full MP3
         shell: bash
@@ -174,13 +213,20 @@ jobs:
           from pathlib import Path
           from zipfile import ZipFile
           run=int(os.environ['GITHUB_RUN_ID'])
-          starts=json.loads(os.environ['STARTS'])
+          new=json.loads(os.environ['STARTS'])
+          reused=json.loads(os.environ['REUSED'])
+          starts=sorted(new+reused)
+          assert starts==[0,7,14,21,28,35,42,49,55,62,69,76,83,90,97,104,111,118,125,132,139,146,153,160,167,174,181,188,195,202,209,216,223,230,237,244,251,258,265,272,279,286,293,300,307,314,321,328,334,341,348,355,362,369,376,383,390,397]
+          bridge=48304186340
+          bpref=f'TB-018-revision-audio-batch-{bridge}-start-'
           dirs=Path('shards')
           source='353b59ec986211156faf3cf72b36822d4180957198cdb66399f0ba2641b36f62'
           plan='0a85ea26486e4a60a83699a5310e8bd9d842247681b52c06716c845415d72c52'
           prefix=f'TB-018-revision-audio-batch-{run}-start-'
-          assert len(starts)==57 and list(sorted(starts))==starts
-          assert {p.name for p in dirs.iterdir()}=={prefix+str(i) for i in starts}
+          assert len(starts)==58 and list(sorted(starts))==starts
+          assert {p.name for p in dirs.iterdir()}=={prefix+str(i) for i in new}
+          saved=Path('bridge-shards')
+          assert ({p.name for p in saved.iterdir()} if saved.exists() else set())=={bpref+str(i) for i in reused}
           final=Path('final')
           final.mkdir()
           pcm=Path('audio.s16le')
@@ -192,11 +238,13 @@ jobs:
           with pcm.open('wb') as f:
               for i,start in enumerate(starts):
                   end=(starts+[404])[i+1]
-                  d=dirs/(prefix+str(start))
+                  existing=start in reused
+                  origin=bridge if existing else run
+                  d=saved/(bpref+str(start)) if existing else dirs/(prefix+str(start))
                   mp=d/f'TB-018-{start+1:03}-{end:03}.mp3'
                   assert {v.name for v in d.iterdir()}=={mp.name,'receipt.json'}
                   rec=json.loads((d/'receipt.json').read_text())
-                  assert (rec['run_id'],rec['plan_sha256'],rec['lesson'],rec['first_sentence'],rec['last_sentence'])==(run,plan,'TB-018',start+1,end)
+                  assert (rec['run_id'],rec['plan_sha256'],rec['lesson'],rec['first_sentence'],rec['last_sentence'])==(origin,plan,'TB-018',start+1,end)
                   assert rec['sentence_count']==end-start and rec['gap_samples']==36000
                   assert hashlib.sha256(mp.read_bytes()).hexdigest()==rec['sha256']
                   data=decode(mp)
@@ -209,7 +257,7 @@ jobs:
           dest=final/'TB-018.mp3'
           cmd('ffmpeg','-nostdin','-v','error','-xerror','-f','s16le','-ar','24000','-ac','1','-i',str(pcm),'-map_metadata','-1','-c:a','libmp3lame','-b:a','48k','-write_xing','1',str(dest))
           assert len(decode(dest))==2*total
-          rec={'lesson':'TB-018','voice':'Park Sojeong','sentences':404,'shards':57,'sample_rate_hz':24000,'channels':1,'bitrate_kbps':48,'gap_samples':36000,'decoded_sample_count':total,'source_sha256':source,'plan_sha256':plan,'run_id':run,'sha256':hashlib.sha256(dest.read_bytes()).hexdigest(),'bytes':dest.stat().st_size}
+          rec={'lesson':'TB-018','voice':'Park Sojeong','sentences':404,'shards':58,'sample_rate_hz':24000,'channels':1,'bitrate_kbps':48,'gap_samples':36000,'decoded_sample_count':total,'source_sha256':source,'plan_sha256':plan,'run_id':run,'reused_run_id':bridge,'reused_shards':len(reused),'sha256':hashlib.sha256(dest.read_bytes()).hexdigest(),'bytes':dest.stat().st_size}
           (final/'TB-018.json').write_text(json.dumps(rec,sort_keys=True)+'\n')
           print(json.dumps(rec,sort_keys=True))
           PY
