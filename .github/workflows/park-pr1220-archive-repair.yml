@@ -59,13 +59,60 @@ jobs:
           path: ${{ runner.temp }}/parts1
           run-id: '48263314056'
           github-token: ${{ github.token }}
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      - name: Download all 104 second-batch artifacts with API pagination
         if: steps.source.outputs.ok48263466538 == 'true'
-        with:
-          pattern: '*-pr1220-audio-48263466538-start-*'
-          path: ${{ runner.temp }}/parts2
-          run-id: '48263466538'
-          github-token: ${{ github.token }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          from concurrent.futures import ThreadPoolExecutor
+          from pathlib import Path, PurePosixPath
+          import hashlib, io, json, os, subprocess, zipfile
+          repo=os.environ['GITHUB_REPOSITORY']
+          run=48263466538
+          base=f'repos/{repo}/actions'
+          dst=Path(os.environ['RUNNER_TEMP'])/'parts2'
+          dst.mkdir()
+          def gh(path): return subprocess.check_output(['gh','api',path],timeout=90)
+          artifacts=[]
+          page=1
+          while True:
+              response=json.loads(gh(f'{base}/runs/{run}/artifacts?per_page=100&page={page}'))
+              found=response['artifacts']
+              artifacts.extend(found)
+              if len(found)<100: break
+              page+=1
+              assert page<=4
+          expected={}
+          for lesson,n in [('RL-015',479),('DR-042',239)]:
+              for s in range(0,n,7):
+                  expected[f'{lesson}-pr1220-audio-{run}-start-{s}']=f'{lesson}-{s+1:03}-{min(n,s+7):03}.mp3'
+          index={}
+          for a in artifacts:
+              if a['name'] not in expected: continue
+              assert not a['expired'] and a['name'] not in index
+              index[a['name']]=a
+          assert set(index)==set(expected), sorted(set(expected)-set(index))
+          def get(item):
+              name,a=item
+              raw=gh(f"{base}/artifacts/{a['id']}/zip")
+              assert 0<len(raw)<40_000_000
+              assert a['digest']=='sha256:'+hashlib.sha256(raw).hexdigest()
+              with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                  files=[e for e in z.infolist() if not e.is_dir()]
+                  row={PurePosixPath(e.filename).name:e for e in files}
+                  assert len(files)==2 and set(row)=={'receipt.json',expected[name]}
+                  assert all(0<e.file_size<20_000_000 for e in files)
+                  d=dst/name
+                  d.mkdir()
+                  for filename,entry in row.items():
+                      (d/filename).write_bytes(z.read(entry))
+              return name
+          with ThreadPoolExecutor(max_workers=8) as p:
+              done=list(p.map(get,index.items()))
+          assert len(done)==104
+          print(f'Downloaded and verified {len(done)} named audio artifacts')
+          PY
       - name: Assemble exact existing MP3 segments and verify decoded sample counts
         run: |
           set -eu
