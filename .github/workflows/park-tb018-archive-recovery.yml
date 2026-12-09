@@ -19,6 +19,9 @@ jobs:
       REUSED: '[0,7,14,21,28]'
       MAIN_RUN: '48309399386'
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
       - name: Ensure FFmpeg is installed
         run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
@@ -41,6 +44,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          echo '7bdf5f87c1f20f323c1cff0f3fedec35cf36b638d01340675044b6f486bd796c  park-audio-tb018-revision/TB-018.txt' | sha256sum -c -
           python3 - <<'PY'
           import json, hashlib, subprocess as sp, os
           from pathlib import Path
@@ -54,7 +58,7 @@ jobs:
           bridge=48304186340
           bpref=f'TB-018-revision-audio-batch-{bridge}-start-'
           dirs=Path('shards')
-          source='353b59ec986211156faf3cf72b36822d4180957198cdb66399f0ba2641b36f62'
+          source='7bdf5f87c1f20f323c1cff0f3fedec35cf36b638d01340675044b6f486bd796c'
           plan='0a85ea26486e4a60a83699a5310e8bd9d842247681b52c06716c845415d72c52'
           prefix=f'TB-018-revision-audio-batch-{main_run}-start-'
           assert len(starts)==58 and list(sorted(starts))==starts
