@@ -1,32 +1,18 @@
 {
   "lessons": {
-    "RL-020": {
-      "source_sha256": "97ced1ed6cf6bf80f54b5cc71c1e40fe22336e407b57015f7068c20e51dfc5c6",
-      "plan_sha256": "4d2774c2a6fe79d1782a6720d664142bc63aa5d0c3e01cc1fb3bcc13f86125a3",
-      "n": 200,
+    "RL-015": {
+      "source_sha256": "fb51e20880a9ad1fc748ca416f5b7eecb55b68d76df3e6e92d1559d3f8d95d81",
+      "plan_sha256": "b5e6f8153cd0476ed4f2ccc8faaee647eacdac112243ea19bb9cd22cac1b0407",
+      "n": 479,
       "flags": 0,
-      "max_spoken": 146
+      "max_spoken": 228
     },
-    "DR-045": {
-      "source_sha256": "88a075e51c5bc75ac1384171d1418a98d1489d5f50d136dc3ffee6d298702778",
-      "plan_sha256": "95744d14d6accd6d7b0a3846014ecf5bf7c43a356d16a89b818e69765d9435bd",
-      "n": 110,
+    "DR-042": {
+      "source_sha256": "d13fd6b2c1c91f270f40d2279bc10a6f1bf2929045e2f6f279172cf01f3c1a01",
+      "plan_sha256": "307047b31b89f51b8201b5d7a85c04b4c58c872f7f7cfbcfdea562af2b841a35",
+      "n": 239,
       "flags": 0,
-      "max_spoken": 130
-    },
-    "DR-047": {
-      "source_sha256": "a02df55db02c006ec07fef01736f077a92dfbf610a39befe4e781e263a887b20",
-      "plan_sha256": "a4c4e607423c9093c86be2086612f5d0031f4af30878617bdb176738cdac7496",
-      "n": 131,
-      "flags": 0,
-      "max_spoken": 99
-    },
-    "DR-076": {
-      "source_sha256": "f8e2c2d962212276dea1f5c269ece476a970228a64e759be98cc0a1de30c170b",
-      "plan_sha256": "bb9dbf485c5ea81466f8eb41076ffc2e596feddfa8ebc9c60e3b98d2a3fb2df1",
-      "n": 187,
-      "flags": 0,
-      "max_spoken": 149
+      "max_spoken": 86
     }
   }
 }
