@@ -5,8 +5,9 @@ on:
     paths: [park-audio-tb022-revision/batch-request.json]
 permissions:
   contents: read
+  actions: read
 concurrency:
-  group: park-audio-public-303
+  group: park-audio-public-303-tb022-main
   cancel-in-progress: false
 jobs:
   preflight:
@@ -15,6 +16,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       starts: ${{ steps.queue.outputs.starts }}
+      capacity: ${{ steps.capacity.outputs.count }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -23,6 +25,34 @@ jobs:
           set -eu
           echo 'acca2ccfbc8e9a3853073ac922d0e87dd5241fb199c555268a69cd18c859428d  park-audio-tb022-revision/TB-022.txt' | sha256sum -c -
           sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python3)" park-audio-tb022-revision/namespace_guard.py --uid "$(id -u)" --host-netns "$(readlink /proc/self/ns/net)"
+      - id: capacity
+        name: Calculate spare standard capacity without overlapping more than forty workers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48316853519/jobs?per_page=100" > "$RUNNER_TEMP/48316853519.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48320663195/jobs?per_page=100" > "$RUNNER_TEMP/48320663195.json"
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])
+          used=0
+          for run,total,cap in [[48316853519,78,15],[48320663195,68,17]]:
+              d=json.loads((root/f'{run}.json').read_text())
+              jobs=d['jobs']
+              workers=[j for j in jobs if j['name'].startswith('pilot (')]
+              assert d['total_count']==len(jobs) and len(workers)==total
+              remaining=sum(j['status']!='completed' for j in workers)
+              archive_done=any(j['name']=='archive' and j['status']=='completed' for j in jobs)
+              used+=min(remaining,cap)+int(not archive_done)
+              print(run,'actually running',sum(j['status']=='in_progress' for j in workers),'queued',sum(j['status']=='queued' for j in workers),'remaining',remaining)
+          spare=40-used
+          assert 1<=spare<=40
+          print('Maximum admitted TB-022 workers:',spare)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              print('count='+str(spare),file=f)
+          PY
       - id: queue
         name: Validate nonoverlapping, bounded public batch
         run: |
@@ -48,7 +78,7 @@ jobs:
     timeout-minutes: 105
     strategy:
       fail-fast: false
-      max-parallel: 40
+      max-parallel: ${{ fromJSON(needs.preflight.outputs.capacity) }}
       matrix:
         start: ${{ fromJSON(needs.preflight.outputs.starts) }}
     env:
