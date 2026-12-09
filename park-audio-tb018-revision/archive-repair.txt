@@ -1,1 +1,1 @@
-Archive only. Verify 53 exact main shards from 48309399386 plus 5 exact refill shards from 48304186340.
+Archive only. Verify 53 exact main shards from 48309399386 plus 5 exact refill shards from 48304186340. Confirm the exact TB-018 manuscript digest before export.
