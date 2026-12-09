@@ -1,13 +1,13 @@
 name: Park Sojeong TB-016 full approved legal overview audio
 on:
   push:
-    branches: [repair/park-tb016-retry482-20261210]
+    branches: [repair/park-tb016-retry440-501-20261210]
     paths: [park-audio-tb016-revision/batch-request.json]
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: park-audio-tb016-retry482
+  group: park-audio-tb016-retry440-501
   cancel-in-progress: false
 jobs:
   preflight:
@@ -47,7 +47,7 @@ jobs:
               archive_done=any(j['name']=='archive' and j['status']=='completed' for j in jobs)
               used+=min(remaining,cap)+int(not archive_done)
               print(run,'actually running',sum(j['status']=='in_progress' for j in workers),'queued',sum(j['status']=='queued' for j in workers),'remaining',remaining)
-          spare=min(1,40-used)
+          spare=min(2,40-used)
           assert 1<=spare<=40
           print('Maximum admitted TB-016 workers:',spare)
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
@@ -65,7 +65,7 @@ jobs:
           assert r['source_sha256']=='d1923ead620a8262efc3cb20f3c81366155bdd01a2019d051cf619c941dbb46b'
           assert r['plan_sha256']=='2935f21638600868edf66de1b76821bdd4fc8f365a74ff6c68fb7c452615710f'
           jobs=r['starts']
-          assert jobs == [482]
+          assert jobs == [440,501]
           assert jobs == sorted(set(jobs)) and all(type(x) is int and x in [0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126, 133, 139, 146, 153, 160, 167, 174, 181, 188, 195, 202, 209, 216, 223, 230, 237, 244, 251, 258, 265, 272, 279, 286, 293, 300, 307, 314, 321, 328, 335, 342, 349, 356, 363, 370, 377, 384, 391, 398, 405, 412, 419, 426, 433, 440, 447, 454, 461, 468, 475, 482, 487, 494, 501, 508, 515, 522, 529, 536, 543, 550, 557, 564, 571, 578, 585, 592, 599, 606, 612, 619] for x in jobs)
           assert len(jobs)==len(set(jobs))
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
