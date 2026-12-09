@@ -1,12 +1,12 @@
-name: Park Sojeong TB-024 approved minimal revision audio production
+name: Park Sojeong TB-024 full approved audio production
 on:
   push:
-    branches: [pilot/tb024-revision-final-0547-20261207]
+    branches: [production/park-tb024-20261209]
     paths: [park-audio-tb024-revision/batch-request.json]
 permissions:
   contents: read
 concurrency:
-  group: park-audio-tb024-revision-${{ github.sha }}
+  group: park-audio-public-303
   cancel-in-progress: false
 jobs:
   preflight:
@@ -35,7 +35,7 @@ jobs:
           assert r['source_sha256']=='353b59ec986211156faf3cf72b36822d4180954198cdb66399f0ba2641b36f62'
           assert r['plan_sha256']=='575c74b28016ef8b270feb944e0f817009b620c7cde0158f17765b2bef23607c'
           jobs=r['starts']
-          assert isinstance(jobs,list) and 1<=len(jobs)<=40
+          assert isinstance(jobs,list) and len(jobs)==54
           assert jobs == sorted(set(jobs)) and all(type(x) is int and x in [0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126, 133, 140, 147, 154, 161, 168, 175, 182, 189, 196, 203, 210, 217, 224, 231, 238, 245, 252, 259, 266, 273, 280, 287, 294, 301, 308, 315, 322, 329, 336, 343, 349, 356, 363, 370] for x in jobs)
           assert len(jobs)==len(set(jobs))
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
@@ -48,7 +48,7 @@ jobs:
     timeout-minutes: 105
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 40
       matrix:
         start: ${{ fromJSON(needs.preflight.outputs.starts) }}
     env:
@@ -116,6 +116,8 @@ jobs:
           s.verify_model(path)
           print('All pinned model file digests passed.')
           PY
+      - name: Ensure FFmpeg is installed
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: Render up to seven exact sentences inside a verified network-free namespace
         timeout-minutes: 60
         run: |
@@ -146,4 +148,74 @@ jobs:
             ${{ runner.temp }}/park-public/*.mp3
             ${{ runner.temp }}/park-public/receipt.json
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 3
+  archive:
+    needs: [preflight, pilot]
+    if: needs.pilot.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      STARTS: ${{ needs.preflight.outputs.starts }}
+    steps:
+      - name: Ensure FFmpeg is installed
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: TB-024-revision-audio-batch-${{ github.run_id }}-start-*
+          path: shards
+          merge-multiple: false
+      - name: Verify all 377 sentences and assemble the exact full MP3
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, hashlib, subprocess as sp, os
+          from pathlib import Path
+          from zipfile import ZipFile
+          run=int(os.environ['GITHUB_RUN_ID'])
+          starts=json.loads(os.environ['STARTS'])
+          dirs=Path('shards')
+          source='353b59ec986211156faf3cf72b36822d4180954198cdb66399f0ba2641b36f62'
+          plan='575c74b28016ef8b270feb944e0f817009b620c7cde0158f17765b2bef23607c'
+          prefix=f'TB-024-revision-audio-batch-{run}-start-'
+          assert len(starts)==54 and list(sorted(starts))==starts
+          assert {p.name for p in dirs.iterdir()}=={prefix+str(i) for i in starts}
+          final=Path('final')
+          final.mkdir()
+          pcm=Path('audio.s16le')
+          def cmd(*argv):
+              return sp.check_output(argv,stderr=sp.PIPE)
+          def decode(file):
+              return cmd('ffmpeg','-nostdin','-v','error','-xerror','-i',str(file),'-map','0:a:0','-ar','24000','-ac','1','-f','s16le','-')
+          total=0
+          with pcm.open('wb') as f:
+              for i,start in enumerate(starts):
+                  end=(starts+[377])[i+1]
+                  d=dirs/(prefix+str(start))
+                  mp=d/f'TB-024-{start+1:03}-{end:03}.mp3'
+                  assert {v.name for v in d.iterdir()}=={mp.name,'receipt.json'}
+                  rec=json.loads((d/'receipt.json').read_text())
+                  assert (rec['run_id'],rec['plan_sha256'],rec['lesson'],rec['first_sentence'],rec['last_sentence'])==(run,plan,'TB-024',start+1,end)
+                  assert rec['sentence_count']==end-start and rec['gap_samples']==36000
+                  assert hashlib.sha256(mp.read_bytes()).hexdigest()==rec['sha256']
+                  data=decode(mp)
+                  assert len(data)==2*rec['sample_count'] and len(data)>0
+                  if i:
+                      f.write(bytes(72000))
+                      total+=36000
+                  f.write(data)
+                  total+=len(data)//2
+          dest=final/'TB-024.mp3'
+          cmd('ffmpeg','-nostdin','-v','error','-xerror','-f','s16le','-ar','24000','-ac','1','-i',str(pcm),'-map_metadata','-1','-c:a','libmp3lame','-b:a','48k','-write_xing','1',str(dest))
+          assert len(decode(dest))==2*total
+          rec={'lesson':'TB-024','voice':'Park Sojeong','sentences':377,'shards':54,'sample_rate_hz':24000,'channels':1,'bitrate_kbps':48,'gap_samples':36000,'decoded_sample_count':total,'source_sha256':source,'plan_sha256':plan,'run_id':run,'sha256':hashlib.sha256(dest.read_bytes()).hexdigest(),'bytes':dest.stat().st_size}
+          (final/'TB-024.json').write_text(json.dumps(rec,sort_keys=True)+'\n')
+          print(json.dumps(rec,sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: TB-024-full-verified-${{ github.run_id }}
+          path: final/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
