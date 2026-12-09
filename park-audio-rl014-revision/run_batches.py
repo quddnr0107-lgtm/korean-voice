@@ -17,11 +17,15 @@ def main():
     args.add_argument('--host-netns', required=True)
     args.add_argument('--uid',type=int,required=True)
     args.add_argument('--start',type=int,required=True)
+    args.add_argument('--single-sentence', type=int)
     for name in ('source','model','out'):
         args.add_argument('--'+name,type=Path,required=True)
     a=args.parse_args()
     require(a.start in STARTS)
     count=(*STARTS,461)[STARTS.index(a.start)+1]-a.start
+    if a.single_sentence is not None:
+        require(a.single_sentence == 225 and a.start == a.single_sentence - 1)
+        count = 1
     os.umask(0o077)
     ns.validate_snapshot(os.getuid(),a.uid,socket.if_nameindex(),Path('/proc/net/route').read_text(),
                          os.readlink('/proc/self/ns/net'),a.host_netns,Path('/proc/net/ipv6_route').read_text())
