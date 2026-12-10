@@ -1,0 +1,49 @@
+name: Stop only the owner's ten Dot Park audio runs
+on:
+  push:
+    branches: [ops/stop-dot-park-20261210]
+    paths: [.github/workflows/dot-stop-park-20261210.yml]
+permissions:
+  actions: write
+jobs:
+  stop:
+    if: github.repository == 'quddnr0107-lgtm/korean-voice' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Cancel only verified Dot audio runs; preserve completed jobs and artifacts
+        shell: bash
+        run: |
+          set -uo pipefail
+          status=0
+          while read -r id branch; do
+            url="repos/$GITHUB_REPOSITORY/actions/runs/$id"
+            meta="$(gh api "$url" --jq '[.event,.head_branch,.status]|@tsv')" || { status=1; continue; }
+            IFS=$'\t' read -r event actual state <<<"$meta"
+            if [[ "$event" != push || "$actual" != "$branch" ]]; then
+              echo "Unexpected source for $id"; status=1; continue
+            fi
+            if [[ "$state" == completed ]]; then
+              echo "$id already terminal"
+            elif gh api --method POST "$url/cancel"; then
+              echo "$id cancellation accepted"
+            elif [[ "$(gh api "$url" --jq .status)" == completed ]]; then
+              echo "$id now terminal"
+            else
+              echo "$id cancellation not accepted"; status=1
+            fi
+          done <<'RUNS'
+            48432673718 production/park-rl009-20261210
+            48434199461 production/park-rl010-20261210
+            48437349732 production/park-rl017-20261210
+            48440318901 production/park-rl022-20261210
+            48446172578 production/park-rl029-20261210
+            48444002187 production/park-rl031-20261210
+            48448284753 production/park-rl032-20261210
+            48447538836 production/park-rl033-20261210
+            48450248795 production/park-dr001-20261210
+            48451046327 production/park-dr003-20261210
+          RUNS
+          exit "$status"
