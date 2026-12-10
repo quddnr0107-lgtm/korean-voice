@@ -1,12 +1,13 @@
 name: Park Sojeong DR-001 standard audio production
 on:
   push:
-    branches: [pilot/dr001-park-audio-20261205]
+    branches: [production/park-dr001-20261210]
     paths: [park-audio-dr001/batch-request.json]
 permissions:
   contents: read
+  actions: read
 concurrency:
-  group: park-audio-dr001-series-production-20261205
+  group: park-audio-public-303-dr001-main
   cancel-in-progress: false
 jobs:
   preflight:
@@ -15,6 +16,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       starts: ${{ steps.queue.outputs.starts }}
+      capacity: ${{ steps.capacity.outputs.count }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -23,6 +25,42 @@ jobs:
           set -eu
           echo '39960187f24f399dca6550243fa5bc0dabc9370f0df4547fa03685aa43e83cb6  park-audio-dr001/DR-001.txt' | sha256sum -c -
           sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python3)" park-audio-dr001/namespace_guard.py --uid "$(id -u)" --host-netns "$(readlink /proc/self/ns/net)"
+      - id: capacity
+        name: Calculate unused free runners
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48432673718/jobs?per_page=100" > "$RUNNER_TEMP/48432673718.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48434199461/jobs?per_page=100" > "$RUNNER_TEMP/48434199461.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48437349732/jobs?per_page=100" > "$RUNNER_TEMP/48437349732.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48438837185/jobs?per_page=100" > "$RUNNER_TEMP/48438837185.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48440318901/jobs?per_page=100" > "$RUNNER_TEMP/48440318901.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48441773588/jobs?per_page=100" > "$RUNNER_TEMP/48441773588.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48446172578/jobs?per_page=100" > "$RUNNER_TEMP/48446172578.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48444002187/jobs?per_page=100" > "$RUNNER_TEMP/48444002187.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48448284753/jobs?per_page=100" > "$RUNNER_TEMP/48448284753.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48447538836/jobs?per_page=100" > "$RUNNER_TEMP/48447538836.json"
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])
+          used=1  # Reserve destination importer when active.
+          for run,total,cap in [[48432673718,75,3],[48434199461,68,5],[48437349732,34,2],[48438837185,34,5],[48440318901,39,4],[48441773588,32,3],[48446172578,59,6],[48444002187,34,2],[48448284753,35,4],[48447538836,34,3]]:
+              d=json.loads((root/f'{run}.json').read_text())
+              jobs=d['jobs']
+              workers=[j for j in jobs if j['name'].startswith('pilot (')]
+              assert d['total_count']==len(jobs) and len(workers)==total
+              # Archive needs the entire pilot matrix and cannot run beside its workers.
+              pending=min(cap,sum(j['status']!='completed' for j in workers))
+              archive_pending=int(not any(j['name']=='archive' and j['status']=='completed' for j in jobs))
+              used+=max(pending,archive_pending)
+          spare=40-used
+          assert 1<=spare<=40
+          print('DR-001 admitted',spare)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              print('count='+str(spare),file=f)
+          PY
       - id: queue
         name: Validate nonoverlapping, bounded public batch
         run: |
@@ -44,10 +82,10 @@ jobs:
     needs: preflight
     if: needs.preflight.result == 'success'
     runs-on: ubuntu-24.04
-    timeout-minutes: 105
+    timeout-minutes: 140
     strategy:
       fail-fast: false
-      max-parallel: 24
+      max-parallel: ${{ fromJSON(needs.preflight.outputs.capacity) }}
       matrix:
         start: ${{ fromJSON(needs.preflight.outputs.starts) }}
     env:
@@ -65,7 +103,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install pinned public runtime
-        timeout-minutes: 15
+        timeout-minutes: 25
         run: bash frozen/bora-production/setup_runtime.sh
       - name: Download and hash-check only the pinned public model
         timeout-minutes: 15
@@ -116,7 +154,7 @@ jobs:
           print('All pinned model file digests passed.')
           PY
       - name: Render up to six exact sentences inside a verified network-free namespace
-        timeout-minutes: 60
+        timeout-minutes: 90
         run: |
           set -eu
           umask 077
@@ -146,3 +184,85 @@ jobs:
             ${{ runner.temp }}/park-public/receipt.json
           if-no-files-found: error
           retention-days: 3
+
+  archive:
+    needs: [preflight, pilot]
+    if: needs.pilot.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      STARTS: ${{ needs.preflight.outputs.starts }}
+    steps:
+      - name: Ensure FFmpeg is installed
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: DR-001-audio-batch-${{ github.run_id }}-start-*
+          path: shards
+          merge-multiple: false
+      - name: Verify all 173 sentences and assemble the exact full MP3
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, hashlib, subprocess as sp, os
+          from pathlib import Path
+          from zipfile import ZipFile
+          run=int(os.environ['GITHUB_RUN_ID'])
+          starts=json.loads(os.environ['STARTS'])
+          dirs=Path('shards')
+          source='39960187f24f399dca6550243fa5bc0dabc9370f0df4547fa03685aa43e83cb6'
+          plan='9aeb96611b14ca838baa0f17719b0e9fcc9e19cb6dff677dce6f8b6ed4542aef'
+          prefix=f'DR-001-audio-batch-{run}-start-'
+          assert len(starts)==29 and list(sorted(starts))==starts
+          assert {p.name for p in dirs.iterdir()}=={prefix+str(i) for i in starts}
+          final=Path('final')
+          final.mkdir()
+          pcm=Path('audio.s16le')
+          def cmd(*argv):
+              return sp.check_output(argv,stderr=sp.PIPE)
+          def decode(file):
+              return cmd('ffmpeg','-nostdin','-v','error','-xerror','-i',str(file),'-map','0:a:0','-ar','24000','-ac','1','-f','s16le','-')
+          total=0
+          timings=[]
+          with pcm.open('wb') as f:
+              for i,start in enumerate(starts):
+                  end=(starts+[173])[i+1]
+                  d=dirs/(prefix+str(start))
+                  mp=d/f'DR-001-{start+1:03}-{end:03}.mp3'
+                  assert {v.name for v in d.iterdir()}=={mp.name,'receipt.json'}
+                  rec=json.loads((d/'receipt.json').read_text())
+                  assert (rec['run_id'],rec['plan_sha256'],rec['lesson'],rec['first_sentence'],rec['last_sentence'])==(run,plan,'DR-001',start+1,end)
+                  assert rec['sentence_count']==end-start and rec['gap_samples']==36000
+                  assert hashlib.sha256(mp.read_bytes()).hexdigest()==rec['sha256']
+                  sizes=rec['chunk_samples']
+                  assert len(sizes)==end-start and all(type(k) is int and k>0 for k in sizes)
+                  assert sum(sizes)+36000*(len(sizes)-1)==rec['sample_count']
+                  data=decode(mp)
+                  assert len(data)==2*rec['sample_count'] and len(data)>0
+                  if i:
+                      f.write(bytes(72000))
+                      total+=36000
+                  position=total
+                  for j,samples in enumerate(sizes):
+                      timings.append({'sentence':start+j+1,'start_sample':position,'end_sample':position+samples,'origin_run_id':run})
+                      position+=samples+(36000 if j+1<len(sizes) else 0)
+                  assert position==total+rec['sample_count']
+                  f.write(data)
+                  total+=len(data)//2
+          assert len(timings)==173 and timings[-1]['end_sample']==total
+          dest=final/'DR-001.mp3'
+          cmd('ffmpeg','-nostdin','-v','error','-xerror','-f','s16le','-ar','24000','-ac','1','-i',str(pcm),'-map_metadata','-1','-c:a','libmp3lame','-b:a','48k','-write_xing','1',str(dest))
+          assert len(decode(dest))==2*total
+          rec={'lesson':'DR-001','voice':'Park Sojeong','sentences':173,'shards':29,'sample_rate_hz':24000,'channels':1,'bitrate_kbps':48,'gap_samples':36000,'decoded_sample_count':total,'source_sha256':source,'plan_sha256':plan,'run_id':run,'sha256':hashlib.sha256(dest.read_bytes()).hexdigest(),'bytes':dest.stat().st_size}
+          rec['sentence_timing']=timings
+          (final/'DR-001.json').write_text(json.dumps(rec,sort_keys=True)+'\n')
+          print(json.dumps({k:v for k,v in rec.items() if k!='sentence_timing'},sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: DR-001-full-verified-${{ github.run_id }}
+          path: final/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
