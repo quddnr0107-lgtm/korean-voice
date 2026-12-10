@@ -1,12 +1,15 @@
 """Sentence ranges for Park Sojeong lessons. Every character is preserved.
 A sentence is one chunk. Only a sentence longer than WHOLE characters is cut
 further, at the frozen recipe's clause boundaries."""
-import re
+import hashlib, json, re
+from pathlib import Path
 
 TERM = re.compile(r"""(?P<mark>[.!?。！？]+["')\]”’』」]*)(?=\s|$)""")
 SINGLE_HANGUL_LABEL = {'가','나','다','라','마','바','사','아','자','차','카','타','파','하'}
 CLAUSE = re.compile(r"[.!?。！？][\"')\]”’』」]*[ \t]*(?=\s|$)|[,，、;；:：][ \t]+")
 WHOLE = 260
+_OV = Path(__file__).with_name('overrides.json')
+OVERRIDES = json.loads(_OV.read_text()) if _OV.exists() else {}
 
 def split_chunk(raw):
     offsets = [0]
@@ -42,6 +45,8 @@ def clause_ranges(text, limit):
     return out
 
 def exact_ranges(source, limit):
+    ov = OVERRIDES.get(hashlib.sha256(source.encode()).hexdigest(), {})
+    whole, limit = ov.get('whole', WHOLE), ov.get('limit', limit)
     lines = [m.start() for m in re.finditer(r"[^\r\n]+", source) if m[0].strip()]
     assert lines
     edges = [0, *lines[1:], len(source)]
@@ -50,7 +55,7 @@ def exact_ranges(source, limit):
         offsets, _ = split_chunk(source[a:b])
         for o1, o2 in zip(offsets, offsets[1:]):
             s, e = a + o1, a + o2
-            if e - s <= WHOLE:
+            if e - s <= whole:
                 ranges.append((s, e))
             else:
                 ranges.extend((s + x, s + y) for x, y in clause_ranges(source[s:e], limit))

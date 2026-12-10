@@ -1,0 +1,75 @@
+name: Park Sojeong all lessons - join an earlier batch run
+on:
+  push:
+    branches: [production/park-all-20261210]
+    paths: ['park-all/join/**']
+permissions:
+  contents: read
+jobs:
+  pick:
+    if: github.repository == 'quddnr0107-lgtm/korean-voice'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.p.outputs.run }}
+      lessons: ${{ steps.p.outputs.lessons }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - id: p
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -eu
+          f=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$GITHUB_SHA" --jq '.files[] | select(.status=="added") | .filename' | grep '^park-all/join/' )
+          test "$(echo "$f" | wc -l)" -eq 1
+          run=$(basename "$f"); batch=$(tr -d '[:space:]' < "$f")
+          echo "$run" | grep -Eq '^[0-9]+$'; echo "$batch" | grep -Eq '^[0-9]{3}$'
+          lessons=$(python3 -c "import json;print(','.join(json.load(open('park-all/batches.json'))['$batch']))")
+          echo "run=$run" >> "$GITHUB_OUTPUT"; echo "lessons=$lessons" >> "$GITHUB_OUTPUT"; echo "$run $batch $lessons"
+  archive:
+    needs: pick
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: write
+      actions: read
+    env:
+      SRC_RUN_ID: ${{ needs.pick.outputs.run }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: '*-park-all-${{ needs.pick.outputs.run }}-start-*'
+          path: ${{ runner.temp }}/parts
+          run-id: ${{ needs.pick.outputs.run }}
+          github-token: ${{ github.token }}
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Assemble and verify complete MP3 files
+        run: python3 park-all/join.py "$RUNNER_TEMP/parts" "$RUNNER_TEMP/final" "${{ needs.pick.outputs.lessons }}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: park-all-final-run-${{ needs.pick.outputs.run }}
+          path: ${{ runner.temp }}/final/*
+          if-no-files-found: error
+          retention-days: 90
+      - name: Save complete audio per lesson without overwriting
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          for lesson in $(cat "$RUNNER_TEMP/final/done.txt"); do
+            tag="park-all-${lesson}-20261210"
+            if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              echo "Release exists; no overwrite: $tag"
+              continue
+            fi
+            gh release create "$tag" "$RUNNER_TEMP/final/$lesson.mp3" "$RUNNER_TEMP/final/$lesson.json" \
+              --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$lesson Park Sojeong audio (27.2.2 script)" \
+              --notes "Verified complete lesson MP3 and sentence timing. No site deployment." --latest=false
+          done

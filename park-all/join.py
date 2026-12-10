@@ -6,7 +6,7 @@ from sentence_ranges import exact_ranges
 HOME=Path(__file__).parent
 manifest=json.loads((HOME/'manifest.json').read_text())['lessons']
 incoming, out, order = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3].split(',')
-run_id=int(os.environ['GITHUB_RUN_ID'])
+run_id=int(os.environ.get('SRC_RUN_ID') or os.environ['GITHUB_RUN_ID'])
 out.mkdir(parents=True,exist_ok=False)
 GAP=36000
 
@@ -19,8 +19,11 @@ def ff(*args):
 def decode(path):
     return ff('-i',str(path),'-map','0:a:0','-ar','24000','-ac','1','-f','s16le','-')
 
+done=[]
 for lesson in order:
     meta=manifest[lesson]
+    if not all((incoming/f'{lesson}-park-all-{run_id}-start-{s}'/'receipt.json').exists() for s in range(0,meta['n'],7)):
+        print('INCOMPLETE',lesson); continue
     n=meta['n']
     source=(HOME/(lesson+'.txt')).read_text(encoding='utf-8')
     ranges=exact_ranges(source,220)
@@ -58,3 +61,6 @@ for lesson in order:
             'sample_rate':24000,'channels':1,'bitrate_kbps':48,'gap_samples':GAP,'sentence_timing':timing}
     (out/(lesson+'.json')).write_text(json.dumps(result,ensure_ascii=False,sort_keys=True)+'\n',encoding='utf-8')
     print(lesson,n,samples)
+    done.append(lesson)
+(out/'done.txt').write_text(' '.join(done)+'\n')
+assert done, 'no complete lesson'

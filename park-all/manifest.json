@@ -23,10 +23,10 @@
   },
   "TB-004": {
    "source_sha256": "800f6bfd0d0a4d96d02ade0dbc8bb38833277a8cd4c584aa39c0f1fe50c57ef0",
-   "plan_sha256": "d8b40fb41e222ad43647dc508429b51b50d93631025a29c4c31de44850bea7e5",
-   "n": 536,
+   "plan_sha256": "92ca22a6756d1a264c1d4f5f1f2696877dced4cbe430134cc23e9f2270dbf511",
+   "n": 537,
    "flags": 0,
-   "max_spoken": 217
+   "max_spoken": 136
   },
   "TB-005": {
    "source_sha256": "303c53aa4eb1d8a46368081afe028d2024834f8a1042c991c20121395cf387d1",

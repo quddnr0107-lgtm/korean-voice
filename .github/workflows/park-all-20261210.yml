@@ -172,6 +172,8 @@ jobs:
         with:
           pattern: '*-park-all-${{ github.run_id }}-start-*'
           path: ${{ runner.temp }}/parts
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Assemble and verify all complete MP3 files
         run: python3 park-all/join.py "$RUNNER_TEMP/parts" "$RUNNER_TEMP/final" "${{ needs.preflight.outputs.lessons }}"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -183,10 +185,9 @@ jobs:
       - name: Save complete audio per lesson without overwriting
         env:
           GH_TOKEN: ${{ github.token }}
-          LESSONS: ${{ needs.preflight.outputs.lessons }}
         run: |
           set -eu
-          for lesson in ${LESSONS//,/ }; do
+          for lesson in $(cat "$RUNNER_TEMP/final/done.txt"); do
             tag="park-all-${lesson}-20261210"
             if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
               echo "Release exists; no overwrite: $tag"
