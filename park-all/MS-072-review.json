@@ -4,10 +4,10 @@
   "normalizer_sha256": "8c2c38fa3d3190137c8cefd64ded0f6b93a33423d094c8771355fc13cc7bb89f",
   "source_ref": "quddnr0107-lgtm/yebijun-muhanhoidok234@40181b927d3a6a5ab9c82b5e3cad815c5a35f82f",
   "reviewed_by": "claude",
-  "reviewed_at": "2026-12-10T04:00:00Z",
+  "reviewed_at": "2026-12-10T13:30:00Z",
   "decisions": [
     {
-      "flag_id": "c1785b7bdc95e078ef358cbeeea81cad400c8bb96c01c72ea58764c827581367",
+      "flag_id": "3e458aee3285c84501d4c2e12a1e055c74735ad9d07e69833efaf1344d0f0b7f",
       "decision": "retain_verbatim"
     }
   ]

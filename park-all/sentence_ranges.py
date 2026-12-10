@@ -14,7 +14,7 @@ def split_chunk(raw):
         end = m.end()
         if not raw[end:].strip():
             continue
-        prefix = raw[offsets[-1]:m.start()].strip()
+        prefix = raw[offsets[-1]:m.start()].strip().lstrip('「『"\'(“‘[')
         if m.group('mark') == '.' and (prefix.isascii() and prefix.isdecimal() or prefix in SINGLE_HANGUL_LABEL):
             continue
         while end < len(raw) and raw[end].isspace():
