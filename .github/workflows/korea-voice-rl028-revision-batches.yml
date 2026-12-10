@@ -49,8 +49,10 @@ jobs:
               jobs=d['jobs']
               workers=[j for j in jobs if j['name'].startswith('pilot (')]
               assert d['total_count']==len(jobs) and len(workers)==total
-              used+=min(cap,sum(j['status']!='completed' for j in workers))
-              used+=int(not any(j['name']=='archive' and j['status']=='completed' for j in jobs))
+              # Archive needs the entire pilot matrix and cannot run beside its workers.
+              pending=min(cap,sum(j['status']!='completed' for j in workers))
+              archive_pending=int(not any(j['name']=='archive' and j['status']=='completed' for j in jobs))
+              used+=max(pending,archive_pending)
           spare=40-used
           assert 1<=spare<=40
           print('RL-028 admitted',spare)
