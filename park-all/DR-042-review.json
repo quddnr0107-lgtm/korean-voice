@@ -1,0 +1,22 @@
+{
+  "schema": "production303-normalization-review/v1",
+  "script_sha256": "e1f7e31169ba76dda3896dfdd9fffb3938b0d53f7fc44ef4eb490cc1c433da37",
+  "normalizer_sha256": "8c2c38fa3d3190137c8cefd64ded0f6b93a33423d094c8771355fc13cc7bb89f",
+  "source_ref": "quddnr0107-lgtm/yebijun-muhanhoidok234@40181b927d3a6a5ab9c82b5e3cad815c5a35f82f",
+  "reviewed_by": "claude",
+  "reviewed_at": "2026-12-10T04:00:00Z",
+  "decisions": [
+    {
+      "flag_id": "21d452363b764571fb8fbc35f6d4f9d6ef23e85bb6915001e6222fa8e4147cbf",
+      "decision": "retain_verbatim"
+    },
+    {
+      "flag_id": "7a7be8fa4a37aff5abe2d44062b2bccd5145d249f53d4b72088bdcfe331cafd0",
+      "decision": "retain_verbatim"
+    },
+    {
+      "flag_id": "96e6ed5fa9cb84768f0c0389285b45c4c73ef061cfd3ceb438e21fe37dc19437",
+      "decision": "retain_verbatim"
+    }
+  ]
+}

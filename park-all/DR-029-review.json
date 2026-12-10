@@ -1,0 +1,46 @@
+{
+  "schema": "production303-normalization-review/v1",
+  "script_sha256": "b82e86926c45c0d6f6bf0cf0149863fed8351d1cf35db82c8a2dd843138e65c0",
+  "normalizer_sha256": "8c2c38fa3d3190137c8cefd64ded0f6b93a33423d094c8771355fc13cc7bb89f",
+  "source_ref": "quddnr0107-lgtm/yebijun-muhanhoidok234@40181b927d3a6a5ab9c82b5e3cad815c5a35f82f",
+  "reviewed_by": "claude",
+  "reviewed_at": "2026-12-10T04:00:00Z",
+  "decisions": [
+    {
+      "flag_id": "217a47164ee2b06160e2ee32866190b31879f5cd201b826c40d126be3a2d89cb",
+      "decision": "retain_verbatim"
+    },
+    {
+      "flag_id": "23f93b7b5d3deac23c6f2d7906d39e82724a5d52064693f74dee1754d37bf248",
+      "decision": "retain_verbatim"
+    },
+    {
+      "flag_id": "38f1de381d83c20f6c3ff5f74920daaf63cbed75dd869ccc4cd4cfcda5d7cc0e",
+      "decision": "retain_verbatim"
+    },
+    {
+      "flag_id": "613dead03a78118aa98acfdc35372ccf78e010d8f554f0a6dd307cb368d653bd",
+      "decision": "retain_verbatim"
+    },
+    {
+      "flag_id": "66e0ca8f3a7729b9279117278e59076df078b18bdc24a59465d55ee330f4d7a0",
+      "decision": "retain_verbatim"
+    },
+    {
+      "flag_id": "88c2739b2396bb350fbf33fbc6cce7ab4d26718583b54c75f6180ddf7a5b3ea8",
+      "decision": "retain_verbatim"
+    },
+    {
+      "flag_id": "a4ed87fc3e1f63192e352f38c9c3579a862435591f38885e681c6489b8c9b8ab",
+      "decision": "retain_verbatim"
+    },
+    {
+      "flag_id": "bc9141ff12d758547eac1b625db27d02b4043cd5d3e3569f6a0b0e1eb3179e64",
+      "decision": "retain_verbatim"
+    },
+    {
+      "flag_id": "f95c80f253e3be86af9460565f87d6136d9bd2cf95697a093e7277bb7d548e2d",
+      "decision": "retain_verbatim"
+    }
+  ]
+}
