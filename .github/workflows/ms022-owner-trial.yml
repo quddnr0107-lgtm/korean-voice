@@ -1,0 +1,63 @@
+name: Single private owner excerpt
+on:
+  push:
+    branches: [review/bora-ms022-sealed-20261211]
+    paths: ['tools/ms022_owner_trial.py', '.github/workflows/ms022-owner-trial.yml']
+permissions:
+  contents: read
+jobs:
+  trial:
+    if: github.repository == 'quddnr0107-lgtm/korean-voice' && github.event.before == '5c18cc49d0c1d646059cee9882dad42064f1e600' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: admin-law-premium-production
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/ms022_owner_trial.py
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 9729621e16e72a0f2b5d294901427c090fad5168
+          path: engine
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /bora-production/*.py
+            /bora-production/*.sh
+            /bora-production/*.json
+            !/bora-production/*.sealed.json
+            !/bora-production/*/
+            /research/reading-quality/*.py
+            /lecture-military-a/recipe.json
+            /lecture-military-a/inputs/MS-022.sealed.json
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Prepare pinned runtime without credentials
+        working-directory: engine
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = 9729621e16e72a0f2b5d294901427c090fad5168
+          bash bora-production/setup_single_pass_runtime.sh
+          bash bora-production/download_single_pass_model.sh
+      - name: Render and seal one private excerpt offline
+        env:
+          ADMIN_LAW_PREMIUM_SOURCE_KEY_B64: ${{ secrets.ADMIN_LAW_PREMIUM_SOURCE_KEY_B64 }}
+        run: |
+          set -eu
+          umask 077
+          test "${RUNNER_DEBUG:-0}" != 1
+          export BORA_HOST_NETNS="$(readlink /proc/self/ns/net)"
+          export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4
+          sudo --preserve-env=ADMIN_LAW_PREMIUM_SOURCE_KEY_B64,BORA_HOST_NETNS,GITHUB_REPOSITORY,GITHUB_REF,GITHUB_EVENT_NAME,GITHUB_WORKFLOW_REF,GITHUB_RUN_ATTEMPT,GITHUB_RUN_ID,RUNNER_TEMP,OMP_NUM_THREADS,OPENBLAS_NUM_THREADS \
+            unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python)" -I \
+            tools/ms022_owner_trial.py "$BORA_MODEL" "$RUNNER_TEMP/owner-candidate.bin" >/dev/null 2>&1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sealed-owner-candidate
+          path: ${{ runner.temp }}/owner-candidate.bin
+          retention-days: 1
+          if-no-files-found: error
