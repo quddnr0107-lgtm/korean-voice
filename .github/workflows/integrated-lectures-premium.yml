@@ -172,7 +172,11 @@ jobs:
           unzip -q rl005-dr047-sealed-inputs.zip -d inputs
           mkdir receiver
           cd "$GITHUB_WORKSPACE"
-          python lecture-premium/code/delivery.py receiver --destination "$RUNNER_TEMP/receiver"
+          cd "$RUNNER_TEMP"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p admin-law-v3-wrapped-receiver.zip
+          echo '9b946ad7ab96a75627ecc685e5503e21b31d9302135f2458d80142d8c117567f  admin-law-v3-wrapped-receiver.zip' | sha256sum -c -
+          unzip -q admin-law-v3-wrapped-receiver.zip -d receiver
+          (cd receiver && echo 'b0dde8e8106b2325e47b51dc2535fb618d4a9c1e9fa62ee61b90d8da32e9ae2a  receiver-public.json' | sha256sum -c - && echo 'e28c9edd2f478bbb81cb113126261f1b392f07cf03a053777b2e238e679a2cfa  receiver-wrapped.json' | sha256sum -c -)
       - name: Offline two-lecture import
         env:
           ADMIN_LAW_PREMIUM_SOURCE_KEY_B64: ${{ secrets.ADMIN_LAW_PREMIUM_SOURCE_KEY_B64 }}
