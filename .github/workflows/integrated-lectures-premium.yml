@@ -139,3 +139,62 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python lecture-premium/code/delivery.py finalize --queue lecture-premium/queue.json
+
+  import-approved-pair:
+    if: github.repository == 'quddnr0107-lgtm/korean-voice' && github.ref == 'refs/heads/integrated-lectures-premium-20261028' && github.event_name == 'workflow_dispatch' && inputs.confirmation == 'IMPORT-RL005-DR047'
+    environment: admin-law-premium-production
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+      actions: read
+    env:
+      TAG: rl005-dr047-private-import-20261212
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Verify code and retrieve pinned sealed inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          umask 077
+          (cd lecture-premium && sha256sum -c CODE_SHA256.txt)
+          python -m pip install --disable-pip-version-check cryptography==50.0.0
+          test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true
+          cd "$RUNNER_TEMP"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p rl005-dr047-sealed-inputs.zip
+          echo 'd02721165f6d1d562b251a843330aa30c7f80be50b9393c1370f39cc7ad13714  rl005-dr047-sealed-inputs.zip' | sha256sum -c -
+          unzip -q rl005-dr047-sealed-inputs.zip -d inputs
+          mkdir receiver
+          cd "$GITHUB_WORKSPACE"
+          python lecture-premium/code/delivery.py receiver --destination "$RUNNER_TEMP/receiver"
+      - name: Offline two-lecture import
+        env:
+          ADMIN_LAW_PREMIUM_SOURCE_KEY_B64: ${{ secrets.ADMIN_LAW_PREMIUM_SOURCE_KEY_B64 }}
+          ADMIN_LAW_PREMIUM_MEDIA_KEY_B64: ${{ secrets.ADMIN_LAW_PREMIUM_MEDIA_KEY_B64 }}
+        run: |
+          set -eu
+          umask 077
+          cd lecture-premium/code
+          sudo --preserve-env=ADMIN_LAW_PREMIUM_SOURCE_KEY_B64,ADMIN_LAW_PREMIUM_MEDIA_KEY_B64,RUNNER_TEMP unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(which python)" - <<'PY'
+          import base64, json, os
+          from pathlib import Path
+          from import_rl005_dr047 import import_approved
+          root = Path(os.environ['RUNNER_TEMP'])
+          wrapped = json.loads((root/'receiver'/'receiver-wrapped.json').read_bytes())
+          keys = [base64.b64decode(os.environ.pop(n), validate=True) for n in ('ADMIN_LAW_PREMIUM_SOURCE_KEY_B64','ADMIN_LAW_PREMIUM_MEDIA_KEY_B64')]
+          import_approved(root/'inputs',root/'output',wrapped,*keys)
+          PY
+      - name: Return encrypted output to the same draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true
+          (cd "$RUNNER_TEMP/output" && zip -q "$RUNNER_TEMP/approved-pair-cipher.zip" *.enc index.json)
+          gh release upload "$TAG" "$RUNNER_TEMP/approved-pair-cipher.zip"
