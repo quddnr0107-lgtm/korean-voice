@@ -1,0 +1,103 @@
+name: Park Sojeong five approved revision excerpts
+on:
+  create:
+permissions:
+  contents: read
+jobs:
+  excerpts:
+    if: github.event.ref_type == 'branch' && github.event.ref == 'sample/park-five-revisions-20261212' && github.run_attempt == 1 && github.repository == 'quddnr0107-lgtm/korean-voice'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 9729621e16e72a0f2b5d294901427c090fad5168
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /bora-production/park_sojeong_voice/
+            /bora-production/namespace_guard.py
+            /bora-production/setup_runtime.sh
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Check isolated runner and public input
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = 9729621e16e72a0f2b5d294901427c090fad5168
+          sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python3)" bora-production/namespace_guard.py --uid "$(id -u)" --host-netns "$(readlink /proc/self/ns/net)"
+          umask 077
+          PYTHONPATH="$GITHUB_WORKSPACE/bora-production/park_sojeong_voice" python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          import synthesize_park_sojeong as synth
+          rows = [
+              ["DR-047-L17-02","법은 국방부장관이 이 상비예비군 제도를 시행할 수 있게 했고, 교육훈련 훈령은 그 제도를 훈련 쪽에서 받아 상비예비군이라는 이름으로 부릅니다.","5794ce6200a9e2498c3ba74eb98b462228ad77d3c3b23aea1476d60dff95b662","025296a97b3fd717d46b6f6a80f1d0edcb839d2a52313d288e626add901ad153"],
+              ["DR-047-L17-03","훈령이 인용한 조문 제목에는 옛 명칭이 남아 있고, 현행법과 훈령의 이름은 모두 상비예비군입니다.","6d0418356c3f961404a4d950af740142ab31fb8073552e6d19f10173dd1313c3","94edfed6ce2a8307b5d7dc364876436cf70a558565934344ab50154c773e6b85"],
+              ["RL-005-L116-01","종전의 단기·장기 정원 상한은 삭제됐습니다.","b44d7fe5b64aed808f6f223c82fcdebf1d376a7ecf853cc754707c8ade60e527","b7411690af1a2e19c5efabd39177b36a5a836e178b247b51d0b04f1887285c35"],
+              ["RL-005-L125-01","단기와 장기를 가르는 소집기간은 남아 있지만, 시행령이 정하던 단기와 장기의 정원 상한은 없어졌습니다.","bfa8db7927694ddbede7b7c8e5b04486136493df924b9572f43cdac93be82eb5","8cf2b05c73d1e8a1578b02700705605159698c7ef190cbc57c6306af00a0f104"],
+              ["RL-005-L205-01","법과 시행령 모두 상비예비군이라고 부릅니다.","ef1584e8fbf1fab69986f000b736f270b3e914ef6b136d9e044ccbe8177a5b65","b5a4d5c96f8a3d4649aab638f0444608bc693094ba00597c9341e9d582181211"],
+          ]
+          assert len(rows) == len({item[0] for item in rows}) == 5
+          root = Path(os.environ["RUNNER_TEMP"])
+          for name, text, source_hash, plan_hash in rows:
+              source = text.encode("utf-8")
+              assert hashlib.sha256(source).hexdigest() == source_hash
+              plan = synth.make_plan(source, name[:6])
+              synth.validate_plan(plan, source)
+              synth.require_renderable(plan)
+              assert plan["plan_sha256"] == plan_hash and len(plan["chunks"]) == 1
+              assert plan["voice_profile_id"] == "park-sojeong"
+              folder = root / name
+              folder.mkdir()
+              (folder / "source.txt").write_bytes(source)
+              (folder / "plan.json").write_text(json.dumps(plan, ensure_ascii=False))
+          PY
+      - name: Install pinned runtime and verify public weights
+        run: |
+          set -eu
+          bash bora-production/setup_runtime.sh
+          PYTHONPATH="$GITHUB_WORKSPACE/bora-production/park_sojeong_voice" python - <<'PY'
+          import os
+          from pathlib import Path
+          from huggingface_hub import snapshot_download
+          import synthesize_park_sojeong as s
+          p = s.load_profile()["model"]
+          target = Path(os.environ["RUNNER_TEMP"]) / "park-model"
+          snapshot_download(repo_id=p["repository"], revision=p["revision"], allow_patterns=list(p["files"]), local_dir=target, max_workers=2)
+          s.verify_model(target)
+          PY
+      - name: Generate and verify five public excerpts offline
+        run: |
+          set -eu
+          umask 077
+          mkdir -m 700 "$RUNNER_TEMP/park-home"
+          sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env -i \
+            HOME="$RUNNER_TEMP/park-home" PATH="$PATH" LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}" \
+            PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 \
+            bash -eu -s -- "$GITHUB_WORKSPACE" "$RUNNER_TEMP" "$(id -u)" "$(readlink /proc/self/ns/net)" <<'SH'
+          cd "$1"
+          python bora-production/namespace_guard.py --uid "$3" --host-netns "$4"
+          s=bora-production/park_sojeong_voice/synthesize_park_sojeong.py
+          mkdir -m 700 "$2/verified-park"
+          failed=0
+          for item in DR-047-L17-02 DR-047-L17-03 RL-005-L116-01 RL-005-L125-01 RL-005-L205-01; do
+            dir="$2/$item"
+            if python "$s" render --source "$dir/source.txt" --plan "$dir/plan.json" --model-dir "$2/park-model" --output-dir "$dir/render" --limit-chunks 1 &&
+               python "$s" verify --source "$dir/source.txt" --plan "$dir/plan.json" --output-dir "$dir/render" &&
+               ffmpeg -nostdin -v error -xerror -i "$dir/render/audio.mp3" -f null -; then
+              cp "$dir/render/audio.mp3" "$2/verified-park/$item.park.mp3"
+              sha256sum "$2/verified-park/$item.park.mp3"
+            else
+              failed=1
+            fi
+          done
+          exit "$failed"
+          SH
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ !cancelled() }}
+        with:
+          name: five-park-revisions
+          path: ${{ runner.temp }}/verified-park/*.park.mp3
+          if-no-files-found: error
+          retention-days: 1
