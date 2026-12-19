@@ -166,12 +166,14 @@ def slide(st, active=-1, caption=''):
 
 # shots: state switches at the start of its first sentence
 CAP = 44
-def chunks(text):
+def chunks(text):  # balanced pieces of at most ~CAP chars (no one-word tail)
+    import math
+    n = max(1, math.ceil(len(text) / CAP)); goal = len(text) / n
     out, cur = [], ''
     for w in text.split(' '):
         c = (cur + ' ' + w).strip()
-        if len(c) <= CAP: cur = c
-        else: out.append(cur); cur = w
+        if cur and len(out) < n - 1 and (len(c) > CAP or len(c) > goal * 1.08): out.append(cur); cur = w
+        else: cur = c
     return out + [cur]
 caps = []  # (start, end, text)
 for li, ((s0, s1), text) in enumerate(zip(spans, sent)):
