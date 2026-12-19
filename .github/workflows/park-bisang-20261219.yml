@@ -215,7 +215,7 @@ jobs:
           test -z "${missing:-}"
   next:
     needs: [preflight, archive]
-    if: always() && needs.preflight.result == 'success' && github.run_attempt == 1 && fromJSON(needs.preflight.outputs.batch) < 100
+    if: always() && needs.preflight.result == 'success' && github.run_attempt == 1 && startsWith(needs.preflight.outputs.batch, '0')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
