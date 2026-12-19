@@ -8,3 +8,7 @@ id to its script name. `bisang_ids.py` widens only the frozen lesson-id check.
 Start: add one file `park-bisang/go/NNN` per push. Each run's `next` job starts
 batch NNN+4 by workflow_dispatch, so four chains run until all 43 batches are done.
 Releases: `park-bisang-<lesson>-20261219` (MP3 and sentence timing JSON). No site deployment.
+
+Retry: a lesson whose parts failed (for example a 60-minute render timeout) is
+re-rendered through a retry batch numbered 101 and up in `batches.json`; those
+batches never start another batch, and a re-run attempt never starts one either.
