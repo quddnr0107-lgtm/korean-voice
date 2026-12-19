@@ -28,7 +28,14 @@ def F(kind, size):
 
 SBJ = json.load(open(a.story, encoding='utf-8'))
 HEADER = SBJ['header']; BLOCKS = SBJ['blocks']
-S = [(x[0], x[1], x[2]) for x in SBJ['scenes']]
+import re
+SPLIT = re.compile(r'(?<=[.?!])\s+')
+def P(v):  # position: int line or "L.S" (S = sentence within the line, split on . ? ! + space)
+    if isinstance(v, (int, float)) and not isinstance(v, bool) and float(v).is_integer(): return (int(v), 1)
+    l, s = str(v).split('.'); return (int(l), int(s))
+RAW = [x for x in SBJ['scenes']]
+S = [(P(x[0]), x[-1]) for x in RAW]  # [start, state] or legacy [first, last, state]
+for k in range(1, len(S)): assert S[k][0] > S[k - 1][0], ('scene order', RAW[k])
 GAP = 1.5
 if a.meta:  # live Bora metadata: narration_text + segments(start_cp,end_cp,start_s,end_s); sentence unit = text line
     m = json.load(open(a.meta, encoding='utf-8')); text = m['narration_text']
@@ -43,6 +50,13 @@ if a.meta:  # live Bora metadata: narration_text + segments(start_cp,end_cp,star
         if not hit: raise SystemExit(f'no audio segment for line at cp {lo}')
         spans.append((min(g['start_s'] for g in hit), max(g['end_s'] for g in hit)))
     total = m['total_samples'] / m['sample_rate']
+    LINES = [(lo, hi, text[lo:hi]) for lo, hi in ranges]
+    def cp_time(cp):
+        for g in segs:
+            if g['start_cp'] <= cp < g['end_cp']:
+                return g['start_s'] + (g['end_s'] - g['start_s']) * (cp - g['start_cp']) / max(1, g['end_cp'] - g['start_cp'])
+        nxt = [g['start_s'] for g in segs if g['start_cp'] >= cp]
+        return min(nxt) if nxt else total
     if SBJ.get('lines') and SBJ['lines'] != len(sent): raise SystemExit(f"storyboard lines {SBJ['lines']} != audio lines {len(sent)}")
 else:  # estimate: ~5.7 chars/s, 1.5 s between sentences
     sent = json.load(open(a.sent, encoding='utf-8'))
@@ -51,7 +65,26 @@ else:  # estimate: ~5.7 chars/s, 1.5 s between sentences
         d = max(1.0, len(s.replace(' ', '')) / 5.7 * 1.25)
         spans.append((c, c + d)); c += d + GAP
     total = c
+    LINES, pos = [], 0
+    for t in sent: LINES.append((pos, pos + len(t), t)); pos += len(t) + 1
+    def cp_time(cp):
+        for (lo, hi, t), (s0, s1) in zip(LINES, spans):
+            if lo <= cp <= hi: return s0 + (s1 - s0) * (cp - lo) / max(1, hi - lo)
+        return total
 assert len(spans) == len(sent)
+def sent_off(line, k):  # char offset of sentence k (1-based) inside a line's raw text
+    raw = LINES[line - 1][2]; lead = len(raw) - len(raw.lstrip()); body = raw.strip()
+    parts = SPLIT.split(body)
+    if k < 1 or k > len(parts): raise SystemExit(f'line {line} has {len(parts)} sentences, not {k}')
+    o = lead
+    for q in parts[:k - 1]:
+        o = raw.index(q, o) + len(q)
+    return raw.index(parts[k - 1], o)
+def T(pos):
+    line, k = pos
+    if not 1 <= line <= len(LINES): raise SystemExit(f'line {line} out of range')
+    if k == 1: return spans[line - 1][0]
+    return max(spans[line - 1][0], cp_time(LINES[line - 1][0] + sent_off(line, k)))
 
 def wrap(d, text, font, width):
     out, line = [], ''
@@ -141,10 +174,15 @@ def chunks(text):
         else: out.append(cur); cur = w
     return out + [cur]
 caps = []  # (start, end, text)
-for (s0, s1), text in zip(spans, sent):
-    cs = chunks(text); n = sum(len(c) for c in cs); t = s0
+for li, ((s0, s1), text) in enumerate(zip(spans, sent)):
+    lo, hi, raw = LINES[li]; o = len(raw) - len(raw.lstrip())
+    cs = []
+    for q in SPLIT.split(raw.strip()): cs += chunks(q)
+    starts = []
     for c in cs:
-        dt = (s1 - s0) * len(c) / n; caps.append((t, t + dt, c)); t += dt
+        o = raw.index(c.split(' ')[0], o); starts.append(max(s0, cp_time(lo + o)) if starts else s0); o += 1
+    for j, c in enumerate(cs):
+        caps.append((starts[j], starts[j + 1] if j + 1 < len(cs) else s1, c))
 def caption_at(t):
     cur = ''
     for c0, c1, c in caps:
@@ -152,15 +190,18 @@ def caption_at(t):
         else: break
     return cur
 cuts = []
-for k, (first, last, st) in enumerate(S):
-    start = 0.0 if k == 0 else spans[first - 1][0]
-    end = total if k == len(S) - 1 else spans[S[k + 1][0] - 1][0]
+for k, (first, st) in enumerate(S):
+    start = 0.0 if k == 0 else T(first)
+    end = total if k == len(S) - 1 else T(S[k + 1][0])
     acts = []
-    for j, sn in enumerate(st.get('at', [])): acts.append((spans[sn - 1][0] if sn > first else start, j))
+    for j, at in enumerate(st.get('at', [])):
+        pos, idx = (at[0], at[1]) if isinstance(at, list) else (at, j)
+        t = T(P(pos)); acts.append((t if P(pos) > first else start, idx))
     times = sorted({start} | {t for t, _ in acts if start <= t < end} | {c0 for c0, _, _ in caps if start < c0 < end})
     for m, t0 in enumerate(times):
         t1 = times[m + 1] if m + 1 < len(times) else end
-        act = max([j for t, j in acts if t <= t0 + 1e-6], default=-1)
+        past = [(t, j) for t, j in acts if t <= t0 + 1e-6]
+        act = max(past)[1] if past else -1
         p = os.path.join(a.out, f'shot{k:02}_{m:02}.png'); slide(st, act, caption_at(t0)).save(p); cuts.append((p, t1 - t0))
 with open(os.path.join(a.out, 'shots.txt'), 'w') as f:
     for p, dur in cuts: f.write(f"file '{p}'\nduration {dur:.3f}\n")
@@ -178,4 +219,4 @@ subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i
                 '-map', '0:v', '-map', '1:a',
                 '-vf', 'fps=24,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-tune', 'stillimage',
                 '-c:a', 'aac', '-ar', '44100', '-ac', '1', '-b:a', '128k', '-movflags', '+faststart', '-shortest', mp4], check=True)
-print(json.dumps({'shots': len(cuts), 'photos': sum('photo' in s for _, _, s in S), 'seconds': round(total, 1)}))
+print(json.dumps({'shots': len(cuts), 'scenes': len(S), 'photos': sum('photo' in s for _, s in S), 'seconds': round(total, 1)}))
