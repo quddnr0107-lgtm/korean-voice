@@ -1,0 +1,32 @@
+name: Trial BP-001 joined audio
+on:
+  push:
+    branches: [trial/bp001-video-20261219]
+    paths: ['.github/workflows/trial-bp001-audio.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: trial/bp001-video-20261219
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: park-bisang-final-001-50456068543
+          run-id: 50456068543
+          github-token: ${{ github.token }}
+          path: final
+      - name: Keep only BP-001 on this test branch
+        run: |
+          ls -la final
+          mkdir -p trial-out
+          cp final/BP-001.mp3 final/BP-001.json trial-out/
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add trial-out
+          git commit -m "Trial: BP-001 joined audio for video test [skip ci]"
+          git push origin HEAD:trial/bp001-video-20261219
