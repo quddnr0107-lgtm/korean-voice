@@ -5,11 +5,11 @@ import { readFileSync } from 'node:fs';
 const source = readFileSync(new URL('../worker.mjs', import.meta.url), 'utf8');
 const start = source.indexOf('function audioResponse(');
 const end = source.indexOf('\n/*', source.indexOf('async function handleWarm('));
-function handlers() {
+function handlers(liveSynth = false) {
   let calls = 0;
   const context = vm.createContext({
     URL, Response, Request, Uint8Array, CORS: {}, VOICES: ['female'], DEFAULT_STEPS: 16,
-    RECIPE_TAG: 'current', FALLBACK: null, TAGS: { current: { steps: 16 } },
+    RECIPE_TAG: 'current', FALLBACK: null, LIVE_SYNTH: liveSynth, TAGS: { current: { steps: 16 } },
     tagOf: () => 'current', cleanText: text => text || '', parseR: Number, cacheKey: async () => 'key',
     /* 스텝은 벌에서 나온다(2026-09-15) — 워커가 stepsFor 를 부르므로 샌드박스도 줘야 한다 */
     stepsFor: () => 16, keepKeysFor: async () => new Map(),
@@ -34,8 +34,14 @@ test('R2 hits, errors, absent binding and HEAD misses never wake a Container', a
   assert.equal((await h.context.handleLiveTts(new Request('https://voice/tts?t=a'), {}, {})).status, 503);
   assert.equal(h.calls(), 0);
 });
-test('confirmed GET miss synthesizes once; warm stops on cache errors', async () => {
+test('live synthesis is retired: a GET miss answers 404 not_baked without waking a Container', async () => {
+  assert.match(source, /const LIVE_SYNTH = false;/);
   const h = handlers();
+  const r = await h.context.handleLiveTts(new Request('https://voice/tts?t=a'), { TTS_CACHE: { get: async () => null, put: async () => {} } }, {});
+  assert.equal(r.status, 404); assert.equal((await r.json()).error, 'not_baked'); assert.equal(h.calls(), 0);
+});
+test('with live synthesis switched back on, a confirmed GET miss synthesizes once; warm stops on cache errors', async () => {
+  const h = handlers(true);
   const r = await h.context.handleLiveTts(new Request('https://voice/tts?t=a'), { TTS_CACHE: { get: async () => null, put: async () => {} } }, {});
   assert.equal(r.status, 200); assert.equal(h.calls(), 1);
   for (const head of [async () => true, async () => { throw new Error('R2 down'); }]) {
