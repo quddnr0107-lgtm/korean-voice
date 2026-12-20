@@ -238,6 +238,7 @@ const VOICE_SEX = { female: 'f' };
      조각당 5.31s → 2.97s (절반) · HNR 15.46 → 15.55 (오히려 미세 상승) · 사용자 청취 「소리는 똑같아」
    더 내리면(4) HNR 14.38 로 떨어지기 시작한다 — 8 이 무너지기 직전의 값이 아니라 여유가 있는 값이다. */
 const DEFAULT_STEPS = 8;
+const LIVE_SYNTH = false;   // 재생 중 즉시 합성 — 꺼짐(2026-12-20 사용자 결정)
 const cleanText = (t) => String(t == null ? '' : t).replace(/\s+/g, ' ').trim().slice(0, 400);
 function container(env) {
   if (!env.TTS_CONTAINER) return null;
@@ -288,7 +289,10 @@ async function handleLiveTts(request, env, ctx) {
     }
   }
   if (request.method === 'HEAD') return json({ ok: false, error: 'cache_miss' }, 404, { ...CORS, 'Cache-Control': 'no-store' });
-  // 2) 확인된 R2 miss에만 컨테이너 합성
+  /* 🔴 2026-12-20 사용자 「음성모델 돌리는 것 자체를 폐기」 — 재생 요청은 미리 구워 R2 에 둔 파일만 보낸다.
+     없는 조각은 모델을 깨우지 않고 404 로 답한다(사이트는 시스템 음성으로 넘어간다). 새 원문은 /bake 로 미리 굽는다. */
+  if (!LIVE_SYNTH) return json({ ok: false, error: 'not_baked' }, 404, { ...CORS, 'Cache-Control': 'no-store' });
+  // 2) 확인된 R2 miss에만 컨테이너 합성 (LIVE_SYNTH 일 때만)
   const c = container(env);
   if (!c) return json({ ok: false, error: 'tts_unavailable', reason: '컨테이너 바인딩 없음' }, 503, CORS);
   let res;
