@@ -1,6 +1,6 @@
 {
   "schema": "reader-assistance-table-groups.v1",
-  "sourceDataSha256": "d5fdeb3cb755635318685b50332012c51cbb3e0ca54ca188ff994b7d7debdd00",
+  "sourceDataSha256": "2acfd74cf889e67dda08049f0ce81f3ee050e938fdf2cf8092781232f41ea308",
   "groups": [
     {
       "id": "backend-table-6547",
@@ -22,7 +22,12 @@
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "backend-table-6563",
@@ -44,7 +49,12 @@
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "backend-table-6588",
@@ -69,7 +79,12 @@
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "backend-table-6595",
@@ -134,7 +149,12 @@
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     }
   ]
 }

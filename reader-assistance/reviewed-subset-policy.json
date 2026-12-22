@@ -1,18 +1,450 @@
 {
-  "approvedEntries": 6072,
-  "bodyRows": 6073,
+  "approvedEntries": 6028,
+  "bodyRows": 6083,
   "excluded": [
+    {
+      "id": "5674e025bc08c392190c4c539402576c84e19f1d9f91dc36f8a0a8e075f76857",
+      "originalSha256": "081e37d51012743b275931a42fc684f1eb0949ddd809e6cb7258c8b019b262e9",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "eda6ddef9a724ea027330fac28c877722c2eb6ab8bb959f18c2f2717e28839d5",
+      "sourceIndex": 101,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "77c10cd51740689e467073dd51705e01cac9b23d5b9edd4243fab86102510c36",
+      "originalSha256": "a6f2f3c13cab062ed627b42d0510bb28f1e7eeb64057cbe14a9d15d57691a37e",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "150a84ea902a0b5109f9b30c08597c889c490c8c9be7f46d451a0e7860cd4eda",
+      "sourceIndex": 102,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "9bccdd719932f5777539806065bc38e3b9c869190b96085354211c5b07ef88b7",
+      "originalSha256": "fcdab0a897c4f91d5eaa7313f3714829bdd2067a5af146541951bbe8007b68d5",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "c512fcd15181bccc55bd0f5c5bff3de5c0201cc572d01bae9d2cb666a8488cc1",
+      "sourceIndex": 103,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "dd82fbb7a54e05f08fdb45fd1c3dd6222e2e8dce0216e57c051caadec21d624f",
+      "originalSha256": "a2040efd07e4705a57669359542beb0ddf52864d4706e0f545cd1b3fa7a2f4c9",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "31860db7f877b7d3404b9cb852edbb3ce2411e7a5f1ad7013fb0d199f432da29",
+      "sourceIndex": 104,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "90c2d0b00811fda0faa1e6a5e72e43028ff9f9374e7d89a888af751cfe857e2d",
+      "originalSha256": "0c07ef2b352e1354f1d423d5de1f7d1111b9ebf4273b0657464f0903994f1b19",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "f6311d490defdc170f384701da6780efdf5e6e79b342c3394fca2612861d3156",
+      "sourceIndex": 105,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "b2cc23f06342f86945508d2c4245a3938985d3e0865cfb6ee3a0b8f40d526859",
+      "originalSha256": "b6ce344eae4b9b7bbe94c59195484399d8507bdea6f188e2ad6f4b99945f87d3",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "7e81cfe431e01843d8451bac1ef674e10d77659288f8209707967baf8f08a06e",
+      "sourceIndex": 106,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "cae8b5a844a5d75688b7895e1d07578afa36f789b439cf37bc85087650702716",
+      "originalSha256": "9ec50de5a8273f453b3bbfa0494792c6fd6a279d2219a257546634b17c077e03",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "c013f3c83cd5ebacaa5978f2f89f1fd2b460d8d59bdd03bb2017f06abe9c7c9e",
+      "sourceIndex": 107,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "81579c92236e3f96c84bab277dc584dbe5a728947e73cf15464ca9fa0292199a",
+      "originalSha256": "e55ce25b5e3cb8ede5760789be3a7e0adca0316f1a2fd7284eba9f45304e74a3",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "9e40a15a642640f58e438149c4635cc2f3ba2ea4d0af51678a4be71c3b0e8f2e",
+      "sourceIndex": 108,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "1059810d21c5aeaf5e96bb7376c86f5c99b70fc31481d3731647f816de047d4a",
+      "originalSha256": "6134181dc06a0f7e957fcb5ee2ca7efc1e15422d7aaa55d17a224966373d69d2",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 설명이 기대는 원문(참조 줄 또는 낱말)이 바뀌었다. 기존 검수는 개정 전 원문 기준이므로 독립 재검수 전까지 표시하지 않는다.",
+      "reviewRecordSha256": "3074679fc9e3ce4a5deb40f93907b306ce91e0192f2b5d1bf6e7472c3c74d31a",
+      "sourceIndex": 109,
+      "textSha256": "b83c3ec598594c4576bf96543c03089abb06b088a85d8ee97c69bd0b43a2e235"
+    },
+    {
+      "id": "fd8cdd2493b2e18792c134b3cf91b1c2d2d0b98268fe703c1110928b3fedbfaa",
+      "originalSha256": "75929471cb3268fb1829c75f5ff81ad8d18ea19e465e30084fbc7be511ffb942",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "323af2801f4da7ee6021137e71e44a8070ff8493ebab251cb2f4329d11c1456b",
+      "sourceIndex": 110,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "e94c351744f8b781d94b64af6b574a821aa14ea7c12224408818555b84856e00",
+      "originalSha256": "d20d1c3af3ce9c78badfb522a8ed66115abdcf8a743ee0794b9ac5c6609c0fa5",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "3d80d7e19d263ffb3b3fa347cf274ea66738ff4786c0c6618fce0f6fd7436012",
+      "sourceIndex": 111,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "9d7a03f1f96b26e42a4382ee7df76916847b19f2e690b914238f64afc6c9666b",
+      "originalSha256": "5e973214d55176b26c5061c3e2745a50ee353ff8c373b1e7baaae48df0d9a01f",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "87dd3e8f69fb47e1e88c8f60820ab37a0bfe3fce798fd1ac322e7b6d0400f53c",
+      "sourceIndex": 112,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "34cc42ff8bfc317a1c9dceac3c53fb6b0c727bbe0b7685cd61c2f456ab4d3f4a",
+      "originalSha256": "bffd4f672a8ce5ce3fd9146cd57e47676ddd21961a6cc1129ac72475a2ca976e",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "673af95b5378110bf28b0494280c97df7b13f814e91e5e1b1912d1e8449c6994",
+      "sourceIndex": 113,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "8f698917b7e69061de8e44f16f9ba1ef6427d1bb6ce76a47de113a7e75aac298",
+      "originalSha256": "bfb5df1168b85331a8424f50d0523a7dc5b700ccec8efbf4560db6d3a33deff5",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "1b43034f27019940ade9bc0bd0c192f3754061062d30ef5964b7cf02ed95657a",
+      "sourceIndex": 114,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "48abdf19d31fe43124cae39fac5d37e24963101ba0bf77d1494c270f1b9d3736",
+      "originalSha256": "6d1efeb56bd8d52078381adaad0cbb166fadec8c91f5e76a9d61b89394cf8554",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "ac32e810a79d5f6e1910d5e7591ca11d092e9dfb87813c05bcf5e6678728a543",
+      "sourceIndex": 1376,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "fb9c8666247edca697c0bb8763c6e4be243dde20782ad43593a891157fbb278b",
+      "originalSha256": "bf60aa43673e3eb209d4e05895b7546bfc48940430bf833068760b7a8c3c06f2",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "846a24764bbe2ed38f7e6c7c290802d67bdc2ffcfc6e7ed9c1c27dcbabf93ba5",
+      "sourceIndex": 2408,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "e4c5cd9c4a32635b6257aa9b955df41db31c7e102807cfe1073f9a267eba4166",
+      "originalSha256": "3dd24a430893299f9d6e5dbef994ed7cf554e0bd85f68c46e93a9f243b2473aa",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "052a8454f7bf4a921f545bd744d9e5ba40378966b2adc5453e2ca791311a4a95",
+      "sourceIndex": 2409,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "6cfd6352cbc115ea77b61681336ac091d096595f074bf147891e1fea282fad62",
+      "originalSha256": "2ebb0f6fa0a0134bea993813288dcca9723c3a878e347228c6a77496c7a93db8",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 설명이 기대는 원문(참조 줄 또는 낱말)이 바뀌었다. 기존 검수는 개정 전 원문 기준이므로 독립 재검수 전까지 표시하지 않는다.",
+      "reviewRecordSha256": "f4755b297fd55f60b5717a78ce91244b91247d0fcd85fd7c9cbb52a6ac1912ad",
+      "sourceIndex": 2410,
+      "textSha256": "41bb892e504199181dfc5ca2eebcbe835c554a390025c695f0ff2263f02e34ca"
+    },
+    {
+      "id": "603ccfd5629c793171038c42d57c1f303a8f7749bf82e4af7b9cd6e34b7f3a65",
+      "originalSha256": "9caa65576778b6b57948a7679c4a3a7a19989cc72ca075f16f78a5bafcbf98e5",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 설명이 기대는 원문(참조 줄 또는 낱말)이 바뀌었다. 기존 검수는 개정 전 원문 기준이므로 독립 재검수 전까지 표시하지 않는다.",
+      "reviewRecordSha256": "36178d644a7e012e10cd8d480a4c988641d9f97364aefa44120dd52844990e7e",
+      "sourceIndex": 2411,
+      "textSha256": "34a3c8bf415fc9f746c5619cb511b894af7b5f15d133e535ea438429fd3d7830"
+    },
+    {
+      "id": "56541a3c9097a973445a88a7f57bd6898a1cfafd15be0e4413f2abdc1219d8f1",
+      "originalSha256": "52385e7821c2588339a8c40b9f16f0b48f5485812367178ac8c1d8b3e10ba56c",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 설명이 기대는 원문(참조 줄 또는 낱말)이 바뀌었다. 기존 검수는 개정 전 원문 기준이므로 독립 재검수 전까지 표시하지 않는다.",
+      "reviewRecordSha256": "1f55d9eed09377eea57e8d4fe0f1b6c66e5bae6a4c06fd2983fbb668f5216eae",
+      "sourceIndex": 2412,
+      "textSha256": "c3e77f5c308d8f5b061d5ecf35ac78bed5838bdc81a9132ec9dd722f018ba5ca"
+    },
+    {
+      "id": "ee3512d898d13f857a65669e05e1fb3c0b812336a9bef301c08235e8023fa216",
+      "originalSha256": "fcaf480dd549839d2665e12bb16fa43525bfb6559aaac4afba25d58bf7fc2f34",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 설명이 기대는 원문(참조 줄 또는 낱말)이 바뀌었다. 기존 검수는 개정 전 원문 기준이므로 독립 재검수 전까지 표시하지 않는다.",
+      "reviewRecordSha256": "8bf516aabe626d9671c229f998e6b87ef39c6b18476bb3afb7d47bc3d9e2d858",
+      "sourceIndex": 2413,
+      "textSha256": "05383cbf83461acedba2ddd85406f9fb5c0da0825db8c355d1ca082753154495"
+    },
+    {
+      "id": "87e795d2a4ad2cbdb78bd9deb5b3a9152178697d6226266fe3e08f96fd7ac8ad",
+      "originalSha256": "2d09be23ce23424f558771b943c6e2ce018a6968baba6392a0e3f37755f673e1",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "b3fc68c5c6998a5be379449b1455f9109d85d20c8726ca33326a6bfaf3054a6b",
+      "sourceIndex": 2414,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "1f93c095447684438820b2a3f75e4b6129a8db097cedd29aaea43fab1f306e7b",
+      "originalSha256": "bb7d545475cf5c83e90e550c8864fa7a3e4b5b74a1543f5604f16e7716a96d3b",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 설명이 기대는 원문(참조 줄 또는 낱말)이 바뀌었다. 기존 검수는 개정 전 원문 기준이므로 독립 재검수 전까지 표시하지 않는다.",
+      "reviewRecordSha256": "18b2d998a2a80faf0cbe822ac37a634af86b9cfdc0479bc377818e78c238f274",
+      "sourceIndex": 2567,
+      "textSha256": "d96cef7ce1e8ca88c1961a5df2bc49248c32baa3b861bd56cfa0e2e65596ae10"
+    },
+    {
+      "id": "b06dac2259e134493ef19e3e058e2d2f34959683baeabe31772d95ed3038bdbb",
+      "originalSha256": "b57994071339403a9b5adc452e9cfb40c47a83016d87d12ae769b845fe100355",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "f92b906ba5f9ea6edaab78d8cd79c092dd0a193fbdcdf13519434d47d8099d32",
+      "sourceIndex": 2570,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "317d6af1dec9016f94fe94afa37309cdd82a1bf077556233846a6f37e25743bd",
+      "originalSha256": "fde52394417f0f53c618d8c1c89361cd8825a788190e88e78ab3dcd1c0f55622",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "c1d395f596c0124463587707bf22d2ec59e396db35587b7ab529f01d3495d76e",
+      "sourceIndex": 2573,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "b273beb4c778c7d0b1b494b7818fbe9f972e0fcd8fc00e169ef4fe84433caf89",
+      "originalSha256": "d0d2df35cf4b8662daf64b538dd4b43b1929384e72e2a4883a27a4bec78455e3",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 설명이 기대는 원문(참조 줄 또는 낱말)이 바뀌었다. 기존 검수는 개정 전 원문 기준이므로 독립 재검수 전까지 표시하지 않는다.",
+      "reviewRecordSha256": "22689acd316578e50eed71ea8d354876d71c78c2045dea7b8b6b2bfeb1018a05",
+      "sourceIndex": 3282,
+      "textSha256": "983291d129cfbbe73ac4b1469c84f553da4d6564c96768ab5b6e03154a815dd7"
+    },
+    {
+      "id": "2465bf2830456e469ea931ecfdd8f0743f6c0e780189adcaa7256b63a7bfda8d",
+      "originalSha256": "6e3603995932c24c1d690b77ead95fcd2e69f99619f89565eccbd96bbfcd3d77",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "cc687164d65aafa20ffd753d534d9125515545302158c72a12e90c983f4d7324",
+      "sourceIndex": 3294,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "7c7eeb6fdb16567fc6262150c5991b0d9cb3dd705475171e15360507933ff000",
+      "originalSha256": "3bf0593cc1981361ac0aca01cf63522c506d5edbb58de834be3276a666336f57",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 설명이 기대는 원문(참조 줄 또는 낱말)이 바뀌었다. 기존 검수는 개정 전 원문 기준이므로 독립 재검수 전까지 표시하지 않는다.",
+      "reviewRecordSha256": "70f7e233891e177edf02766934957f4c8d669645e05da64a2a4ce35280443058",
+      "sourceIndex": 3305,
+      "textSha256": "9a94574d072914693527a40f35c10d76839035ea4926e03d3e3ab5def3d63bc2"
+    },
+    {
+      "id": "7d9665feba1329bb7ac92a1e5d1cae44067557b22b699a1c6028dd851d3f49d9",
+      "originalSha256": "182795c37a6cc5e6a6a7144de7fe9b5a3e67bfc7f959a9add89082f8806062f2",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "6cf89d331d295d844094d672e5b189b48efa6a5e07400e823dfbb1147b7c0dbc",
+      "sourceIndex": 4373,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "6931c66045fda0e2644166766d840dd4a2b75f65daa6eeb1d9e7ac1c5af7128b",
+      "originalSha256": "3029c0d789cddeb916f140aa4d260084c324b9865c41511b07a15014c0de82c7",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 설명이 기대는 원문(참조 줄 또는 낱말)이 바뀌었다. 기존 검수는 개정 전 원문 기준이므로 독립 재검수 전까지 표시하지 않는다.",
+      "reviewRecordSha256": "41a49620053e68b7ac3b132813e7af9cf76a898d8a973f47aa7f247d8cb51a9c",
+      "sourceIndex": 4374,
+      "textSha256": "e8b9eac71a016d7bdc467ada194f25d0ceb16e131d6e717d8267558fcd0a8f0d"
+    },
+    {
+      "id": "427d0c85276a15ca642888714b645aa6da4fbfcf7438709e5f0305b1ef8daa8d",
+      "originalSha256": "941b9d7e6930bbb6fa1283dc61d137ad76c19d3d026cb30ff67a9cbd7a8686b3",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 설명이 기대는 원문(참조 줄 또는 낱말)이 바뀌었다. 기존 검수는 개정 전 원문 기준이므로 독립 재검수 전까지 표시하지 않는다.",
+      "reviewRecordSha256": "ed819e02cdc13f84245054a9fa5d1e99cfa7bc189a2163ea7975b17b104d96d2",
+      "sourceIndex": 4392,
+      "textSha256": "79442c82765cbd43bfbbc5a62b0c293afad59b997d86be38655c21b207eb776e"
+    },
+    {
+      "id": "eaf6e73d58216a15cbec52397271d37a03f5f833a7a15f9489d495c95f6c9fc9",
+      "originalSha256": "f8519b29c1eecc31459c12022b046e1d3a49a022a28b0b859ed74128487a3089",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "606002a3deca092a44c17460317d82bccb74e6548ac01c631816aab3d7181cb9",
+      "sourceIndex": 4869,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "3f6cede57d4425e07709d3105390e89725f4939506f68603a296c55c53b1607c",
+      "originalSha256": "3a07fe837d0de777a57fd4c87755192fe8054040dd96501f00988d1fb570b1c5",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "91f82263caad1a2a5a17711c2d305f3c6212c209c2bbf1d5731b5270a8e5dddf",
+      "sourceIndex": 4870,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "1b472c0e3b9522ff6401d1805eea4ef3547236b0a85fa448fb0bc24ba1371c7b",
+      "originalSha256": "574d693a8eb94bb558f40b14150e4fe48e15bf39aa42382e6c637eab4811a56e",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "ce0cd14ebf2f086a85c350f7f2a37153260fba3d3ccf73e1252e5d538011bd4b",
+      "sourceIndex": 4871,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "e5a93b1636ceb07a614e49d629bb24671fcf27b0616b4e8964150bbec3937aed",
+      "originalSha256": "356940e970572384a9bfd05272045aa70ab16fc9f53379ea3ca3fcb23013097d",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "c49a54dd7127d4ec36e3c82fe37817c924ad89831d46b4e32b7354c2e2f35f95",
+      "sourceIndex": 4872,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "7e9e2c23091ed11834ec2623c0a3814004838f349b1042ddad6f185a41bcfbcc",
+      "originalSha256": "f37459915fa58c07dc90d403aacbc7b10fc5ac8307b83c9c27d3617772e9509b",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "a223cffe02a9aab00d14219bcc301b601c2202e695f7f5cb616a04b6220a0400",
+      "sourceIndex": 4873,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "b1aa7ecb5180c4c75c4871a3606b7c0437d2396765dadc15763ca80ccf296543",
+      "originalSha256": "99cb3e94cfefbdec70105f6a76882646fc95c335e0c33b35c55246b4aed9b0e1",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "8df84e357c51f2acf8a03ddfdbbfbfb9778289ccc78f9561e9321ca9f2bef46b",
+      "sourceIndex": 4874,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "48987e23e52f2f459bbfff74f67086ce95a149bef39dd79434b7b33d0d26a998",
+      "originalSha256": "e8e24e9380877e89f58bbebbaaf3674604332fe42bc4b12d5993afc21939239e",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "e8ea4b84f1844d915d0f7a363d02487aa9784c46df095dbfbca88002557312e1",
+      "sourceIndex": 4875,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "fe5166ab9bf2cba828c78dbbde0a257c7ddc59856e1d6afe4dd8f67796ca2b97",
+      "originalSha256": "033359e80fa7ecd931f64d580f907e4a557241f3721197e33fd645e263804d72",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 설명이 기대는 원문(참조 줄 또는 낱말)이 바뀌었다. 기존 검수는 개정 전 원문 기준이므로 독립 재검수 전까지 표시하지 않는다.",
+      "reviewRecordSha256": "1ea4bb3b6328b77c3d6332399d9eb879404e0949a697e67485e698d1ed4b32fe",
+      "sourceIndex": 4876,
+      "textSha256": "a2859cc8478a6fa2bb7165bb3a59e85095159414e0d8fc88105a34c5cacd618f"
+    },
+    {
+      "id": "6f589da2b132ae5945bd898cce376e14cea2955a6e24cc28e349b3c03d840487",
+      "originalSha256": "20dc8e608b0b44d108eb452c1152a9c4b57560156355ceba6b52d37e9189bb37",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "0212e2a51657bafab565913825e6f69be293e59fc90d6ed6c5a40b5a9cda10df",
+      "sourceIndex": 4877,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "0e78184e043aa0e1f539dc2112bda49a87f1c613372d59bffb0a43011ee16f80",
+      "originalSha256": "725dda73bc40e1553cd57f948ff263e27b11be7d02eb0a721a17b894e79f935d",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "992b61c97b7c701ed7273d1cfb570e0baf14f4bb3c987efdb601d47a72711bf5",
+      "sourceIndex": 4878,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "671e0042296cca3186831daf77bd3d2278629c9d4ff9a27788603fe3f5667822",
+      "originalSha256": "83b3505ced3e0c7fe215727543fce332ae40d201bd43eedd2c176ac38dcd7524",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "ada3e0acbfeb7422ee2ee6141e69b0de10cd32957dd9c3ad0be29650589a9d66",
+      "sourceIndex": 4879,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "d539e357fdbd7eab8ebca488e0edbe61f0daa6078ee72c6885aa0ee524257c9c",
+      "originalSha256": "d16236a57a7843bcb8801e2b2a427388f2b6b59bd936fa09485a28acbdfcf45a",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 설명이 기대는 원문(참조 줄 또는 낱말)이 바뀌었다. 기존 검수는 개정 전 원문 기준이므로 독립 재검수 전까지 표시하지 않는다.",
+      "reviewRecordSha256": "1c36a4b0923ae43dab5e7c1685b0106b53e978c34754a56e420bb4337d3b26cf",
+      "sourceIndex": 4880,
+      "textSha256": "917806d9d915829ef45369cbd44c05bcb00b0cfbcacd796be067665badedd227"
+    },
+    {
+      "id": "536307bac271b7aa111d34afc3c04875617f16eccf117c64431ad26688f21699",
+      "originalSha256": "92e8ba6eb7bd0f24940dbfe19380c1044e105d96e318103d7bff1710ebec7823",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 설명이 기대는 원문(참조 줄 또는 낱말)이 바뀌었다. 기존 검수는 개정 전 원문 기준이므로 독립 재검수 전까지 표시하지 않는다.",
+      "reviewRecordSha256": "1c079987add11aa0b14b5c5babf6577e05bcbd760eff38a59f2dd563f08c71e6",
+      "sourceIndex": 4885,
+      "textSha256": "dcdea8b0a4f48cbdd2ba02e574088c1be020d111c685ca738eb3ab333649dffa"
+    },
+    {
+      "id": "43528f7f5cdee98717145f43f96240d41e21ea12789da294e2c42f44c1d00e23",
+      "originalSha256": "e70d156d4e4c4d4c26742cf0e6bb41f600dad8d2789f2de4e29b548aba6edd06",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "90760700bfdd762dbae79fd4c3799fdc0f95d1c021de7f01efc992a690598c74",
+      "sourceIndex": 4886,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "6140ee4050cb4545a3d1bce3efc49c895128e777532a4c78bdeafaccf59570d3",
+      "originalSha256": "1b8c71a9d007ac0feccbb76e609a2728616cb696df3c4ae9123f6c4cc6405bc9",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "00363c039ff861e253db25395c4417521b8ff4ad7accb16dd36308fd9083c019",
+      "sourceIndex": 4991,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "515d18de4c53a99e2757a776dd7e6d257ce4d52c116101f04a5f60c1ea327893",
+      "originalSha256": "ef058257accad01163b384ae86920f2d2fdaa0e63f3c6432dab2b4d5465c601b",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "6bace782f505b73844974151b8b4527ad4b49730f21cbbd4df7dab2100eb8ded",
+      "sourceIndex": 5011,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "fd25cf4ec63bb88fa244cc9fc700a9f3610efe72f90b8614521be86447d102a3",
+      "originalSha256": "3735e657985b9282a13f5b36b1be50e16017ebb4c12d84065392f0592afe3fea",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "00a2581a8bef2fe99038e4253fd44322b726cc586f1425f6a5141b9346fbb680",
+      "sourceIndex": 5019,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "ec5a447e80f7e85d36d74d1fa13894a64711c2927131920a0d926acf55d11f60",
+      "originalSha256": "cbbdabed09dd75c7d060b87dff86652f2a39aff7a36a924ac31e1958d41f8f55",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "9de072d00edc1b39eefdde401a5c21288695595803ac80a48f101b0e76c432c8",
+      "sourceIndex": 5020,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "942787e7963b34e6d81ee95a52d9e5d4068d3ef9e65fc49a2df7b5c0f0c039e2",
+      "originalSha256": "d0b9b0a105c8c6b653de6521a24689c2b17ec43132eac09652fb079481d83286",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "fa8cd4ce8c93b9925944fd38df9284693b1dcc3260677ad2c905b3fa4756456f",
+      "sourceIndex": 5256,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "6b5fdca6fb43bfd448dbb978a21ecba778f177bb0a205de985c08a9fe90cad3e",
+      "originalSha256": "1e69251bc5af553fccd76689361c69b2b8d96ec9277c950863885e36bba75bef",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "1887d5b8f102ac062669284293e063c381647857af313776847c093c474424dc",
+      "sourceIndex": 5257,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "784aa6905cf3a8e14e785c83a7d1be8b787b8d1e501461c8357690dc86b2b7af",
+      "originalSha256": "724e0056c79eaf25e6ec8575f4fb0eb7a4b0dafdb2665edd487b72faba136b3c",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "8922e766d483e0facd92de2cde6ea8383129f05f8d5789f1dbba5596f2859418",
+      "sourceIndex": 5258,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "6d36fdb792b2527c51b2392f98731ff1a264ff10eae857038de7dc62d8f410d1",
+      "originalSha256": "34411b105c52fdbfdc832339168b184d93ed530c3113828aac8bee7342947a48",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "3b7f9e7b13e5997cdbb7ec6962dfb26bd04024febd99a8e7efc8cb381f46c481",
+      "sourceIndex": 5333,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
+    {
+      "id": "e2265620da44e7d12d9206fc4d59da333b87c67013b28097160d244341f68967",
+      "originalSha256": "cf698582403a7ad3f97da70383677127de9205b96bc9564b182eb52eb380d84d",
+      "reason": "2026-12 시행 대통령령 개정(제36913호·제36914호·제36905호·제36874호)으로 이 원문 줄이 바뀌거나 새로 생겼다. 보조설명이 아직 작성·독립 검수되지 않아 표시하지 않는다.",
+      "reviewRecordSha256": "94de08b5ab434f388869b27ee4a9f377d2e5f58b70ddd0f3898fac631cb5b131",
+      "sourceIndex": 5360,
+      "textSha256": "f83002509e789eaf0169f933c74aac270790b748b0e14931b70cd01a01c1dae6"
+    },
     {
       "id": "c98ea8824f26634490abdbf4f02504390c44c6c80ec4a989da4220f9d0127a8e",
       "originalSha256": "4eee08ecc7ce252c06bf054d21a12e34668b0e1d8f61de9570842661f6c93e28",
       "reason": "현행 훈령 제3216호 전문 PDF에도 연습사격 5발·기록사격 5발·각 2회 10발이 함께 적혀 있다. 원본 누락은 해소했으나 각 2회의 반복 단위와 총탄수는 확정할 수 없다. 발령기관의 명확한 세부기준 또는 공식 해석 확보 전 총 10발 또는 20발로 풀이하지 않는다.",
-      "reviewRecordSha256": "621d28d7bd44b3a01ac98c75a1ff18c235e798cdbbb089d68778075b18ca3a75",
-      "sourceIndex": 6384,
+      "reviewRecordSha256": "131298249c11fb04048ce164c6fbbb7fb5ec7b776f001371cefc997cec3099a6",
+      "sourceIndex": 6394,
       "textSha256": "faaf719c141fb8e27780ccb568fb58e3f3f756bdc85b724f9b7fb702238f4426"
     }
   ],
   "kind": "reviewed-subset",
   "schema": "reader-assistance-reviewed-subset-policy.v1",
-  "sourceCorpusSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
-  "sourceRowsSha256": "4598d7f7a1f79f5a3a64dda96c76d5d90ee8be959809a1179bc2b10c63af6fb5"
+  "sourceCorpusSha256": "2acfd74cf889e67dda08049f0ce81f3ee050e938fdf2cf8092781232f41ea308",
+  "sourceRowsSha256": "0908cb4c5d247f8df7a65bebc7c5d2a18ad7dbe582964f12dd162be3e5ea7275"
 }

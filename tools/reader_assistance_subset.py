@@ -2,7 +2,7 @@
 """Release an explicitly reviewed subset while preserving the full-corpus gate.
 
 The frozen renderer and complete-production pipeline are not modified. A separate
-policy pins the single unresolved source row and the entire original row ledger.
+policy pins every unresolved source row and the entire original row ledger.
 Only the new reviewed-subset schema can be published by this entry point.
 """
 from __future__ import annotations
@@ -31,18 +31,20 @@ def validate_policy(policy):
         R.require(isinstance(policy.get(field), str) and R.HEX64.fullmatch(policy[field]),
                   'Missing pinned source identity: ' + field)
     body, approved, excluded = policy.get('bodyRows'), policy.get('approvedEntries'), policy.get('excluded')
-    R.require(type(body) is int and type(approved) is int and approved > 0 and body == approved + 1,
-              'This policy allows exactly one unresolved body row')
-    R.require(isinstance(excluded, list) and len(excluded) == 1 and isinstance(excluded[0], dict),
-              'Exactly one explicitly reviewed exclusion is required')
-    row = excluded[0]
-    for field in ('id', 'originalSha256', 'textSha256', 'reviewRecordSha256'):
-        R.require(isinstance(row.get(field), str) and R.HEX64.fullmatch(row[field]),
-                  'Invalid excluded source identity: ' + field)
-    R.require(type(row.get('sourceIndex')) is int and row['sourceIndex'] >= 0,
-              'Excluded source index is required')
-    R.require(isinstance(row.get('reason'), str) and 1 <= len(row['reason'].strip()) <= 1000,
-              'The exact source exclusion must have a review reason')
+    R.require(isinstance(excluded, list) and len(excluded) >= 1 and all(isinstance(row, dict) for row in excluded),
+              'At least one explicitly reviewed exclusion is required')
+    R.require(type(body) is int and type(approved) is int and approved > 0 and body == approved + len(excluded),
+              'Approved entries plus explicit exclusions must cover every body row')
+    for row in excluded:
+        for field in ('id', 'originalSha256', 'textSha256', 'reviewRecordSha256'):
+            R.require(isinstance(row.get(field), str) and R.HEX64.fullmatch(row[field]),
+                      'Invalid excluded source identity: ' + field)
+        R.require(type(row.get('sourceIndex')) is int and row['sourceIndex'] >= 0,
+                  'Excluded source index is required')
+        R.require(isinstance(row.get('reason'), str) and 1 <= len(row['reason'].strip()) <= 1000,
+                  'The exact source exclusion must have a review reason')
+    R.require(len({row['id'] for row in excluded}) == len(excluded) and len({row['sourceIndex'] for row in excluded}) == len(excluded),
+              'Duplicate excluded source')
     return policy
 
 
@@ -52,9 +54,13 @@ def source_ledger_digest(rows):
 
 def validate_excluded_record(data, policy):
     supplied = data.get('exclusions')
-    R.require(isinstance(supplied, list) and len(supplied) == 1 and isinstance(supplied[0], dict),
-              'The canonical compiler output must retain the one blocked review')
-    entry, pinned = supplied[0], policy['excluded'][0]
+    R.require(isinstance(supplied, list) and len(supplied) == len(policy['excluded']) and all(isinstance(e, dict) for e in supplied),
+              'The canonical compiler output must retain every blocked review')
+    for entry, pinned in zip(supplied, policy['excluded']):
+        validate_excluded_entry(entry, pinned, policy)
+
+
+def validate_excluded_entry(entry, pinned, policy):
     R.require(entry.get('sourceId') == pinned['id'] and 'text' not in entry and 'audio' not in entry,
               'Excluded source must not carry an explanation or audio')
     for field in ('sourceIndex', 'originalSha256', 'textSha256', 'reviewRecordSha256', 'reason'):
@@ -86,7 +92,7 @@ def build_subset_plan(data_bytes, recipe, policy):
     validate_excluded_record(data, policy)
     coverage = data.get('coverage', {})
     R.require(isinstance(coverage, dict) and coverage == {**coverage, 'bodyRows': policy['bodyRows'],
-                          'explainedRows': policy['approvedEntries'], 'unexplainedBodyRows': 1},
+                          'explainedRows': policy['approvedEntries'], 'unexplainedBodyRows': len(policy['excluded'])},
               'Subset source coverage does not match its fixed policy')
     for name in ('bodyRows', 'explainedRows', 'unexplainedBodyRows'):
         R.require(type(coverage.get(name)) is int, 'Subset coverage must use integer counts')
@@ -95,14 +101,14 @@ def build_subset_plan(data_bytes, recipe, policy):
     plan = R.build_plan(data_bytes, recipe, allow_partial=True)
     R.require(plan['expectedEntries'] == policy['approvedEntries'] and plan['completeEligible'] is False,
               'Subset cannot pass the full-corpus completeness gate')
-    excluded = policy['excluded'][0]
-    ledger = [[excluded['sourceIndex'], excluded['id'], excluded['originalSha256']]]
-    indices = {excluded['sourceIndex']}
+    ledger = [[row['sourceIndex'], row['id'], row['originalSha256']] for row in policy['excluded']]
+    indices = {row['sourceIndex'] for row in policy['excluded']}
+    excluded_ids = {row['id'] for row in policy['excluded']}
     for entry, binding in zip(data['entries'], plan['entries']):
         entry_id, index, review = entry['id'], entry.get('sourceIndex'), entry.get('review', {})
         R.require(R.HEX64.fullmatch(entry_id) and entry_id == entry.get('sourceId') == review.get('sourceId'),
                   'Entry ID does not match its reviewed original source')
-        R.require(entry_id != excluded['id'] and type(index) is int and index >= 0 and index not in indices and
+        R.require(entry_id not in excluded_ids and type(index) is int and index >= 0 and index not in indices and
                   index == review.get('sourceIndex'), 'Excluded, duplicate or mismatched source index')
         R.require(review.get('sourceDataSha256') == policy['sourceCorpusSha256'] and
                   review.get('unresolvedIssues') == [] and isinstance(review.get('originalSha256'), str) and

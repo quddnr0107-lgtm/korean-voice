@@ -20,10 +20,10 @@ function fixture() {
     entries:source.entries.map(entry=>({id:entry.id,audioKey:key,sourceIndex:entry.sourceIndex,originalSha256:entry.originalSha256}))};
 }
 
-test('the one pinned reviewed subset stays incomplete but all its approved clips can be served', async()=>{
+test('the pinned reviewed subset stays incomplete but all its approved clips can be served', async()=>{
   const data=fixture();
-  assert.equal(policy.bodyRows,6073);assert.equal(policy.approvedEntries,6072);assert.equal(policy.excluded.length,1);
-  assert.equal(policy.excluded[0].sourceIndex,6384);
+  assert.equal(policy.bodyRows,6083);assert.equal(policy.approvedEntries,6028);assert.equal(policy.excluded.length,55);
+  assert.ok(policy.excluded.some(row=>row.sourceIndex===6394&&row.id.startsWith('c98ea882')));
   assert.equal(validateAssistanceManifest(data),data);
   assert.equal(await validateReviewedSubsetLedger(data),data);
   const response=await handle(new Request(address,{method:'HEAD'}),{},data,dependencies);
@@ -46,7 +46,7 @@ test('changing the exclusion, source scope, recipe, completeness, readiness or c
 });
 
 test('the held source row, duplicate indices and malformed original identities are refused before media access', async()=>{
-  const mutations=[m=>{m.entries[0].id=policy.excluded[0].id;},m=>{m.entries[0].sourceIndex=6384;},
+  const mutations=[m=>{m.entries[0].id=policy.excluded[0].id;},m=>{m.entries[0].sourceIndex=policy.excluded.at(-1).sourceIndex;},
     m=>{m.entries[0].sourceIndex=m.entries[1].sourceIndex;},m=>{m.entries[0].originalSha256='';},
     m=>{m.entries[0].id='unbound-source';},m=>{delete m.entries[0].sourceIndex;}];
   for(const mutate of mutations){const data=fixture();mutate(data);assert.throws(()=>validateAssistanceManifest(data));

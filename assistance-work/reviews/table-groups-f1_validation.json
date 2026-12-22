@@ -1,6 +1,6 @@
 {
   "schema": "reader-assistance-table-groups.v1",
-  "sourceDataSha256": "d5fdeb3cb755635318685b50332012c51cbb3e0ca54ca188ff994b7d7debdd00",
+  "sourceDataSha256": "2acfd74cf889e67dda08049f0ce81f3ee050e938fdf2cf8092781232f41ea308",
   "groups": [
     {
       "id": "validation-table-5490",
@@ -20,7 +20,12 @@
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-5504",
@@ -42,7 +47,12 @@
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-5574",
@@ -67,7 +77,12 @@
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-5583",
@@ -87,7 +102,12 @@
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-5585",
@@ -107,7 +127,12 @@
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-5587",
@@ -132,7 +157,12 @@
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-5596",
@@ -144,16 +174,33 @@
       ],
       "status": "approved",
       "author": "root",
-      "reviewer": "f1_validation",
-      "anchorTextSha256": "ae5669cc5167579bf1c8b8d005d918633c9e9a86be9d5fcca575284cfc4cdfd9",
+      "reviewer": "corpus_review",
+      "anchorTextSha256": "db8a80b3507b691a0f1678205f6435169a09619da3667f97269a309a7f7c1b0b",
       "evidence": [
         {
           "source": "source/figures/40_p072.png",
           "gitBlobSha": "40c4950f2360b35deba8e070a2c5f4590229ba63"
+        },
+        {
+          "source": "evidence/signature-field-review-20261105.json",
+          "sha256": "fbd989212483a0284121787baddc67bb6e6f64c8b28338dab544cbb34804dd32"
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [
+        {
+          "issue": "구성원 설명의 서명·날인 표현 정정 후 해시와 검토 연결 갱신",
+          "evidence": [
+            "evidence/signature-field-review-20261105.json"
+          ],
+          "result": "9개 그룹의 원문 순서·표 구성원·숨김 행 매핑을 보존하고, 각 새 설명을 서식 그림과 대조한 기록에 연결했다."
+        }
+      ],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-5602",
@@ -172,8 +219,8 @@
       ],
       "status": "approved",
       "author": "root",
-      "reviewer": "f1_validation",
-      "anchorTextSha256": "0f4824b3caa5b43b5d736329c9b1c82325ba99a1da48833c5afbd004f269adff",
+      "reviewer": "corpus_review",
+      "anchorTextSha256": "8f90bc595a5f3f9d757e099a17dc4185de05682c26cb930b5da6edf2e8a425e2",
       "evidence": [
         {
           "source": "source/figures/33_p064.png",
@@ -182,10 +229,27 @@
         {
           "source": "source/figures/33_p065.png",
           "gitBlobSha": "364bc5a3eaf709ae7e5ac29303cc3e9a3b875bef"
+        },
+        {
+          "source": "evidence/signature-field-review-20261105.json",
+          "sha256": "fbd989212483a0284121787baddc67bb6e6f64c8b28338dab544cbb34804dd32"
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [
+        {
+          "issue": "구성원 설명의 서명·날인 표현 정정 후 해시와 검토 연결 갱신",
+          "evidence": [
+            "evidence/signature-field-review-20261105.json"
+          ],
+          "result": "9개 그룹의 원문 순서·표 구성원·숨김 행 매핑을 보존하고, 각 새 설명을 서식 그림과 대조한 기록에 연결했다."
+        }
+      ],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-5612",
@@ -198,16 +262,33 @@
       ],
       "status": "approved",
       "author": "root",
-      "reviewer": "f1_validation",
-      "anchorTextSha256": "4830f80dd13778993f7d1c7717470b804c9a8fc14649fefb3165cbea0756b1db",
+      "reviewer": "corpus_review",
+      "anchorTextSha256": "625f0279ad92ca06785738d33598ea1b06f98ac5a5930b7be833233d439fa9d0",
       "evidence": [
         {
           "source": "source/figures/34_p066.png",
           "gitBlobSha": "7a19841acef9e8ad00769f14992134e494ca37d1"
+        },
+        {
+          "source": "evidence/signature-field-review-20261105.json",
+          "sha256": "fbd989212483a0284121787baddc67bb6e6f64c8b28338dab544cbb34804dd32"
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [
+        {
+          "issue": "구성원 설명의 서명·날인 표현 정정 후 해시와 검토 연결 갱신",
+          "evidence": [
+            "evidence/signature-field-review-20261105.json"
+          ],
+          "result": "9개 그룹의 원문 순서·표 구성원·숨김 행 매핑을 보존하고, 각 새 설명을 서식 그림과 대조한 기록에 연결했다."
+        }
+      ],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-5616",
@@ -219,16 +300,33 @@
       ],
       "status": "approved",
       "author": "root",
-      "reviewer": "f1_validation",
-      "anchorTextSha256": "351175a11145b4d7d6679dff037a431e0ce364a42864926b42a572680dbb4c96",
+      "reviewer": "corpus_review",
+      "anchorTextSha256": "f087051fb976532c192bb898634cf3b421e7e8c2f1ff7ebb9a8995e564bc48cf",
       "evidence": [
         {
           "source": "source/figures/35_p067.png",
           "gitBlobSha": "a63b3ee76d01614bcbfaf791f55719c22c90e520"
+        },
+        {
+          "source": "evidence/signature-field-review-20261105.json",
+          "sha256": "fbd989212483a0284121787baddc67bb6e6f64c8b28338dab544cbb34804dd32"
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [
+        {
+          "issue": "구성원 설명의 서명·날인 표현 정정 후 해시와 검토 연결 갱신",
+          "evidence": [
+            "evidence/signature-field-review-20261105.json"
+          ],
+          "result": "9개 그룹의 원문 순서·표 구성원·숨김 행 매핑을 보존하고, 각 새 설명을 서식 그림과 대조한 기록에 연결했다."
+        }
+      ],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-5647",
@@ -248,7 +346,12 @@
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-5650",
@@ -269,7 +372,12 @@
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-5734",
@@ -290,7 +398,12 @@
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-5739",
@@ -310,7 +423,12 @@
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-5779",
@@ -338,7 +456,12 @@
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-5803",
@@ -360,7 +483,12 @@
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-5840",
@@ -372,8 +500,8 @@
       ],
       "status": "approved",
       "author": "root",
-      "reviewer": "f1_validation",
-      "anchorTextSha256": "4830f80dd13778993f7d1c7717470b804c9a8fc14649fefb3165cbea0756b1db",
+      "reviewer": "corpus_review",
+      "anchorTextSha256": "625f0279ad92ca06785738d33598ea1b06f98ac5a5930b7be833233d439fa9d0",
       "evidence": [
         {
           "source": "source/figures/15_p030.png",
@@ -382,10 +510,27 @@
         {
           "source": "source/figures/34_p066.png",
           "gitBlobSha": "7a19841acef9e8ad00769f14992134e494ca37d1"
+        },
+        {
+          "source": "evidence/signature-field-review-20261105.json",
+          "sha256": "fbd989212483a0284121787baddc67bb6e6f64c8b28338dab544cbb34804dd32"
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [
+        {
+          "issue": "구성원 설명의 서명·날인 표현 정정 후 해시와 검토 연결 갱신",
+          "evidence": [
+            "evidence/signature-field-review-20261105.json"
+          ],
+          "result": "9개 그룹의 원문 순서·표 구성원·숨김 행 매핑을 보존하고, 각 새 설명을 서식 그림과 대조한 기록에 연결했다."
+        }
+      ],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-5851",
@@ -413,7 +558,12 @@
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-5876",
@@ -439,7 +589,12 @@
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-5894",
@@ -450,16 +605,33 @@
       ],
       "status": "approved",
       "author": "root",
-      "reviewer": "f1_validation",
-      "anchorTextSha256": "e7b559aca5673800d7f3814bed8e9986b2b601ac968360ee69d1894f8704bca6",
+      "reviewer": "corpus_review",
+      "anchorTextSha256": "b73243645dc6af46480114b501c77f0bc679999daefb309b350803938b03388c",
       "evidence": [
         {
           "source": "source/figures/20_p037.png",
           "gitBlobSha": "476643830ec34f6de1d68f1a682da82677ae681b"
+        },
+        {
+          "source": "evidence/signature-field-review-20261105.json",
+          "sha256": "fbd989212483a0284121787baddc67bb6e6f64c8b28338dab544cbb34804dd32"
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [
+        {
+          "issue": "구성원 설명의 서명·날인 표현 정정 후 해시와 검토 연결 갱신",
+          "evidence": [
+            "evidence/signature-field-review-20261105.json"
+          ],
+          "result": "9개 그룹의 원문 순서·표 구성원·숨김 행 매핑을 보존하고, 각 새 설명을 서식 그림과 대조한 기록에 연결했다."
+        }
+      ],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-5896",
@@ -471,16 +643,33 @@
       ],
       "status": "approved",
       "author": "root",
-      "reviewer": "f1_validation",
-      "anchorTextSha256": "351175a11145b4d7d6679dff037a431e0ce364a42864926b42a572680dbb4c96",
+      "reviewer": "corpus_review",
+      "anchorTextSha256": "f087051fb976532c192bb898634cf3b421e7e8c2f1ff7ebb9a8995e564bc48cf",
       "evidence": [
         {
           "source": "source/figures/21_p038.png",
           "gitBlobSha": "a2a176aa2b973ce97cdf62586344b8d7efb4c5ff"
+        },
+        {
+          "source": "evidence/signature-field-review-20261105.json",
+          "sha256": "fbd989212483a0284121787baddc67bb6e6f64c8b28338dab544cbb34804dd32"
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [
+        {
+          "issue": "구성원 설명의 서명·날인 표현 정정 후 해시와 검토 연결 갱신",
+          "evidence": [
+            "evidence/signature-field-review-20261105.json"
+          ],
+          "result": "9개 그룹의 원문 순서·표 구성원·숨김 행 매핑을 보존하고, 각 새 설명을 서식 그림과 대조한 기록에 연결했다."
+        }
+      ],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-5765",
@@ -520,7 +709,12 @@
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-5707",
@@ -531,16 +725,33 @@
       ],
       "status": "approved",
       "author": "root",
-      "reviewer": "f1_validation",
-      "anchorTextSha256": "f8b321bf078d319c08a8612e79a3767cf111d0dc26ee6e582e808397680dc5aa",
+      "reviewer": "corpus_review",
+      "anchorTextSha256": "ca480ccbceb1c2be874738187e745bc74546413877163f3f1dbf1bdbbf8b663e",
       "evidence": [
         {
           "source": "source/figures/09_p016.png",
           "gitBlobSha": "c857b6169c5c05945f35b915c01e048690a20948"
+        },
+        {
+          "source": "evidence/signature-field-review-20261105.json",
+          "sha256": "fbd989212483a0284121787baddc67bb6e6f64c8b28338dab544cbb34804dd32"
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [
+        {
+          "issue": "구성원 설명의 서명·날인 표현 정정 후 해시와 검토 연결 갱신",
+          "evidence": [
+            "evidence/signature-field-review-20261105.json"
+          ],
+          "result": "9개 그룹의 원문 순서·표 구성원·숨김 행 매핑을 보존하고, 각 새 설명을 서식 그림과 대조한 기록에 연결했다."
+        }
+      ],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-5954",
@@ -560,7 +771,12 @@
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-5967",
@@ -580,7 +796,12 @@
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-5971",
@@ -600,7 +821,12 @@
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-6124",
@@ -622,7 +848,12 @@
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-6153",
@@ -644,7 +875,12 @@
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-6067",
@@ -665,7 +901,12 @@
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-6091",
@@ -687,7 +928,12 @@
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-6199",
@@ -708,7 +954,12 @@
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-6202",
@@ -729,7 +980,12 @@
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-6215",
@@ -754,7 +1010,12 @@
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     },
     {
       "id": "validation-table-6366",
@@ -764,16 +1025,37 @@
       ],
       "status": "approved",
       "author": "root",
-      "reviewer": "f1_validation",
+      "reviewer": "corpus_review",
       "anchorTextSha256": "6ad8aaeecdf39bb44d4fc397207c35e98c9044a71821d29d24053cc034bd99ca",
       "evidence": [
         {
-          "source": "source/training-command-letter.gif",
-          "gitBlobSha": "ab24d7bcaeb5d37b319ccaf087c7159ffd4b780d"
+          "source": "source/training-command-letter-current.gif",
+          "sha256": "a80cb4ad35388a86bd4e10614df93f8e034f2c9f8cfadc7ef0e5c60306349a74"
+        },
+        {
+          "source": "evidence/targeted-source-inspection.json",
+          "sha256": "46b771bc04d8daee0c122e45091b9bbba9606afcae4974347f194816175c6098"
+        },
+        {
+          "source": "https://www.law.go.kr/LSW/flDownload.do?flSeq=170380583"
         }
       ],
       "unresolvedIssues": [],
-      "resolutions": []
+      "resolutions": [
+        {
+          "issue": "지휘서신 표의 실제 대상·시기와 단일 원문 anchor 연결",
+          "evidence": [
+            "source/training-command-letter-current.gif",
+            "evidence/targeted-source-inspection.json"
+          ],
+          "result": "현행 공식 표 네 행과 설명의 시기·대상을 직접 대조했다. 단일 원문 sourceIndex 6366과 설명의 identity/hash를 유지한다. 실제 음원 청취를 주장하지 않는다."
+        }
+      ],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     }
   ]
 }

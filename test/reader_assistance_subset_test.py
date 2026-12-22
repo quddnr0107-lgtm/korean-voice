@@ -140,6 +140,23 @@ class ReviewedSubset(unittest.TestCase):
             with self.subTest(mutation=mutation), self.assertRaises(R.ContractError):
                 S.build_subset_plan(encoded(data), self.recipe, self.policy)
 
+    def test_several_pinned_holds_must_each_be_listed_once_and_cover_the_body(self):
+        S.validate_policy(self.policy)
+        two = copy.deepcopy(self.policy)
+        two['excluded'].append({**two['excluded'][0], 'id': 'e' * 64, 'sourceIndex': 99}); two['bodyRows'] += 1
+        S.validate_policy(two)
+        for mutation in ('duplicate', 'uncounted', 'empty'):
+            policy = copy.deepcopy(self.policy)
+            if mutation == 'duplicate':
+                policy['excluded'].append(copy.deepcopy(policy['excluded'][0])); policy['bodyRows'] += 1
+            elif mutation == 'uncounted':
+                second = {**policy['excluded'][0], 'id': 'e' * 64, 'sourceIndex': 99}
+                policy['excluded'].append(second)
+            else:
+                policy['excluded'] = []; policy['bodyRows'] = policy['approvedEntries']
+            with self.subTest(mutation=mutation), self.assertRaises(R.ContractError):
+                S.validate_policy(policy)
+
     def test_blocked_review_cannot_be_rewritten_or_given_explanation_audio(self):
         for mutation in ('record', 'status', 'text', 'audio', 'issue', 'text-hash'):
             data = copy.deepcopy(self.data)

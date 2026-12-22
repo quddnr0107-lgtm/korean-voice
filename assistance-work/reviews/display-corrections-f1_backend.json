@@ -1,10 +1,10 @@
 {
   "schema": "reader-assistance-display-corrections.v1",
-  "sourceDataSha256": "d5fdeb3cb755635318685b50332012c51cbb3e0ca54ca188ff994b7d7debdd00",
+  "sourceDataSha256": "2acfd74cf889e67dda08049f0ce81f3ee050e938fdf2cf8092781232f41ea308",
   "corrections": [
     {
       "sourceId": "9e08cf08d8c21b76946559c09da68102262100f9ec0712b6a0ab1df1cc6eb41f",
-      "sourceIndex": 6626,
+      "sourceIndex": 6636,
       "status": "approved",
       "author": "root",
       "reviewer": "f1_backend",
@@ -13,7 +13,7 @@
       "appendixFlag": false,
       "evidence": [
         {
-          "url": "https://www.law.go.kr/admRulLsInfoP.do?admRulSeq=2100000286712"
+          "source": "https://www.law.go.kr/admRulLsInfoP.do?admRulSeq=2100000286712"
         },
         {
           "source": "source/training-rule-current.html",
@@ -35,7 +35,12 @@
           ],
           "result": "공식 제23조에서 1. 보류 제도가 실제 본문 소제목임을 독립 확인했습니다. 원문·ID를 유지하며 hidden=false로 표시하는 별도 교정 승인 레코드를 작성합니다."
         }
-      ]
+      ],
+      "sourceMigration": {
+        "id": "pv36913-36914-36905-36874-20261222",
+        "priorSourceDataSha256": "96b4a911edc3665687003234f3d72ba02510d6cfd3d0067c2ba5f551e5752d65",
+        "scope": "unchanged-presentation-carried-forward"
+      }
     }
   ]
 }
