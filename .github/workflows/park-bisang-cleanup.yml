@@ -1,0 +1,62 @@
+# 비상계획관 평문 공개분 지우기 (2026-12-24 지휘관 「암호화 후 공개분 삭제」)
+#
+# 사이트는 봉인본(park-bisang-sealed-20261223)만 읽는다(지휘관이 재생 확인). 그래서 평문 공개분을 지운다:
+#  · 릴리스 park-bisang-<ID>-20261219 298개 + 같은 이름 태그
+#  · 브랜치 production/park-bisang-20261219(원고 평문), trial/bp001-video-20261219(시험 음성)
+#  · 실행 기록 아티팩트 중 이름에 park-bisang 이 든 것(음성 조각·완성 MP3)
+# 봉인 릴리스·이 브랜치는 건드리지 않는다. 이름 규칙에 맞는 것만 지우고, 개수가 예상과 다르면 멈춘다.
+name: Park Sojeong bisang - delete plaintext public copies
+on:
+  push:
+    branches: [production/park-bisang-sealed-20261223]
+    paths: ['.github/workflows/park-bisang-cleanup.yml']
+concurrency:
+  group: park-bisang-cleanup
+  cancel-in-progress: false
+permissions:
+  contents: write
+  actions: write
+jobs:
+  cleanup:
+    if: github.repository == 'quddnr0107-lgtm/korean-voice'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: 봉인본이 살아 있는지 먼저 확인
+        run: |
+          set -euo pipefail
+          n=$(gh release view park-bisang-sealed-20261223 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets|length')
+          echo "sealed assets: $n"; [ "$n" = 597 ]
+      - name: 평문 릴리스·태그 298개
+        run: |
+          set -euo pipefail
+          : > rel.txt
+          for p in $(seq 1 20); do
+            gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100&page=$p" --jq '.[].tag_name' >> rel.txt
+          done
+          grep -E '^park-bisang-(BP|CD|DS|KH|YB)-[0-9]{3}-20261219$' rel.txt > del.txt || true
+          echo "to delete: $(wc -l < del.txt)"
+          [ "$(wc -l < del.txt)" -le 298 ]
+          while read -r tag; do gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag; done < del.txt
+          left=$(for p in $(seq 1 20); do gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100&page=$p" --jq '.[].tag_name'; done | grep -cE '^park-bisang-(BP|CD|DS|KH|YB)-[0-9]{3}-20261219$' || true)
+          echo "left: $left"; [ "$left" = 0 ]
+      - name: 평문 브랜치 2개
+        run: |
+          set -euo pipefail
+          for b in production/park-bisang-20261219 trial/bp001-video-20261219; do
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$b" && echo "deleted $b" || echo "missing $b"
+          done
+      - name: 실행 기록 아티팩트(park-bisang)
+        run: |
+          set -euo pipefail
+          : > art.txt
+          for p in $(seq 1 400); do
+            out=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100&page=$p" --jq '.artifacts[]|select(.expired==false and (.name|test("park-bisang")))|.id' || true)
+            page=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100&page=$p" --jq '.artifacts|length' || echo 0)
+            [ -n "$out" ] && echo "$out" >> art.txt
+            [ "$page" = 0 ] && break
+          done
+          echo "artifacts: $(wc -l < art.txt)"
+          while read -r id; do gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id" >/dev/null || echo "fail $id"; done < art.txt
