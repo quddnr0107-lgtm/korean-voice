@@ -1,0 +1,23 @@
+{
+ "schema": "yebijun-v3-render/v1",
+ "recipient_public_key": "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA6AIb83b30Q35pUG7xqHUJhxEN8Sv9wOxy8JsBdmXMZgZL6jrxHEkQ3KSgJxoF/OLIypujAdKDz7TM7jCQpe4u07eW1+St5ZKVBTL6eRF/aah7/KEbliXqP0UAGr6CjEGE6GFomn7VR2ztG6eNTwHW4Ly3VNdwop1iGscVdS1MhpmmyDBAJecfzpOkwiwqcrchkD6pqU0+FxTDpnHuEKl+UTIY9kCYJcxZsVuhnM/TQlgrZZxl6eYt5o8//mkFsmzbPCY3mo7NnLkfLx9TIAnEv9fcroiRm7OUn35xlR1xHzJFfNLwvjoHwbNNluexJJn3P+Q6/PZZ/OMsDCQswDTfy61liFwSgJjP7VtM2TCV9U9pL6DeobjqZG5ZrtQ4p3YkJ2ZOdUsm9/gQ6fyJrFwzkhCYvMePvUDqGRBDuAWxnIV/a4Pb+YsbWashVbdYzyTpuH0CwkN0AICxPO3acS6lnaEOWv/Fiz1QGQ6UgmpLBlI6m8MYT7ILrWBjd0FHGbXAgMBAAE=",
+ "recipient_x25519": "5jU8bthej1p2oWExXkUttt78ZBrdLlqRseJUx61toh0=",
+ "private_repo": "quddnr0107-lgtm/yebijun-muhanhoidok234",
+ "manuscript_commit": "26718c2ec980d9333a311d1c217fc892a7927e32",
+ "revision": 9,
+ "lessons": [
+  "RL-020"
+ ],
+ "manuscripts": {
+  "RL-020": "docs/merged-lectures/예비군법/본법_10의5.txt"
+ },
+ "storyboard_commit": "049b4f71266ae1815e73f79e21f6b6afc2748df6",
+ "storyboards": {
+  "RL-020": {
+   "path": "ops/yebijun-v3-render-src/yebijun-v3/storyboards/RL-020.json",
+   "sha256": "efaa60661809bf19e7b731b68f09029706250ca108e69d7e75a0585df00ecf6e"
+  }
+ },
+ "artifact": "yebijun-v3-sealed-fix-20261223",
+ "note": "2026-12-23 단건 수정 렌더: RL-020 조문 카드 띄어쓰기. 구성표는 비공개 저장소에서 읽고, 결과는 암호문만 1일 보관 아티팩트로 남긴다."
+}

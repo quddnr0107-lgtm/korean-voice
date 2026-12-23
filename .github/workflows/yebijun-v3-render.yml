@@ -1,0 +1,132 @@
+name: Owner-only yebijun v3 lecture video render
+
+on:
+  push:
+    branches: [owner/yebijun-v3-render-20261219]
+    paths: [yebijun-v3/request.json]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yebijun-v3-render-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: github.repository == 'quddnr0107-lgtm/korean-voice'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          r = json.load(open('yebijun-v3/request.json'))
+          ids = r['lessons']
+          k = int(r.get('per_job', 1))
+          chunks = [' '.join(ids[i:i + k]) for i in range(0, len(ids), k)]
+          assert len(chunks) <= 256, len(chunks)
+          print('matrix=' + json.dumps({'chunk': chunks}))
+          PY
+
+  render:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    environment: admin-law-premium-production
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      LESSONS: ${{ matrix.chunk }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Install fonts, ffmpeg and Python packages
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk ffmpeg
+          python -m pip install --disable-pip-version-check cryptography==50.0.0 pillow==11.3.0
+      - name: Fetch the storyboards from the private repo (pinned commit and SHA-256)
+        env:
+          GH_TOKEN: ${{ secrets.YEBIJUN_AUDIO_WRITE_TOKEN }}
+        run: |
+          umask 077; mkdir -p "$RUNNER_TEMP/sb"
+          for L in $LESSONS; do
+            python - "$L" <<'PY'
+          import hashlib, json, os, subprocess, sys, urllib.parse
+          r = json.load(open('yebijun-v3/request.json')); i = sys.argv[1]; s = r['storyboards'][i]
+          raw = subprocess.run(['gh', 'api', '-H', 'Accept: application/vnd.github.raw',
+                                f"repos/{r['private_repo']}/contents/{urllib.parse.quote(s['path'])}?ref={r['storyboard_commit']}"],
+                               check=True, capture_output=True).stdout
+          assert hashlib.sha256(raw).hexdigest() == s['sha256'], 'storyboard digest mismatch ' + i
+          open(os.path.join(os.environ['RUNNER_TEMP'], 'sb', i + '.json'), 'wb').write(raw)
+          PY
+          done
+      - name: Download encrypted release inputs and public picture assets (no key)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          umask 077
+          python lecture-premium/code/yebijun_v3_export.py download "$RUNNER_TEMP/enc" $LESSONS
+          for L in $LESSONS; do python yebijun-v3/tool/assets.py "$RUNNER_TEMP/sb/$L.json" "$RUNNER_TEMP/assets"; done
+      - name: Fetch the manuscripts the storyboards were written from (private repo)
+        env:
+          GH_TOKEN: ${{ secrets.YEBIJUN_AUDIO_WRITE_TOKEN }}
+        run: |
+          umask 077; mkdir -p "$RUNNER_TEMP/src"
+          for L in $LESSONS; do
+            python - "$L" <<'PY'
+          import json, os, subprocess, sys, urllib.parse
+          r = json.load(open('yebijun-v3/request.json')); i = sys.argv[1]
+          raw = subprocess.run(['gh', 'api', '-H', 'Accept: application/vnd.github.raw',
+                                f"repos/{r['private_repo']}/contents/{urllib.parse.quote(r['manuscripts'][i])}?ref={r['manuscript_commit']}"],
+                               check=True, capture_output=True).stdout
+          open(os.path.join(os.environ['RUNNER_TEMP'], 'src', i + '.txt'), 'wb').write(raw)
+          PY
+          done
+      - name: Open the live audio offline with the media key
+        env:
+          ADMIN_LAW_PREMIUM_MEDIA_KEY_B64: ${{ secrets.ADMIN_LAW_PREMIUM_MEDIA_KEY_B64 }}
+        run: |
+          umask 077
+          sudo --preserve-env=ADMIN_LAW_PREMIUM_MEDIA_KEY_B64 \
+            unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
+            "$(command -v python)" lecture-premium/code/yebijun_v3_export.py open \
+            "$RUNNER_TEMP/enc" "$RUNNER_TEMP/plain" "$(id -u)" "$(readlink /proc/self/ns/net)" $LESSONS
+      - name: Render the v3 videos offline and seal them to the owner keys
+        run: |
+          umask 077
+          N=/usr/share/fonts/opentype/noto
+          for LESSON in $LESSONS; do
+          P="$RUNNER_TEMP/plain/$LESSON"; O="$RUNNER_TEMP/out/$LESSON"
+          sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- bash -c "
+            set -e
+            cd '$GITHUB_WORKSPACE'
+            '$(command -v python)' yebijun-v3/tool/join_parts.py '$P' '$P/audio.wav'
+            '$(command -v python)' yebijun-v3/tool/render_v3.py '$O' --meta '$P/metadata.json' --manuscript '$RUNNER_TEMP/src/$LESSON.txt' --audio '$P/audio.wav' \
+              --story '$RUNNER_TEMP/sb/$LESSON.json' --photos '$RUNNER_TEMP/assets' \
+              --sans-r $N/NotoSansCJK-Regular.ttc --sans-b $N/NotoSansCJK-Bold.ttc --serif $N/NotoSerifCJK-Regular.ttc
+            '$(command -v python)' yebijun-v3/tool/seal.py yebijun-v3/request.json '$LESSON' '$O/lecture.mp4' '$RUNNER_TEMP/$LESSON.v3.sealed.bin'
+          "
+          ffprobe -v error -show_entries format=duration,size -of compact "$O/lecture.mp4"
+          rm -rf "$P" "$O"
+          done
+      - name: Keep ciphertext only, as a 1-day artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: yebijun-v3-sealed-fix-20261223
+          path: ${{ runner.temp }}/*.v3.sealed.bin
+          retention-days: 1
+          if-no-files-found: error

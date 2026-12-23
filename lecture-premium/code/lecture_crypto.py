@@ -42,10 +42,15 @@ def _keys(v,names):
 def _hex(v,n): return isinstance(v,str) and re.fullmatch('[a-f0-9]{'+str(n)+'}',v) is not None
 
 def namespace_for(lesson_id):
-    q=re.fullmatch(r'(TB|DR|RL)-([0-9]{3})',lesson_id) if isinstance(lesson_id,str) else None
+    q=re.fullmatch(r'(TB|DR|RL|MS)-([0-9]{3})',lesson_id) if isinstance(lesson_id,str) else None
     if not q: raise ValueError('lesson id')
-    name,limit=BOUNDS[q[1]]
-    if not 1<=int(q[2])<=limit: raise ValueError('lesson bound')
+    prefix, number=q[1],int(q[2])
+    if prefix=='MS':
+        if not 1<=number<=166: raise ValueError('lesson bound')
+        name='military-service-a' if number<=83 else 'military-service-b'
+    else:
+        name,limit=BOUNDS[prefix]
+        if not 1<=number<=limit: raise ValueError('lesson bound')
     return 'integrated-lectures/v1/'+name
 
 def validate_public(public):

@@ -8,7 +8,7 @@ import lecture_pack as pack
 REPO=crypto.REPO
 TAG='integrated-lectures-v2-20261028'
 KEY_ID='integrated-lectures-media-v1'
-IDS={f'{p}-{i:03}' for p,(_,n) in crypto.BOUNDS.items() for i in range(1,n+1)}
+IDS={f'{p}-{i:03}' for p,(_,n) in crypto.BOUNDS.items() for i in range(1,n+1)}|{f'MS-{i:03}' for i in range(1,167)}
 MAX_JSON=2*1024*1024
 MAX_INDEX=128*1024
 MAX_DESCRIPTOR=512*1024
@@ -49,11 +49,11 @@ def names(ident,descriptor):
     check_descriptor(descriptor,ident)
     return {descriptor_name(ident),*(media_name(ident,k,descriptor[k]) for k in ('audio','content'))}
 def checkpoint_name(name):
-    q=re.fullmatch(r'((?:TB|DR|RL)-[0-9]{3})\.checkpoint\.([0-9]{1,20})\.([0-9]{1,6})\.(bin|json)',name)
+    q=re.fullmatch(r'((?:TB|DR|RL|MS)-[0-9]{3})\.checkpoint\.([0-9]{1,20})\.([0-9]{1,6})\.(bin|json)',name)
     if not q or q[1] not in IDS or int(q[2])<1 or int(q[3])<1:raise ValueError('checkpoint filename')
     return q[1],int(q[2]),int(q[3]),q[4]
 def asset_kind(name):
-    q=re.fullmatch(r'((?:TB|DR|RL)-[0-9]{3})\.(?:descriptor\.json|(?:audio|content)\.[a-f0-9]{32}\.bin)',name)
+    q=re.fullmatch(r'((?:TB|DR|RL|MS)-[0-9]{3})\.(?:descriptor\.json|(?:audio|content)\.[a-f0-9]{32}\.bin)',name)
     if q and q[1] in IDS:return 'complete'
     checkpoint_name(name);return 'checkpoint'
 def cap_for(name):
