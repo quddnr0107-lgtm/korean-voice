@@ -52,14 +52,21 @@ jobs:
           added=[l.strip() for l in open(os.environ['RUNNER_TEMP']+'/added.txt') if l.strip().startswith('park-gyeongbi/go/')]
           assert len(added)==1, added
           batch=re.fullmatch(r'park-gyeongbi/go/([0-9]{3})',added[0])[1]
-          lessons=json.loads((root/'batches.json').read_text())[batch]
+          entry=json.loads((root/'batches.json').read_text())[batch]
           man=json.loads((root/'manifest.json').read_text())['lessons']
+          # A retry batch (101+) is {lesson: [start, ...]}: only the failed parts are rendered again.
+          # Its archive joins them with the parts kept in earlier runs' draft releases.
+          wanted=entry if isinstance(entry,dict) else {lesson:None for lesson in entry}
+          assert isinstance(entry,list) or int(batch)>=101
+          lessons=list(wanted)
           matrix=[]
-          for lesson in lessons:
+          for lesson,starts in wanted.items():
               item=man[lesson]
               assert set(item)=={'source_sha256','plan_sha256','n','flags','max_spoken'} and item['flags']==0
               assert 1 <= item['n'] <= 1800
-              matrix.extend({'lesson':lesson,'start':s} for s in range(0,item['n'],7))
+              every=list(range(0,item['n'],7))
+              if starts is not None: assert starts and set(starts)<=set(every)
+              matrix.extend({'lesson':lesson,'start':s} for s in (every if starts is None else starts))
           assert 1<=len(matrix)<=256
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
               print('matrix='+json.dumps({'include':matrix},separators=(',',':')),file=f)
@@ -209,20 +216,30 @@ jobs:
           tag="gyeongbi-parts-$GITHUB_RUN_ID"
           test "$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true
           mkdir -p "$RUNNER_TEMP/flat" "$RUNNER_TEMP/parts"
-          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/flat"
+          # Normal batch: this run's draft only. Retry batch (1xx): also every earlier draft that kept parts.
+          tags="$tag"
+          if [ "${{ needs.preflight.outputs.batch }}" -ge 101 ]; then
+            tags=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate --jq '.[] | select(.draft and (.name|test("^gyeongbi-parts-[0-9]+$"))) | .name')
+          fi
+          for t in $tags; do
+            mkdir -p "$RUNNER_TEMP/flat/${t#gyeongbi-parts-}"
+            gh release download "$t" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/flat/${t#gyeongbi-parts-}" --pattern 'S*' --pattern 'C*' --pattern 'G*' || true
+          done
           python3 - <<'PYPARTS'
           import json,os,re,shutil
           from pathlib import Path
-          flat,parts=Path(os.environ['RUNNER_TEMP'])/'flat',Path(os.environ['RUNNER_TEMP'])/'parts'
-          run=os.environ['GITHUB_RUN_ID']
-          for r in flat.glob('*.receipt.json'):
-              m=re.fullmatch(r'((?:SE|CG|GH)-[0-9]{3})-([0-9]+)\.receipt\.json',r.name)
-              lesson,start=m[1],int(m[2])
-              rec=json.loads(r.read_text())
-              mp3=flat/f"{lesson}-{rec['first_sentence']:03}-{rec['last_sentence']:03}.mp3"
-              if not mp3.exists(): continue
-              d=parts/f'{lesson}-park-gyeongbi-{run}-start-{start}'; d.mkdir()
-              shutil.copy(r,d/'receipt.json'); shutil.copy(mp3,d/mp3.name)
+          top,parts=Path(os.environ['RUNNER_TEMP'])/'flat',Path(os.environ['RUNNER_TEMP'])/'parts'
+          for flat in sorted(p for p in top.iterdir() if p.is_dir()):
+              run=flat.name
+              for r in flat.glob('*.receipt.json'):
+                  m=re.fullmatch(r'((?:SE|CG|GH)-[0-9]{3})-([0-9]+)\.receipt\.json',r.name)
+                  lesson,start=m[1],int(m[2])
+                  rec=json.loads(r.read_text())
+                  if str(rec['run_id'])!=run: continue
+                  mp3=flat/f"{lesson}-{rec['first_sentence']:03}-{rec['last_sentence']:03}.mp3"
+                  if not mp3.exists(): continue
+                  d=parts/f'{lesson}-park-gyeongbi-{run}-start-{start}'; d.mkdir()
+                  shutil.copy(r,d/'receipt.json'); shutil.copy(mp3,d/mp3.name)
           print('parts',len(list(parts.iterdir())))
           PYPARTS
       - name: Fetch speech texts, join, verify
@@ -246,7 +263,10 @@ jobs:
           done
           rm -rf "$RUNNER_TEMP/final"
           if [ -n "$missing" ]; then echo "Incomplete lessons (draft kept for a retry batch):$missing"; exit 1; fi
-          gh release delete "gyeongbi-parts-$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --yes
+          # Normal batch: drop its own draft. Retry batch: drop every draft whose lessons are now all stored.
+          if [ "${{ needs.preflight.outputs.batch }}" -lt 101 ]; then
+            gh release delete "gyeongbi-parts-$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --yes
+          fi
   next:
     needs: [preflight, archive]
     if: always() && needs.preflight.result == 'success' && github.run_attempt == 1 && startsWith(needs.preflight.outputs.batch, '0')
