@@ -1,6 +1,6 @@
 {
   "schema": "reader-assistance-table-groups.v1",
-  "sourceDataSha256": "2acfd74cf889e67dda08049f0ce81f3ee050e938fdf2cf8092781232f41ea308",
+  "sourceDataSha256": "6c99c0972dc92e06a77c602df281437771285b7e61e515844637ac2be0bb92a4",
   "groups": [
     {
       "id": "backend-table-6547",

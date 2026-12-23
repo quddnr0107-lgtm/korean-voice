@@ -1,18 +1,18 @@
 {
   "schema": "reader-assistance-table-groups.v1",
-  "sourceDataSha256": "2acfd74cf889e67dda08049f0ce81f3ee050e938fdf2cf8092781232f41ea308",
+  "sourceDataSha256": "6c99c0972dc92e06a77c602df281437771285b7e61e515844637ac2be0bb92a4",
   "groups": [
     {
       "id": "mapping-only-table-3674",
       "reviewScope": "presentation-mapping-only",
-      "sourceDataSha256": "2acfd74cf889e67dda08049f0ce81f3ee050e938fdf2cf8092781232f41ea308",
+      "sourceDataSha256": "6c99c0972dc92e06a77c602df281437771285b7e61e515844637ac2be0bb92a4",
       "anchorSourceId": "ce44bd67a15d9b33d39ade2787e3f7ffb52ae14aa247f90841a733aa2b52ffed",
       "memberSourceIds": [
         "ce44bd67a15d9b33d39ade2787e3f7ffb52ae14aa247f90841a733aa2b52ffed",
         "cd0fb63780a1e7f2fece36647653d9a38722a12a2645112cf7701d8594a15b56"
       ],
       "anchorTextSha256": "feffd2432ba4721948d3a074b1e2c82ce27243f911411cfb27603864f18a476e",
-      "memberReviewsSha256": "5e0e2cfce615b5519828e599c2ba3de731a787be68f72d93cccea98652208bca",
+      "memberReviewsSha256": "aa2410ca92f9fcdcc55c8b87569d07392ae0d23f43191158851508587a0ed60c",
       "author": "corpus_review",
       "reviewer": "root",
       "proposedReviewer": "root",
@@ -68,14 +68,14 @@
     {
       "id": "mapping-only-table-5594",
       "reviewScope": "presentation-mapping-only",
-      "sourceDataSha256": "2acfd74cf889e67dda08049f0ce81f3ee050e938fdf2cf8092781232f41ea308",
+      "sourceDataSha256": "6c99c0972dc92e06a77c602df281437771285b7e61e515844637ac2be0bb92a4",
       "anchorSourceId": "6b57f13854bcc946f1693ff1fe00228b20f879f91e3146347bd704b3401e15da",
       "memberSourceIds": [
         "6b57f13854bcc946f1693ff1fe00228b20f879f91e3146347bd704b3401e15da",
         "8c9a4c7f30d9db9de964d275ee14281ce95ed62b4b3a09a2973fe0775d02c3dd"
       ],
       "anchorTextSha256": "ca480ccbceb1c2be874738187e745bc74546413877163f3f1dbf1bdbbf8b663e",
-      "memberReviewsSha256": "51db5bc0591357e6cfd368f4ac7dac7a370281e115d0b62a240b2c38b785f167",
+      "memberReviewsSha256": "db6b0dad4e83addf959113e4636367cef695aa7131bbbdeb857a53a9301588eb",
       "author": "corpus_review",
       "reviewer": "root",
       "proposedReviewer": "root",
@@ -147,13 +147,13 @@
     {
       "id": "mapping-only-table-5643",
       "reviewScope": "presentation-mapping-only",
-      "sourceDataSha256": "2acfd74cf889e67dda08049f0ce81f3ee050e938fdf2cf8092781232f41ea308",
+      "sourceDataSha256": "6c99c0972dc92e06a77c602df281437771285b7e61e515844637ac2be0bb92a4",
       "anchorSourceId": "c09695a47e7e3c6a6212a8edc900c2d53495b4e8f9e599151af70d4848696085",
       "memberSourceIds": [
         "c09695a47e7e3c6a6212a8edc900c2d53495b4e8f9e599151af70d4848696085"
       ],
       "anchorTextSha256": "376c054904fc78d4cdf102f2ca5bb6722ab019589648342c8ae7af9159800eb1",
-      "memberReviewsSha256": "6eba4ddf9945ed0aafdac983a66f040c9e2f069be83cb131ef9631c4229596cc",
+      "memberReviewsSha256": "e9adf71af7163c5f0fd7c8eb4685b29ac3c931cd96b6b45fa9c282989d1fcd33",
       "author": "corpus_review",
       "reviewer": "root",
       "proposedReviewer": "root",
@@ -202,13 +202,13 @@
     {
       "id": "mapping-only-table-5668",
       "reviewScope": "presentation-mapping-only",
-      "sourceDataSha256": "2acfd74cf889e67dda08049f0ce81f3ee050e938fdf2cf8092781232f41ea308",
+      "sourceDataSha256": "6c99c0972dc92e06a77c602df281437771285b7e61e515844637ac2be0bb92a4",
       "anchorSourceId": "2529ac87121fdce713d176d1b4276c619b26c99a6220d9a41d3d847e9a803222",
       "memberSourceIds": [
         "2529ac87121fdce713d176d1b4276c619b26c99a6220d9a41d3d847e9a803222"
       ],
       "anchorTextSha256": "7bf7f1778d4b681072a63e843702d1cbaaa8fffe901b4658a94a4034443cea38",
-      "memberReviewsSha256": "1cb51c5daaf4732597647fd216112b278303b7517363b989ebdd9ad406beb9e3",
+      "memberReviewsSha256": "4d2bc4f7ffb13c0003b90e0317f291738dbdd094898adbb3a547f58bb32726f1",
       "author": "corpus_review",
       "reviewer": "root",
       "proposedReviewer": "root",
@@ -257,13 +257,13 @@
     {
       "id": "mapping-only-table-5671",
       "reviewScope": "presentation-mapping-only",
-      "sourceDataSha256": "2acfd74cf889e67dda08049f0ce81f3ee050e938fdf2cf8092781232f41ea308",
+      "sourceDataSha256": "6c99c0972dc92e06a77c602df281437771285b7e61e515844637ac2be0bb92a4",
       "anchorSourceId": "1b65f87778e090812f9fdb353d98bf97b6f2973fc6ae46cc1805e288a1aa7ecd",
       "memberSourceIds": [
         "1b65f87778e090812f9fdb353d98bf97b6f2973fc6ae46cc1805e288a1aa7ecd"
       ],
       "anchorTextSha256": "bb42e3d9dc20fdd92800b5c23ba09ac307765c2b31af11c19492872ef3941477",
-      "memberReviewsSha256": "041cd8eaca378710ef80d063b7919e48d6ce332b4b433a3fa466d3275ddd119f",
+      "memberReviewsSha256": "5f5b8111a7d7d998e02e41aa412697da61df1098ccd0043d40ac2f5ea5c24cbb",
       "author": "corpus_review",
       "reviewer": "root",
       "proposedReviewer": "root",
@@ -312,13 +312,13 @@
     {
       "id": "mapping-only-table-5679",
       "reviewScope": "presentation-mapping-only",
-      "sourceDataSha256": "2acfd74cf889e67dda08049f0ce81f3ee050e938fdf2cf8092781232f41ea308",
+      "sourceDataSha256": "6c99c0972dc92e06a77c602df281437771285b7e61e515844637ac2be0bb92a4",
       "anchorSourceId": "374b4c6372da20420c08e5374d3a1a123318c3446c781c405b3c1f74c4935879",
       "memberSourceIds": [
         "374b4c6372da20420c08e5374d3a1a123318c3446c781c405b3c1f74c4935879"
       ],
       "anchorTextSha256": "c7558f6020f548b62ef1237e65d915aaadb7dfa767a5438b20ff5c4e830e7898",
-      "memberReviewsSha256": "83b0e2c4cac5a573d0521227ec08ef20642d320cdbd6442757646efefc98d8c5",
+      "memberReviewsSha256": "b7d6cad15c9ef49c9b407ea8e84784b96f50cf1efb158616204da80d0f81d2fe",
       "author": "corpus_review",
       "reviewer": "root",
       "proposedReviewer": "root",
@@ -367,13 +367,13 @@
     {
       "id": "mapping-only-table-5874",
       "reviewScope": "presentation-mapping-only",
-      "sourceDataSha256": "2acfd74cf889e67dda08049f0ce81f3ee050e938fdf2cf8092781232f41ea308",
+      "sourceDataSha256": "6c99c0972dc92e06a77c602df281437771285b7e61e515844637ac2be0bb92a4",
       "anchorSourceId": "eda5c27b54f5a094a9c474fbda7be119a757772cc569ee206c531bd5b4989b14",
       "memberSourceIds": [
         "eda5c27b54f5a094a9c474fbda7be119a757772cc569ee206c531bd5b4989b14"
       ],
       "anchorTextSha256": "60c1fe4c7b51680591582bf70e30143dbbfdd49732b3b317ebf54717060ce8c7",
-      "memberReviewsSha256": "159aa30e7a31f4cc75b11c650824393e32dc53c2ccaea80995f685962785b6c9",
+      "memberReviewsSha256": "3683e04934cea873595eeb0c8c3ffc99b635fe0fb72ac43979f043d019f9dd46",
       "author": "corpus_review",
       "reviewer": "root",
       "proposedReviewer": "root",
@@ -422,13 +422,13 @@
     {
       "id": "mapping-only-table-5976",
       "reviewScope": "presentation-mapping-only",
-      "sourceDataSha256": "2acfd74cf889e67dda08049f0ce81f3ee050e938fdf2cf8092781232f41ea308",
+      "sourceDataSha256": "6c99c0972dc92e06a77c602df281437771285b7e61e515844637ac2be0bb92a4",
       "anchorSourceId": "8ecbc7041b015a28680e15886c703c560de4c9b3a6dc1e24003b41183e094484",
       "memberSourceIds": [
         "8ecbc7041b015a28680e15886c703c560de4c9b3a6dc1e24003b41183e094484"
       ],
       "anchorTextSha256": "94e6d5e124b629f9d81405a37d9475402b02dd52e6fbb1145afb447726690109",
-      "memberReviewsSha256": "6b9b834fc766454a390431a91f2cab8b666ed20312ebccd89ad5480d07b17d8f",
+      "memberReviewsSha256": "c1bab6ef61156807ff21c4f08ef77895abb2b189317391410ab6bd19858ef8aa",
       "author": "corpus_review",
       "reviewer": "root",
       "proposedReviewer": "root",
@@ -477,13 +477,13 @@
     {
       "id": "mapping-only-table-6105",
       "reviewScope": "presentation-mapping-only",
-      "sourceDataSha256": "2acfd74cf889e67dda08049f0ce81f3ee050e938fdf2cf8092781232f41ea308",
+      "sourceDataSha256": "6c99c0972dc92e06a77c602df281437771285b7e61e515844637ac2be0bb92a4",
       "anchorSourceId": "35d3191934e85afaad6f50a59cbcb56a784ae0682acba18e7b31512137d98435",
       "memberSourceIds": [
         "35d3191934e85afaad6f50a59cbcb56a784ae0682acba18e7b31512137d98435"
       ],
       "anchorTextSha256": "21f6371cbbd5f0393a60d84a969f702e461faaca84f59c61fd5e5eba374e911a",
-      "memberReviewsSha256": "6f589c601d51945b4b703743b6a8f8dd96683d005d1ce5038215aa49e91c3a4d",
+      "memberReviewsSha256": "b5fa3af45d38b29a35bbb5b61dbc87309ecef8f7b2e10279aeb61646ef385bcd",
       "author": "corpus_review",
       "reviewer": "root",
       "proposedReviewer": "root",
@@ -532,14 +532,14 @@
     {
       "id": "mapping-only-table-6257",
       "reviewScope": "presentation-mapping-only",
-      "sourceDataSha256": "2acfd74cf889e67dda08049f0ce81f3ee050e938fdf2cf8092781232f41ea308",
+      "sourceDataSha256": "6c99c0972dc92e06a77c602df281437771285b7e61e515844637ac2be0bb92a4",
       "anchorSourceId": "a391ee2c96b265e59a461cae3ee5907360e54839db238ae38fc827812c66620a",
       "memberSourceIds": [
         "a391ee2c96b265e59a461cae3ee5907360e54839db238ae38fc827812c66620a",
         "92371b6da369d296fb2e25d6655f5d3170ad05b06beff45524c6f1b061857df9"
       ],
       "anchorTextSha256": "1752969f58802c6b8640372ab1c01c0b9a0a67bd07775ba5bae90419c62b786c",
-      "memberReviewsSha256": "4b1813ea8de715c96929ce2226c8dc3732d7ccc926c310c14baa7dd4e7552ad1",
+      "memberReviewsSha256": "ba8796a3da2fed8eb3ea659682655bcfe5f92bd5073cb074d9b8bae2bc86b6be",
       "author": "corpus_review",
       "reviewer": "root",
       "proposedReviewer": "root",
@@ -600,13 +600,13 @@
     {
       "id": "mapping-only-table-6733",
       "reviewScope": "presentation-mapping-only",
-      "sourceDataSha256": "2acfd74cf889e67dda08049f0ce81f3ee050e938fdf2cf8092781232f41ea308",
+      "sourceDataSha256": "6c99c0972dc92e06a77c602df281437771285b7e61e515844637ac2be0bb92a4",
       "anchorSourceId": "b293b31c0517c49a91b4949283b580a813e30e7919f76a881799d01cd73ab049",
       "memberSourceIds": [
         "b293b31c0517c49a91b4949283b580a813e30e7919f76a881799d01cd73ab049"
       ],
       "anchorTextSha256": "b8724b842274f91f8b9703a52f2a847494d6f1ff013b527d3fc7f129d578eca9",
-      "memberReviewsSha256": "46e10907d313d3d373586088c7efcdaf3d0eb94434b52a4a3c80ec900e8946c5",
+      "memberReviewsSha256": "23626a712bf3960dfb477baf76b5cc4b7c427279a3a23d03b88342916e99392e",
       "author": "corpus_review",
       "reviewer": "root",
       "proposedReviewer": "root",
@@ -655,7 +655,7 @@
     {
       "id": "mapping-only-table-6899",
       "reviewScope": "presentation-mapping-only",
-      "sourceDataSha256": "2acfd74cf889e67dda08049f0ce81f3ee050e938fdf2cf8092781232f41ea308",
+      "sourceDataSha256": "6c99c0972dc92e06a77c602df281437771285b7e61e515844637ac2be0bb92a4",
       "anchorSourceId": "670bdd58a9eb70c62de1f9c4d06f24e7b7fbe75b903ecc29f5649c002d5e906e",
       "memberSourceIds": [
         "670bdd58a9eb70c62de1f9c4d06f24e7b7fbe75b903ecc29f5649c002d5e906e",
@@ -666,7 +666,7 @@
         "1de57bfa6c505a85db0781b6638491c82e5276ea7068a16a3db740523d7264a8"
       ],
       "anchorTextSha256": "8085d9356617549f583e977bcb4c8034a9dbd26373feafdb17749a6ccd03f33a",
-      "memberReviewsSha256": "7497c71699dd745e9afdcf6bde1d6d549220a6dec078bcf66b2d421574f0f2d4",
+      "memberReviewsSha256": "e93e6290451305c980fbac83f970a4b4159b4f19f39f2f758b339c07cbe167f5",
       "author": "corpus_review",
       "reviewer": "root",
       "proposedReviewer": "root",
@@ -754,7 +754,7 @@
     {
       "id": "mapping-only-table-6905",
       "reviewScope": "presentation-mapping-only",
-      "sourceDataSha256": "2acfd74cf889e67dda08049f0ce81f3ee050e938fdf2cf8092781232f41ea308",
+      "sourceDataSha256": "6c99c0972dc92e06a77c602df281437771285b7e61e515844637ac2be0bb92a4",
       "anchorSourceId": "0d6aaf3c0a5a0b56a3eab571c0a3259bde22c05020ce059e8287ccbb46ce702a",
       "memberSourceIds": [
         "0d6aaf3c0a5a0b56a3eab571c0a3259bde22c05020ce059e8287ccbb46ce702a",
@@ -767,7 +767,7 @@
         "fdd86969c3c32e8835fde1a23bd8dc509247c7da5060ffae5f39f5c210f612d9"
       ],
       "anchorTextSha256": "ff004e3da6ca74c09fc8a06e8c08fa48866dff94fff83afa217a7eb17237ca23",
-      "memberReviewsSha256": "7264b47f41e8f73e3a2a9fa3bddbfc107da1b76f645b9487540f15991d21717f",
+      "memberReviewsSha256": "cc1986c5832c1369a22f7e355d10b76a47f7132766f70a70ffedc4191d65d94e",
       "author": "corpus_review",
       "reviewer": "root",
       "proposedReviewer": "root",

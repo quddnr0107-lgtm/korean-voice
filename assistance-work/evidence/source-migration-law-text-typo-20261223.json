@@ -1,0 +1,50 @@
+{
+  "schema": "reader-assistance-source-migration.v1",
+  "id": "law-text-typo-20261223",
+  "approvedBy": "user (2026-12-23, in session)",
+  "basis": "예비군법 원문 표기 정정 2곳: 제10조의5 \"불이 익처우\"→\"불이익처우\", 같은 조문 \"제21조 및\\n제25조\" 줄바꿈 제거",
+  "fromSha256": "2acfd74cf889e67dda08049f0ce81f3ee050e938fdf2cf8092781232f41ea308",
+  "toSha256": "6c99c0972dc92e06a77c602df281437771285b7e61e515844637ac2be0bb92a4",
+  "holder": "claude-amendment-80",
+  "rule": "Rows whose original is byte-identical carry their review forward with only sourceDataSha256 remapped. Changed rows are explicit blocked holds. A hold is not an approval.",
+  "stats": {
+    "carried": 6081,
+    "dropped": 2,
+    "heldExisting": 0,
+    "heldNew": 2
+  },
+  "removed": [
+    {
+      "sourceIndex": 24,
+      "sourceId": "1565ffc0bbbd4d79589694918a12097d157099b05603415224f908d9702c8ab8",
+      "originalSha256": "597e38e355f67835e1d5cb937e4ab35d9b4e2b7b9281e636711ab2bcbe2a2eaa"
+    },
+    {
+      "sourceIndex": 534,
+      "sourceId": "735099a217280b0f0da866324a6b2a71a36a17f2aa28eb09a67eee94fddd0510",
+      "originalSha256": "0cf8ae623de77356a10b1c5f3fab23f5848cb1ed510e11c250dea3c7fc9804ff"
+    }
+  ],
+  "added": [
+    {
+      "sourceIndex": 24,
+      "sourceId": "95db95beaa445d8d133725751ec5142d7063afafe6cb04f757925ac6f3a38933",
+      "originalSha256": "912059e5bb473cee405fdf9e6638439142f0e95487f08692c2db3fc4c7760885"
+    },
+    {
+      "sourceIndex": 534,
+      "sourceId": "b2d0e1de0eeee8eb26a9f53d8a4f8c1306002bbaba83d571bdc72a9e040ce0db",
+      "originalSha256": "84dc411fe0208463ec9b6ec33184f9ab77be119f2c29a37594497e4a1b7ef5a3"
+    }
+  ],
+  "holds": [
+    {
+      "sourceId": "95db95beaa445d8d133725751ec5142d7063afafe6cb04f757925ac6f3a38933",
+      "sourceIndex": 24
+    },
+    {
+      "sourceId": "b2d0e1de0eeee8eb26a9f53d8a4f8c1306002bbaba83d571bdc72a9e040ce0db",
+      "sourceIndex": 534
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "schema": "reader-assistance-display-corrections.v1",
-  "sourceDataSha256": "2acfd74cf889e67dda08049f0ce81f3ee050e938fdf2cf8092781232f41ea308",
+  "sourceDataSha256": "6c99c0972dc92e06a77c602df281437771285b7e61e515844637ac2be0bb92a4",
   "corrections": [
     {
       "sourceId": "6857655984ddce505c020b41937ab6a3ea55d6e5b64bae8c0e5fb6a4c0a19ede",
@@ -9,7 +9,7 @@
       "author": "root",
       "reviewer": "corpus_review",
       "originalSha256": "cbcc8cd1a05dd46ac788839429e52665895455094423255d9a619137c776e614",
-      "sourceDataSha256": "2acfd74cf889e67dda08049f0ce81f3ee050e938fdf2cf8092781232f41ea308",
+      "sourceDataSha256": "6c99c0972dc92e06a77c602df281437771285b7e61e515844637ac2be0bb92a4",
       "hidden": false,
       "hasReconstructedSpeech": false,
       "appendixFlag": false,
@@ -46,7 +46,7 @@
       "status": "approved",
       "author": "corpus_review",
       "reviewer": "root",
-      "sourceDataSha256": "2acfd74cf889e67dda08049f0ce81f3ee050e938fdf2cf8092781232f41ea308",
+      "sourceDataSha256": "6c99c0972dc92e06a77c602df281437771285b7e61e515844637ac2be0bb92a4",
       "originalSha256": "b7ce30e5f68bca9b5ee6091180063271220c2946b8e44c8f6846c5d1ec451afe",
       "hidden": false,
       "hasReconstructedSpeech": true,
@@ -94,7 +94,7 @@
       "status": "approved",
       "author": "corpus_review",
       "reviewer": "root",
-      "sourceDataSha256": "2acfd74cf889e67dda08049f0ce81f3ee050e938fdf2cf8092781232f41ea308",
+      "sourceDataSha256": "6c99c0972dc92e06a77c602df281437771285b7e61e515844637ac2be0bb92a4",
       "originalSha256": "d9e8472609a9e13ffed8acd7d72525293f6a7a3679c5fd7a2c6f9ca46d222e4e",
       "hidden": false,
       "hasReconstructedSpeech": true,

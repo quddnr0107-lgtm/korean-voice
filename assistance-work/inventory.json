@@ -3,12 +3,12 @@
   "status": "input-packaging-only-no-explanations-authored",
   "source": {
     "repository": "quddnr0107-lgtm/yebijun-muhanhoidok234",
-    "commit": "d210c463fc354c7e2a627363ebd277cb6362ae0d",
+    "commit": "05f6fe0fc93f3e0e1737f36a25d03e2a7f385dac",
     "path": "_deploy/study_data.json",
-    "gitBlobSha": "5aa75379f0486f38c70cc60ed105232bceb3210a",
-    "sha256": "2acfd74cf889e67dda08049f0ce81f3ee050e938fdf2cf8092781232f41ea308",
+    "gitBlobSha": "9b95ec93fb006195135a0341ed115581f243dd3d",
+    "sha256": "6c99c0972dc92e06a77c602df281437771285b7e61e515844637ac2be0bb92a4",
     "snapshot": "source/study_data.json",
-    "migrationEvidence": "evidence/source-migration-pv36913-36914-36905-36874-20261222.json"
+    "migrationEvidence": "evidence/source-migration-law-text-typo-20261223.json"
   },
   "identityContract": {
     "sourceIndex": "zero-based index into the exact DATA.blanks snapshot",
