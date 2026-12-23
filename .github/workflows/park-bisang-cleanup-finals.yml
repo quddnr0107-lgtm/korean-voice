@@ -15,7 +15,7 @@ jobs:
   finals:
     if: github.repository == 'quddnr0107-lgtm/korean-voice'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 120
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -25,6 +25,11 @@ jobs:
       - name: 이름 목록의 완성 MP3 아티팩트 지우기
         run: |
           set -euo pipefail
+          # 저장소 토큰 시간당 한도가 넉넉해질 때까지 기다린다(한도 조회는 한도를 쓰지 않음).
+          for i in $(seq 1 90); do
+            rem=$(gh api rate_limit --jq '.resources.core.remaining' || echo 0)
+            echo "remaining $rem"; [ "$rem" -ge 300 ] && break; sleep 60
+          done
           n=0
           while read -r name; do
             echo "$name" | grep -Eq '^park-bisang-final-[0-9A-Za-z-]+$' || { echo "skip bad name"; continue; }
