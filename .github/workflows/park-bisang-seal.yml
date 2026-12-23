@@ -1,0 +1,57 @@
+# 비상계획관 강의 음성·시각표 봉인본 만들기(bisang-media/v1)
+#
+# 2026-12-23 지휘관 「암호화 후 공개분 삭제」. 지금 공개 릴리스(park-bisang-<ID>-20261219)의 평문 mp3·json 을
+# 받아 해시를 맞춘 뒤, 사이트 Worker 공개 키(receiver.json)로 봉인해 park-bisang-sealed-20261223 릴리스에 .bin 과
+# 색인만 올린다. 개인 키는 이 저장소에 없다(이 작업은 풀 수 없다). 평문은 러너 임시 폴더에만 잠깐 있고
+# 아티팩트·로그로 내보내지 않는다. 사이트가 봉인본으로 바뀐 뒤 평문 릴리스는 지휘관이 지운다.
+name: Park Sojeong bisang - seal audio and timing (bisang-media/v1)
+on:
+  push:
+    branches: [production/park-bisang-sealed-20261223]
+    paths: ['park-bisang-sealed/receiver.json']
+concurrency:
+  group: park-bisang-seal
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  seal:
+    if: github.repository == 'quddnr0107-lgtm/korean-voice' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE: park-bisang-sealed-20261223
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: 이미 끝났는지 보기
+        id: done
+        run: |
+          if gh release view "$RELEASE" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>/dev/null | grep -qx bisang-sealed-index.json; then
+            echo "skip=1" >> "$GITHUB_OUTPUT"; echo '색인이 이미 올라가 있음 — 건너뜀'
+          fi
+      - name: 봉인
+        if: steps.done.outputs.skip != '1'
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/v"
+          "$RUNNER_TEMP/v/bin/pip" install -q cryptography==44.0.0
+          "$RUNNER_TEMP/v/bin/python" park-bisang-sealed/run_seal.py "$RUNNER_TEMP/out" "$RUNNER_TEMP/plain" "$RELEASE"
+          rm -rf "$RUNNER_TEMP/plain"
+          [ "$(ls "$RUNNER_TEMP/out"/*.bin | wc -l)" = 596 ]
+      - name: 릴리스에 올리기(색인은 맨 마지막)
+        if: steps.done.outputs.skip != '1'
+        run: |
+          set -euo pipefail
+          gh release delete "$RELEASE" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$RELEASE" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false \
+            --title "비상계획관 강의 봉인본 (bisang-media/v1)" \
+            --notes "사이트 Worker 만 풀 수 있는 봉인본(.bin)과 색인. 평문 없음."
+          cd "$RUNNER_TEMP/out"
+          ls *.bin | xargs -n 40 gh release upload "$RELEASE" --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload "$RELEASE" bisang-sealed-index.json --repo "$GITHUB_REPOSITORY" --clobber
+          n=$(gh release view "$RELEASE" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets|length')
+          echo "assets: $n"; [ "$n" = 597 ]
+          sha256sum bisang-sealed-index.json

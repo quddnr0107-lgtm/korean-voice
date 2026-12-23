@@ -1,0 +1,2386 @@
+[
+{
+"id": "BP-001",
+"tag": "park-bisang-BP-001-20261219",
+"audio_bytes": 4793565,
+"audio_sha256": "ddebe1bbe211d8a65b2e88836b66912d0fef64d6abc38ef8ddda141b76be05ba",
+"timing_bytes": 19194,
+"timing_sha256": "c11b841b372691f58f4df92b7543bd41befb59b85903be96834e8bc932dc19a1"
+},
+{
+"id": "BP-002",
+"tag": "park-bisang-BP-002-20261219",
+"audio_bytes": 11373357,
+"audio_sha256": "a928633d9d0079e09c2c5d83884ca5b855e9fa375752e0a58ee041b831ad1495",
+"timing_bytes": 41804,
+"timing_sha256": "4c8febf2dfc8652a161a1ce1a6207c6f8400283eb7a5c66472679bce369a1a68"
+},
+{
+"id": "BP-003",
+"tag": "park-bisang-BP-003-20261219",
+"audio_bytes": 3445725,
+"audio_sha256": "0c331e15836ea590ba5bba0b4846a132852e79d1b08fd63e334603386aead44e",
+"timing_bytes": 14025,
+"timing_sha256": "2ce9ca57ce5985603e62f895bb1d6c088aacaff3629f62edeaf44c31f4f1ec89"
+},
+{
+"id": "BP-004",
+"tag": "park-bisang-BP-004-20261219",
+"audio_bytes": 4800909,
+"audio_sha256": "effe124034ec84ea2418c70706e5262973f558cb530fa46499f65ca573006af8",
+"timing_bytes": 18898,
+"timing_sha256": "cb54aa257b5dc3dd5b77873190329d51e30541b3ba011a4819201843e288b405"
+},
+{
+"id": "BP-005",
+"tag": "park-bisang-BP-005-20261219",
+"audio_bytes": 5991645,
+"audio_sha256": "78b74354b5d0b4535fc987d65c5638be70e50951a17f43962fbcc017c9e0d80e",
+"timing_bytes": 23169,
+"timing_sha256": "21d2df68f528ae0261d11dfd0bfbdbe6e3f1176192b0f525ee7096a53a050230"
+},
+{
+"id": "BP-006",
+"tag": "park-bisang-BP-006-20261219",
+"audio_bytes": 9743565,
+"audio_sha256": "f7ee6c8290a67ff28f6a666a3bd6bc76ec93426a5152f11683733a99e6ff6e80",
+"timing_bytes": 36108,
+"timing_sha256": "90b9e4dd00f1bb39ca9a605b932a26b894925e82bfeabd012be8ac5b40be7ae4"
+},
+{
+"id": "BP-007",
+"tag": "park-bisang-BP-007-20261219",
+"audio_bytes": 13300365,
+"audio_sha256": "23c009696442ca7e8951db2b5e1ef7e695b680da1fead3ab78675c227cb256c7",
+"timing_bytes": 47632,
+"timing_sha256": "5604cf0b7c647be9436eb04bb771192956880306fdc90401b1e1209692ef0777"
+},
+{
+"id": "BP-008",
+"tag": "park-bisang-BP-008-20261219",
+"audio_bytes": 12364797,
+"audio_sha256": "bbcdc34c972a4b5119f6552fb7c9f5d76945fe1f35c353bc518307cb8298731a",
+"timing_bytes": 47027,
+"timing_sha256": "fd315f0831d72ec51c072fbc50727db5a553f5416f24c0b8c6332a40c1a58720"
+},
+{
+"id": "BP-009",
+"tag": "park-bisang-BP-009-20261219",
+"audio_bytes": 9562701,
+"audio_sha256": "3baf9be7f7e11ce7207867e0eb270e580e245106b242fdd9e1c1b8664b4132cd",
+"timing_bytes": 37549,
+"timing_sha256": "08999a1c24e551e5b2aa25fb85de40b9aa612b70d44745180adfd75247bb9a44"
+},
+{
+"id": "BP-010",
+"tag": "park-bisang-BP-010-20261219",
+"audio_bytes": 8883597,
+"audio_sha256": "62e2a2b4b3fd55d935661ae096827002326fa2d975cb6ecc34906c438988ea18",
+"timing_bytes": 35539,
+"timing_sha256": "8edc5f1d258300499887a2b27451e15f7343855fb3171d38308ec7c8a15375eb"
+},
+{
+"id": "BP-011",
+"tag": "park-bisang-BP-011-20261219",
+"audio_bytes": 5622285,
+"audio_sha256": "e8f283445e4edc26641bf74688aecbe560f67dfc70d4d9f0ced4d1bc7ced2ce2",
+"timing_bytes": 21872,
+"timing_sha256": "f25a58ec08fdbaaaea6b334845a9911d995816200ceb2935ec4d984aaa949d39"
+},
+{
+"id": "BP-012",
+"tag": "park-bisang-BP-012-20261219",
+"audio_bytes": 14508957,
+"audio_sha256": "6ee4f4cc9aab5379757a2b540fa624c10edf2a60b5b55600d5caac798f31996e",
+"timing_bytes": 56136,
+"timing_sha256": "d365f81e4fd6b0018bd6a3d59ec716e5de3741a6521504f67e441855050d16cf"
+},
+{
+"id": "BP-013",
+"tag": "park-bisang-BP-013-20261219",
+"audio_bytes": 12100125,
+"audio_sha256": "d10a9f4a1dc644f6600d15014b1ad9e1705208fd809040b8d1c0419e05fef9ad",
+"timing_bytes": 46976,
+"timing_sha256": "583d03e10fb72b911de4942e178e87aeb76ec4d5d45e9f68ad3c30588b97d08f"
+},
+{
+"id": "BP-014",
+"tag": "park-bisang-BP-014-20261219",
+"audio_bytes": 8942205,
+"audio_sha256": "edb6986abe4d579e02433222e428eafeb0b3cb5215e19e42d50ed46afe9a396c",
+"timing_bytes": 35537,
+"timing_sha256": "42433a7f690443d32c759ac887e80f477146492c8c84f9beab84abfc562192e8"
+},
+{
+"id": "BP-015",
+"tag": "park-bisang-BP-015-20261219",
+"audio_bytes": 20170029,
+"audio_sha256": "fd3af0aa7e1a168bb5e679f98fa8b8acab4a5ebfeb98ad8d9c409b9e81b1ab18",
+"timing_bytes": 76279,
+"timing_sha256": "981e23f1909b9e7da84f8f1cafb3b782828cad88303efdb050903a5ab8e22103"
+},
+{
+"id": "BP-016",
+"tag": "park-bisang-BP-016-20261219",
+"audio_bytes": 9258285,
+"audio_sha256": "26043195df712c6d1c89e538f401db1a11edc40adae75331f1ad7f23414feae0",
+"timing_bytes": 36301,
+"timing_sha256": "503413601784e1083785746465617a010de69226824e2f9104af339ca502c96e"
+},
+{
+"id": "BP-017",
+"tag": "park-bisang-BP-017-20261219",
+"audio_bytes": 16172445,
+"audio_sha256": "dd35ca08457e779ba79482f07c84f9db5fd4202d4e6c78bba91f1c221dcd1951",
+"timing_bytes": 62167,
+"timing_sha256": "12a2f4d8cd5e817f1bf2e817978cc8fed2d1709b22a0ad08916edeba06693132"
+},
+{
+"id": "BP-018",
+"tag": "park-bisang-BP-018-20261219",
+"audio_bytes": 14544237,
+"audio_sha256": "665b08a5a072357cff12d1ebfd2d4672c8f312de84e0a45b6ce382831ca4efed",
+"timing_bytes": 55952,
+"timing_sha256": "1a274bb2217496e05b095c2b794f9944747f34fe51fb1259c988df8e8e9582c3"
+},
+{
+"id": "BP-019",
+"tag": "park-bisang-BP-019-20261219",
+"audio_bytes": 18910029,
+"audio_sha256": "1305ad863da51b9efbc79005fadd11deb3adeea152af3df451266d8f6ea1626a",
+"timing_bytes": 72234,
+"timing_sha256": "5494815ee005b86ae0d274056cf96b81838da0a47b0a69c9a0dba0f9c8c04262"
+},
+{
+"id": "BP-020",
+"tag": "park-bisang-BP-020-20261219",
+"audio_bytes": 11179965,
+"audio_sha256": "f8a9d0532dd039db1074ae70077488abf902dbbccd82bdc3f38e29a4df9581c9",
+"timing_bytes": 43924,
+"timing_sha256": "597f4503fd202215708bdefa544892e283595fc72c393fd0f2431256f9cfff4f"
+},
+{
+"id": "BP-021",
+"tag": "park-bisang-BP-021-20261219",
+"audio_bytes": 5365533,
+"audio_sha256": "ca3ceb387f54c878eccba165f6e303aa647cde04dcf8a216486072d5e88da30b",
+"timing_bytes": 20933,
+"timing_sha256": "ad3115adcaca4c922f2bd2e63d138478f2d9d66a5da098a207e9da348a54f1c5"
+},
+{
+"id": "BP-022",
+"tag": "park-bisang-BP-022-20261219",
+"audio_bytes": 3826029,
+"audio_sha256": "20a11cfdc77da497738d8dc81964c03da8aa0565032fea10103de1c18b2f8126",
+"timing_bytes": 14548,
+"timing_sha256": "96a028ed949c6560c409dec4d12b27936c3fa9c31185424dfc566341d70dba28"
+},
+{
+"id": "BP-023",
+"tag": "park-bisang-BP-023-20261219",
+"audio_bytes": 9895197,
+"audio_sha256": "0b8ad9003f8841e23ed703450db60c2e4d026eda8c2e5c0e8ea356e3a974a629",
+"timing_bytes": 38460,
+"timing_sha256": "1dbfa398f3fdcca15ba0a9cdde8844cc0616ff4593ed5ed2567e102f3d7c2f53"
+},
+{
+"id": "BP-024",
+"tag": "park-bisang-BP-024-20261219",
+"audio_bytes": 21284589,
+"audio_sha256": "94d729d9856172b22153db94152f0a1aec76f5a8c90593f7d2891870da97a5eb",
+"timing_bytes": 76542,
+"timing_sha256": "a18f36dfdba0a400d5c6169bc88bea7aa2b49db55d039e6904687a68a2537f82"
+},
+{
+"id": "BP-025",
+"tag": "park-bisang-BP-025-20261219",
+"audio_bytes": 9721821,
+"audio_sha256": "01d6e0d0b55f5fa11479fd4e4890f267c54df53dc6efae80c977f385dba3055c",
+"timing_bytes": 36393,
+"timing_sha256": "2f6fa44361b02b6479287063c8dd1bf4bd58109ba4518369c3476186c924492b"
+},
+{
+"id": "BP-026",
+"tag": "park-bisang-BP-026-20261219",
+"audio_bytes": 7774221,
+"audio_sha256": "040bac8c64ebacd92aa18768a51835df3c187b033553d78c3190f0a11f911e6f",
+"timing_bytes": 30413,
+"timing_sha256": "4dcdfa94017cdb7f772343fbd0c1d4c5ee79c06042f435508a9049c7c6277682"
+},
+{
+"id": "BP-027",
+"tag": "park-bisang-BP-027-20261219",
+"audio_bytes": 12271629,
+"audio_sha256": "1878d6fdedfe4f9008a6ca0b4cb57c1913748c29990b139a9fb526ed3e8288cb",
+"timing_bytes": 45237,
+"timing_sha256": "c1bbef50309b7645a57af2a08f9e934b672c8c95c2b6fcf4e6b001f74bd26c81"
+},
+{
+"id": "BP-028",
+"tag": "park-bisang-BP-028-20261219",
+"audio_bytes": 14398653,
+"audio_sha256": "d14a0ea2c94d485d16668a85da5d73d7d067acf78bbfeb9c2f5bf09ec57edf9a",
+"timing_bytes": 52175,
+"timing_sha256": "b751844734fcaae21ca5ce9750be9096dc6f7086cd50d50f0af24706c4f2bb7d"
+},
+{
+"id": "BP-029",
+"tag": "park-bisang-BP-029-20261219",
+"audio_bytes": 14733885,
+"audio_sha256": "5171f586e0f9dcf10c29e3500037d2c6af38077532d2d048929538739e4061b3",
+"timing_bytes": 55890,
+"timing_sha256": "cea0614e354d5b3855b60421869f686591930019183fd67f7e53a0e911693ec1"
+},
+{
+"id": "BP-030",
+"tag": "park-bisang-BP-030-20261219",
+"audio_bytes": 3342477,
+"audio_sha256": "8e6f07db28abe572af55d7254280da50801eebc60671d719acb6d8b88dcfa406",
+"timing_bytes": 13900,
+"timing_sha256": "e0832cf17c318062952537354c1cd6349321571e0013a89a326c8b87d83458d8"
+},
+{
+"id": "BP-031",
+"tag": "park-bisang-BP-031-20261219",
+"audio_bytes": 14835405,
+"audio_sha256": "2fea089b81409cfbe90c0b8a88595d28377c1f612d0241318772eff86189ea6e",
+"timing_bytes": 57605,
+"timing_sha256": "496bfc50402ccfd35f97551b53e5128f9e0d0f7d406d7405cbf5123c5b9501a6"
+},
+{
+"id": "BP-032",
+"tag": "park-bisang-BP-032-20261219",
+"audio_bytes": 9045453,
+"audio_sha256": "7da1aa584805f5785c8b6cce4d157eb03e564fdaa840ce3cea4793474fdac501",
+"timing_bytes": 35568,
+"timing_sha256": "a3488f83886ee3cba7d67d48f7d7b3dde8168ebadc8065a1b19167bd80f2f331"
+},
+{
+"id": "BP-033",
+"tag": "park-bisang-BP-033-20261219",
+"audio_bytes": 15969261,
+"audio_sha256": "711df8626482cbe078f8d1f9e0f27ecef18e47fabdfe7906e4232aac01fab8e5",
+"timing_bytes": 61381,
+"timing_sha256": "ec9e0f742fc898b6ea25f93b6f4f50420b6c535fbd5d85d563fead96187e9462"
+},
+{
+"id": "BP-034",
+"tag": "park-bisang-BP-034-20261219",
+"audio_bytes": 5639133,
+"audio_sha256": "4fa15cae01c8f642b56a02720505d0f12e28b09d4b96f060626b19207029c4cb",
+"timing_bytes": 22014,
+"timing_sha256": "2ac179c25a5244129484da7da52556eda2757e04d99cd497d58646010ad5c48f"
+},
+{
+"id": "BP-035",
+"tag": "park-bisang-BP-035-20261219",
+"audio_bytes": 5525517,
+"audio_sha256": "298abe422a614e15d56366bc73e9e2d574a7eba30dfd5ea11217cdef55b32ed7",
+"timing_bytes": 21544,
+"timing_sha256": "af560636095e32076628251db999bb623ef395f90df4bc1638abb7cd4e94e612"
+},
+{
+"id": "BP-036",
+"tag": "park-bisang-BP-036-20261219",
+"audio_bytes": 10621965,
+"audio_sha256": "cf7871eae58fa4debdb966005e3ebc8d24571e97f502cb048c7d4ff129ffbff8",
+"timing_bytes": 40745,
+"timing_sha256": "d17ceabab03f9b7017c9c6c943522566cdf18597b4918bc9634648270b636375"
+},
+{
+"id": "BP-037",
+"tag": "park-bisang-BP-037-20261219",
+"audio_bytes": 4627821,
+"audio_sha256": "06e924b77edee44ee04ca0766791638ed761cd294fbe5952547d13b91276b414",
+"timing_bytes": 18792,
+"timing_sha256": "d5fa116d563c77d975750c35d104cf238804b7363054fedb79d12811a0adec54"
+},
+{
+"id": "BP-038",
+"tag": "park-bisang-BP-038-20261219",
+"audio_bytes": 8683005,
+"audio_sha256": "183677c23c199f08760974f9326015de5f933097b25a805f50cd1e88ab6c1095",
+"timing_bytes": 32912,
+"timing_sha256": "1fe7f4ad0cf400011b32e70fbeb0cdac0eb6709a4ce1ce1efd2f9e8bc1426441"
+},
+{
+"id": "BP-039",
+"tag": "park-bisang-BP-039-20261219",
+"audio_bytes": 5251629,
+"audio_sha256": "c219689d72b7948a26298928cd85bd8b8417f21e42802b3950abcdd69735e77a",
+"timing_bytes": 19876,
+"timing_sha256": "152b40fd097fdb80ae5c19dd946ae8f5a708bc5d7ba1b1a2c278890183d1b5a6"
+},
+{
+"id": "BP-040",
+"tag": "park-bisang-BP-040-20261219",
+"audio_bytes": 6759885,
+"audio_sha256": "1cc24b594eb47a60fe15f84bcf6c59d12e4a25d91508d6d2f03c77db52311d01",
+"timing_bytes": 26092,
+"timing_sha256": "bc2c974436081ec4cf03b30d486e62e04ee6f4672b15430aa244c8a157608229"
+},
+{
+"id": "BP-041",
+"tag": "park-bisang-BP-041-20261219",
+"audio_bytes": 8237613,
+"audio_sha256": "8032d848690540ee991c938a8c66286f34ec015cf675ad9c9c2991218deffce4",
+"timing_bytes": 31497,
+"timing_sha256": "80c8d559ff3c4b760c90670d2a1110d85384f435920669467b61ef66378eaa89"
+},
+{
+"id": "BP-042",
+"tag": "park-bisang-BP-042-20261219",
+"audio_bytes": 4535085,
+"audio_sha256": "9f77c467c543713e7838565f4768a09dac6e327317cd8960834e637936ca0efd",
+"timing_bytes": 17749,
+"timing_sha256": "f005de6aca2f13764d5f5d964f2d8dea57a7d7c8cd3e515195fab50f081e5c3d"
+},
+{
+"id": "BP-043",
+"tag": "park-bisang-BP-043-20261219",
+"audio_bytes": 6052845,
+"audio_sha256": "8aec69fb8575b917a03b3b6d47d8673cd9e29091f880a0cace15c15e0bf24a14",
+"timing_bytes": 23076,
+"timing_sha256": "960983f365805b8cf8eeca002ad4a6a95130b93b0664abec9a81559ee3e6eabc"
+},
+{
+"id": "BP-044",
+"tag": "park-bisang-BP-044-20261219",
+"audio_bytes": 6098349,
+"audio_sha256": "41c7262f010231a5aa5317686b88386c4a9b6e4aa494a1d844ec4650e9533129",
+"timing_bytes": 22072,
+"timing_sha256": "89b99e2e9dc3e3864f26f70feab878073f8f2c9b74d3f6c0194d77d30cd5c214"
+},
+{
+"id": "CD-001",
+"tag": "park-bisang-CD-001-20261219",
+"audio_bytes": 6179565,
+"audio_sha256": "c1789977bbe4b8dde2d5f8bb816ec72a85680722228e60794f1e4307b8b6e156",
+"timing_bytes": 24365,
+"timing_sha256": "1b9900a39c97d433cf11dd838aa445e389d894147b4637410c53cdea42e4c52f"
+},
+{
+"id": "CD-002",
+"tag": "park-bisang-CD-002-20261219",
+"audio_bytes": 12198477,
+"audio_sha256": "9ac175dd4ce40ca1844458041a6fe254e049656fb81319edc297119c9ae7430f",
+"timing_bytes": 46076,
+"timing_sha256": "cbba4faeafd700d8ac0392edbbe148fb380d8e05122f6a6546cef41d715eabe1"
+},
+{
+"id": "CD-003",
+"tag": "park-bisang-CD-003-20261219",
+"audio_bytes": 5675421,
+"audio_sha256": "53bfba898601c9d030a68f51809c6f661daad0814944ac4696e2b7987d03f69a",
+"timing_bytes": 22446,
+"timing_sha256": "1eb79a11582b8e947344bafef2a94d5dd10f356837efff19d4c614250559891a"
+},
+{
+"id": "CD-004",
+"tag": "park-bisang-CD-004-20261219",
+"audio_bytes": 9121917,
+"audio_sha256": "0d328c3d50acb64186ca2db11281275e7526c0e5ace29acf45bed4d04c714959",
+"timing_bytes": 35451,
+"timing_sha256": "812df0b0912da5d0ad14ed2801ec0b8392a4a1abfcc1d7d578dc75b7785925b9"
+},
+{
+"id": "CD-005",
+"tag": "park-bisang-CD-005-20261219",
+"audio_bytes": 4118205,
+"audio_sha256": "50f1f599ef6eefe298e55d4fd40a0f658336bb570f992159815c0bfaa78e812b",
+"timing_bytes": 17088,
+"timing_sha256": "85cde055145c473f18b4392ad04a91e6f9355c762a2fc34a6613fdf21da20faf"
+},
+{
+"id": "CD-006",
+"tag": "park-bisang-CD-006-20261219",
+"audio_bytes": 14911725,
+"audio_sha256": "06f6d07b980e94cb32dcec1b8489508d359d8a9e4e89fc9a9b059fed190c6660",
+"timing_bytes": 53487,
+"timing_sha256": "61b68798f14bbc5015bf18ddbd00d4bcfaf360e2664f5b4575084669e21706d0"
+},
+{
+"id": "CD-007",
+"tag": "park-bisang-CD-007-20261219",
+"audio_bytes": 9508989,
+"audio_sha256": "7306978243728b667015cb7830f031e94f9578e3a77b0e962f4260acf2738524",
+"timing_bytes": 34190,
+"timing_sha256": "4e18f6935aabcb6a7c61505a1a976cd479e198b6b9c2e8f93d19554f4507c1be"
+},
+{
+"id": "CD-008",
+"tag": "park-bisang-CD-008-20261219",
+"audio_bytes": 6086685,
+"audio_sha256": "57572db21636a49dc82aec77025bac39c3a55cac401831e2773590e36ca5fdfc",
+"timing_bytes": 23899,
+"timing_sha256": "acc90ca72d9b8bd1e58854bc98ac262f1996a163999cf33ffddd3f6b08db3fdd"
+},
+{
+"id": "CD-009",
+"tag": "park-bisang-CD-009-20261219",
+"audio_bytes": 19098957,
+"audio_sha256": "032ec4c30d44081c7286caab958e192d3aa72d1f142dd0673d78fdaf1755a1ce",
+"timing_bytes": 71468,
+"timing_sha256": "406cd049d003c813dccaa598e5a7da5b13ed6e966309b3d6887f28e41f31ed75"
+},
+{
+"id": "CD-010",
+"tag": "park-bisang-CD-010-20261219",
+"audio_bytes": 6018285,
+"audio_sha256": "46ad92403bae87e33130515c8d76806ee65c62a61dfe5c2c85803af3bf982f0a",
+"timing_bytes": 22450,
+"timing_sha256": "a7e5ebe958a793d6ec9fe278c43c76ad809580495d766c52dcd04eaff7d2be20"
+},
+{
+"id": "CD-011",
+"tag": "park-bisang-CD-011-20261219",
+"audio_bytes": 18819309,
+"audio_sha256": "1b8761d9d039f2ed8e6dc4c13769e3fab07656a15e57ea193eed1feb3eb1aa57",
+"timing_bytes": 68572,
+"timing_sha256": "7d24a1210e4dd4edcd2ae7a12d08bd8899ba7d3f9e4f3bef5e4a64a4aeb293f2"
+},
+{
+"id": "CD-012",
+"tag": "park-bisang-CD-012-20261219",
+"audio_bytes": 13927485,
+"audio_sha256": "7d1845aabb3761790dda1f5fde4002db82da4421dbf945ef0757f994d2ccdd77",
+"timing_bytes": 49365,
+"timing_sha256": "a77b267e1e8936760dd1c582949cc395f7d623545b7d3c33600dbfb78cef0e39"
+},
+{
+"id": "CD-013",
+"tag": "park-bisang-CD-013-20261219",
+"audio_bytes": 6875229,
+"audio_sha256": "17c383c91de757157b15c41b03a12d068b7f194ac4ada5fc3fb64ac4c1f36046",
+"timing_bytes": 24663,
+"timing_sha256": "1825dd10cca18b512fe09c3f1fe8bed0a6fb1ff40b79b4a11e740f265fbf89d3"
+},
+{
+"id": "CD-014",
+"tag": "park-bisang-CD-014-20261219",
+"audio_bytes": 6050829,
+"audio_sha256": "b5811457cff38a53081489746a35afb6f07f6160597cd71c3b19aefb288d05e9",
+"timing_bytes": 21367,
+"timing_sha256": "bb04101d1c2277c0b9a1b07546b2f0c2f84155fe4af43e2aa4764ab57832e29a"
+},
+{
+"id": "CD-015",
+"tag": "park-bisang-CD-015-20261219",
+"audio_bytes": 15232125,
+"audio_sha256": "169a85069c88404dac1398e7f579bcba9afa4892fff3040eca5d9224419f0837",
+"timing_bytes": 56022,
+"timing_sha256": "95a2da88bcd95e6e906ea2d32e0f979b57c8fa5d855f9114f87d8df798c2fffa"
+},
+{
+"id": "CD-016",
+"tag": "park-bisang-CD-016-20261219",
+"audio_bytes": 10167645,
+"audio_sha256": "25763d31509bfecbf28cabe207a7a80b4dcd1f410ac0c0401bd739c4535882b4",
+"timing_bytes": 38351,
+"timing_sha256": "a226caa084f162cf5d3f48341b63c133f996df87c6acd89257074d318de0fcde"
+},
+{
+"id": "CD-017",
+"tag": "park-bisang-CD-017-20261219",
+"audio_bytes": 5642733,
+"audio_sha256": "87e3ec520bc8ab704aa596be27c4dd73832c89e1dcd0b8f52e26ab43d9abf9e4",
+"timing_bytes": 22686,
+"timing_sha256": "50b98857716d1a9971cd8813c3787f7cc3f4225e459c51a17ca4fb25848cc792"
+},
+{
+"id": "CD-018",
+"tag": "park-bisang-CD-018-20261219",
+"audio_bytes": 8143725,
+"audio_sha256": "2e071934e0ed64d826169f409b20c7342dd57a61dc8371fca286d192100c4f42",
+"timing_bytes": 32100,
+"timing_sha256": "7b0950ae3e01b86a84002cc137a345e5dcd3d6f95b4803f700eb4376b271e287"
+},
+{
+"id": "CD-019",
+"tag": "park-bisang-CD-019-20261219",
+"audio_bytes": 19933437,
+"audio_sha256": "1615bd848e83167ffeba33b23db8fd76fa1910d67c4d80a1846de63a0ceaaa51",
+"timing_bytes": 73088,
+"timing_sha256": "f82b253f3c5d47ca702675b5fe967ad86aaeee39a7dfedac2bc0e255222e9fe2"
+},
+{
+"id": "CD-020",
+"tag": "park-bisang-CD-020-20261219",
+"audio_bytes": 19167645,
+"audio_sha256": "f34ad13ae3e114db7cfec7f25532296ea147762a99613e3d6d1451b92bb1a443",
+"timing_bytes": 70931,
+"timing_sha256": "7f8e43de52a849adad6a83dd167fe3ef743ed07b1e03e5dd6d90d49320d2f897"
+},
+{
+"id": "CD-021",
+"tag": "park-bisang-CD-021-20261219",
+"audio_bytes": 13556109,
+"audio_sha256": "2815c419bd1f6baa2d3e4e6bccaa589d3a2d01e39bd710b9b55e843297d99186",
+"timing_bytes": 50097,
+"timing_sha256": "90c1bead37a6fe0ec5554906f0c2ddc724c4a7f2d53a3ac2fc5809d9608a363d"
+},
+{
+"id": "CD-022",
+"tag": "park-bisang-CD-022-20261219",
+"audio_bytes": 8516397,
+"audio_sha256": "162a9602f4592fea822241bb09b61e7027d0244a360a5095ce62aed32489b553",
+"timing_bytes": 32542,
+"timing_sha256": "969d26d0a60f3718ab5a53a75b113bb7db55f7f0ad2b8e4251b82514470e27d7"
+},
+{
+"id": "CD-023",
+"tag": "park-bisang-CD-023-20261219",
+"audio_bytes": 5649645,
+"audio_sha256": "8ea1cb4cf0edcfbf7862b318aa77a832798bd843d846565f01e20a2240d30626",
+"timing_bytes": 20973,
+"timing_sha256": "5df4b26ecafffd441e28b120b97d756c4b14528dfc5960c0b87b940752725041"
+},
+{
+"id": "CD-024",
+"tag": "park-bisang-CD-024-20261219",
+"audio_bytes": 18953805,
+"audio_sha256": "b47f12c8a7f824a36f9e7da61681ceac0c4935c7aba400d33638a52a92151db3",
+"timing_bytes": 69246,
+"timing_sha256": "ea7e1a83e81d18d718660d82a08793a185d0c9e5689631d7507339bdd4e7107d"
+},
+{
+"id": "CD-025",
+"tag": "park-bisang-CD-025-20261219",
+"audio_bytes": 4601613,
+"audio_sha256": "a510c9b19327fee411cb58720ff0e12fb0cacc451ac5b3803454b66463a899c6",
+"timing_bytes": 18226,
+"timing_sha256": "c5ea74cca3347499329eddb653aa008f0af510a5613edf915005e0503b97f496"
+},
+{
+"id": "CD-026",
+"tag": "park-bisang-CD-026-20261219",
+"audio_bytes": 9210189,
+"audio_sha256": "d045a9c6641650f8793431388c16285c6b3357398f035761f5d8038b669d188a",
+"timing_bytes": 34146,
+"timing_sha256": "6360871c483faaff925c13b6e99a05e8de844aa0064b9c63a5eb11059ad20eb3"
+},
+{
+"id": "CD-027",
+"tag": "park-bisang-CD-027-20261219",
+"audio_bytes": 13918989,
+"audio_sha256": "48f687c955ce344c0584fc577c44b3c6adad35009bb9c099448be06710ec946e",
+"timing_bytes": 51671,
+"timing_sha256": "cb9bc1e98cd82af83fc587aebc8ecece26c9e55a24f08715b5e91e4b2a0ffcaa"
+},
+{
+"id": "CD-028",
+"tag": "park-bisang-CD-028-20261219",
+"audio_bytes": 17130333,
+"audio_sha256": "299650208b868815c32cb2f53cf4697538bcb3773c96513e609e841709291efe",
+"timing_bytes": 62587,
+"timing_sha256": "76c4eb25339daf21f25d6b22dccadd7afbda86f297213c24e9e8e8610cac18c3"
+},
+{
+"id": "CD-029",
+"tag": "park-bisang-CD-029-20261219",
+"audio_bytes": 4481085,
+"audio_sha256": "4f814cdbe3985d8b32b02455deb900336041d2319fb96e238a8e6cb71eb616e3",
+"timing_bytes": 17566,
+"timing_sha256": "b3845598caf9d8c31533a9625edc0d004506e502bf4c6ef2792aba563d9743bd"
+},
+{
+"id": "CD-030",
+"tag": "park-bisang-CD-030-20261219",
+"audio_bytes": 16756797,
+"audio_sha256": "7a71c60b7674763e35b6075e7ec5c3a1357df7fa6fdc4027629a502520c20dbe",
+"timing_bytes": 64296,
+"timing_sha256": "7a42a26e1ab6b7f70f676176cf4440bdea1f7cbc43c07f48597d3137cf40a3a3"
+},
+{
+"id": "CD-031",
+"tag": "park-bisang-CD-031-20261219",
+"audio_bytes": 13031805,
+"audio_sha256": "961947a3579d0327f590573a8aae00ad321ed8e17f5f9a7450dd27b5bba135cc",
+"timing_bytes": 49184,
+"timing_sha256": "c10f36ed296c34603aca0474aa797189ad42e7df8e006e986561b9dacd9167f0"
+},
+{
+"id": "CD-032",
+"tag": "park-bisang-CD-032-20261219",
+"audio_bytes": 9309405,
+"audio_sha256": "d35f0fc207b3b27b8b24708953f50d9870b6d073cc25f8bc885f80f10fec2c1a",
+"timing_bytes": 36164,
+"timing_sha256": "900e4687ee04ccbd4e086c26c4d03d83772912b888f83174018b4539db75e433"
+},
+{
+"id": "CD-033",
+"tag": "park-bisang-CD-033-20261219",
+"audio_bytes": 4224477,
+"audio_sha256": "4888c2df5dff2b521fc6d21379156519108d9efba9c690e70d5ecca4150e2e0d",
+"timing_bytes": 16585,
+"timing_sha256": "87ee725bf71135fa9dd67c27bc81e706211acfb12cf80afe9f4bcee7b11866dc"
+},
+{
+"id": "CD-034",
+"tag": "park-bisang-CD-034-20261219",
+"audio_bytes": 18425469,
+"audio_sha256": "196f9e47a0bffc3241141dd9c86423b0713331f868298282b109aef9554db43d",
+"timing_bytes": 69148,
+"timing_sha256": "661f3aaec75e3bcec85db80e97ca5f5591640fc02ad694e87b29d9baac20a4ad"
+},
+{
+"id": "CD-035",
+"tag": "park-bisang-CD-035-20261219",
+"audio_bytes": 7289085,
+"audio_sha256": "0654c3ec6df03501a48c8c717cb3aa42af830d18f90f7ffcdca5122760d0cad9",
+"timing_bytes": 28327,
+"timing_sha256": "b4c90cdb0c4ebeca04c0f131e7edf8cad9df4da103d9a6f25c25ef86e536b06d"
+},
+{
+"id": "CD-036",
+"tag": "park-bisang-CD-036-20261219",
+"audio_bytes": 21225405,
+"audio_sha256": "d8af4b6879b506404090b5be614155e75a47d7a5bf2fdf1b5b58efaba584c303",
+"timing_bytes": 76919,
+"timing_sha256": "51539b6d548c9b05d06b4cad5cbf422bc66a28ce472640d57085f7215e531cce"
+},
+{
+"id": "CD-037",
+"tag": "park-bisang-CD-037-20261219",
+"audio_bytes": 14276685,
+"audio_sha256": "8c76f87ea1f014299b3f3b3ce4f23c0309021aa2539ece02dfbe7462124263cc",
+"timing_bytes": 52454,
+"timing_sha256": "3a956e946e0f9ed29cc997625e9f6ff04affefda924b979f0c7b390f1f453e67"
+},
+{
+"id": "CD-038",
+"tag": "park-bisang-CD-038-20261219",
+"audio_bytes": 10210125,
+"audio_sha256": "893a63d3425f03ce96852bd3da83db86ebea972a5b33a23ebbe6a6395e6359f7",
+"timing_bytes": 38978,
+"timing_sha256": "f49f24df0970e62afb6e8c74c242c126b560d70b23b3821694e345bb08a6d62a"
+},
+{
+"id": "CD-039",
+"tag": "park-bisang-CD-039-20261219",
+"audio_bytes": 6122829,
+"audio_sha256": "32f942a7d970ce3df3c42cbc7c4c44012e6eb3e8b843c363deb40762e60f68cd",
+"timing_bytes": 23247,
+"timing_sha256": "baec63dbabf6d4bfe6c4247204ae383e268d315e64a617afa7c6a330551a9a6f"
+},
+{
+"id": "CD-040",
+"tag": "park-bisang-CD-040-20261219",
+"audio_bytes": 5693997,
+"audio_sha256": "4cdf9bff6cd5c9b8bbd91df654c2970fbb3d467441ab3813a19276bff1d959d9",
+"timing_bytes": 23124,
+"timing_sha256": "44516caa8126318c5f9439649a362634356cc97e24ac9ab187fcc46b258843a1"
+},
+{
+"id": "CD-041",
+"tag": "park-bisang-CD-041-20261219",
+"audio_bytes": 6752541,
+"audio_sha256": "b078cf24d17452f32a30b5bbbad8246016719ab989aaa661706b03ffe87a3f8b",
+"timing_bytes": 25521,
+"timing_sha256": "fba07101302ec750d06b6f91a7949db00a2e7a3ba99cf4bd1b7407ddc8a5af47"
+},
+{
+"id": "CD-042",
+"tag": "park-bisang-CD-042-20261219",
+"audio_bytes": 7105485,
+"audio_sha256": "11be984a7419f5dd79dceea6dcdb44fd1622b8121e18a65ef9a60ad26628b3cf",
+"timing_bytes": 26869,
+"timing_sha256": "290ecc82bc5331e11ac58a62d138dcdbea3fd76a9662a5d0547f2541c65c024d"
+},
+{
+"id": "CD-043",
+"tag": "park-bisang-CD-043-20261219",
+"audio_bytes": 6334797,
+"audio_sha256": "fed64a2a9c00c098bf9d5f4787bf2a97ccae0740735173672de8aeeadcf6c652",
+"timing_bytes": 23991,
+"timing_sha256": "8b35b8148bfca04a20ac7ebd2e17d55099192f95cd292b5658b954264fef23ec"
+},
+{
+"id": "CD-044",
+"tag": "park-bisang-CD-044-20261219",
+"audio_bytes": 9033645,
+"audio_sha256": "e36354f5f5748a303829e57f8dbff32d267c8d4caa7fe0aad6bb6a3fdc4eecd4",
+"timing_bytes": 33211,
+"timing_sha256": "7b8409240c4e343f527bfcc07eb01bf152a28249fca2c7c3caf9e50449ae26a1"
+},
+{
+"id": "DS-001",
+"tag": "park-bisang-DS-001-20261219",
+"audio_bytes": 6798045,
+"audio_sha256": "4c59e1b88edd1a989c516a3adefea25897b765622ed9091ba42a9a159e5124c0",
+"timing_bytes": 27284,
+"timing_sha256": "b84bf5633228e626e560c11fa8ff8b31924862595a40a786a963c4eff63c19b6"
+},
+{
+"id": "DS-002",
+"tag": "park-bisang-DS-002-20261219",
+"audio_bytes": 5744685,
+"audio_sha256": "4a64143e39c74e059e63a409dbb13dac30685af1ab07df7cf811930315628c17",
+"timing_bytes": 22990,
+"timing_sha256": "7ca89ebfb4229761854e50a479955d3a82685cdff7a8db88fb537cc578d0ded4"
+},
+{
+"id": "DS-003",
+"tag": "park-bisang-DS-003-20261219",
+"audio_bytes": 17824701,
+"audio_sha256": "a7d4424cbb8f6ea569647d884ed46bb7871c0efaf8a3ac1415fbc2f060ef2ee0",
+"timing_bytes": 66240,
+"timing_sha256": "cf8a4fcd7132d951412bef54f55b28f11b782205414c605d3b1956bb84dfb159"
+},
+{
+"id": "DS-004",
+"tag": "park-bisang-DS-004-20261219",
+"audio_bytes": 8436045,
+"audio_sha256": "5b1d26080215beafe5e11d86b84d456e9aea4287e77150b16e7f3322c1e96b2f",
+"timing_bytes": 33177,
+"timing_sha256": "808e1f478242316850a4bfcd05ea56357d6d65a686f900776c56a45a276cbdd4"
+},
+{
+"id": "DS-005",
+"tag": "park-bisang-DS-005-20261219",
+"audio_bytes": 4400013,
+"audio_sha256": "41dc4eecb21c1048adf8a2e6a00de29996b6b6151728b1876910838eeca553a0",
+"timing_bytes": 17647,
+"timing_sha256": "c31fde07713c3ceec5ac159d07d85f02b6e927e917821476d050b4af697d3d9d"
+},
+{
+"id": "DS-006",
+"tag": "park-bisang-DS-006-20261219",
+"audio_bytes": 4608813,
+"audio_sha256": "343af59b1c55910d05b0400a1ce4fddd8d33098a4cc05c09dea5f71094c215e4",
+"timing_bytes": 18582,
+"timing_sha256": "886047fc8461df9fcdfcf13ab8539a1310b37cdbf0bd623212bcdd1f32572d60"
+},
+{
+"id": "DS-007",
+"tag": "park-bisang-DS-007-20261219",
+"audio_bytes": 5355165,
+"audio_sha256": "186717a52840b90c45b6eb6b3c0b1a031e2fd9b55d60081efdb5630f942c4cf1",
+"timing_bytes": 21930,
+"timing_sha256": "66c1e49516ef88b92ecaef991b1c29cc21ac17ae9ce14e458acea5a817dd4e5b"
+},
+{
+"id": "DS-008",
+"tag": "park-bisang-DS-008-20261219",
+"audio_bytes": 17599629,
+"audio_sha256": "bf5f2183c07599b727a993170d0901365300e94184248520994f61c6dc90a1e2",
+"timing_bytes": 67449,
+"timing_sha256": "28e14a2ce9902e8e9eb250c249b70c8cc353f5b652deb5a9bda20d377a279aa0"
+},
+{
+"id": "DS-009",
+"tag": "park-bisang-DS-009-20261219",
+"audio_bytes": 18752925,
+"audio_sha256": "82d5044f37ec239a0c25ef550e3bea1632a1ec4dd739cc120703c6b58ad446cb",
+"timing_bytes": 69719,
+"timing_sha256": "7da9b89669b023a94a701b64b861bbfdf9a7fafeb298365f0748f8704c05c7e5"
+},
+{
+"id": "DS-010",
+"tag": "park-bisang-DS-010-20261219",
+"audio_bytes": 8424237,
+"audio_sha256": "94f1da72413904da99cd5959a5d19e052d117cbfc2c9165dddbd08b2ab8f67c5",
+"timing_bytes": 32128,
+"timing_sha256": "1415ad9f6422cc4c7c4df79b631ca58cf4e523f398a08c1e52420a50779b7380"
+},
+{
+"id": "DS-011",
+"tag": "park-bisang-DS-011-20261219",
+"audio_bytes": 10141293,
+"audio_sha256": "244f5fb0cac05ad2b39f26218d7240166ab757db8d17faa156ef54e2f244e148",
+"timing_bytes": 36697,
+"timing_sha256": "a46ad0c1e4fc2abd5b89f921f99875d541dafc16312340848c9e1b0ac02d4649"
+},
+{
+"id": "DS-012",
+"tag": "park-bisang-DS-012-20261219",
+"audio_bytes": 9478173,
+"audio_sha256": "a5262033d5271a9133812d460f811606cf1a881c29150d1f17f05f308674dde9",
+"timing_bytes": 36812,
+"timing_sha256": "b79fd1ac0dc3c22b992c3cecbf4fa976982855830f317bc9683d35dfe209ed4b"
+},
+{
+"id": "DS-013",
+"tag": "park-bisang-DS-013-20261219",
+"audio_bytes": 9766029,
+"audio_sha256": "a245ca704c8784043ac2174ef4603871301cd1b4a6c195c40b81cfef7f4be597",
+"timing_bytes": 38408,
+"timing_sha256": "b69f33a5c1f488b1d32e095f0e829eb39cb05a04fa08c7d138ad0adf382e8797"
+},
+{
+"id": "DS-014",
+"tag": "park-bisang-DS-014-20261219",
+"audio_bytes": 11524989,
+"audio_sha256": "274882cd4e20a777bece55418e1b4db56c01f7230f06c79d98cc1eaeebbe7cc5",
+"timing_bytes": 43495,
+"timing_sha256": "b2e27800d5c058e150f99f538b821badf443a6d466977066df03a7d3392949c8"
+},
+{
+"id": "DS-015",
+"tag": "park-bisang-DS-015-20261219",
+"audio_bytes": 11887725,
+"audio_sha256": "58859c59fdd1aff7f5020b10f2b51e05fc9c1e9b945e28a76c8f1e328df9e09c",
+"timing_bytes": 46847,
+"timing_sha256": "55c91de1d638510d590d413c8f821edd7d073c8e17d71226f576a6f3b82228be"
+},
+{
+"id": "DS-016",
+"tag": "park-bisang-DS-016-20261219",
+"audio_bytes": 9603165,
+"audio_sha256": "b19f67c365e48df7c214f089d4052f6adef1e2eaa9373b83fb3a3cc9deda113b",
+"timing_bytes": 35817,
+"timing_sha256": "dd5bb778a33fea87cd808f5f655fb4fb6790c5cf6aa6b931e06126663a5f4f47"
+},
+{
+"id": "DS-017",
+"tag": "park-bisang-DS-017-20261219",
+"audio_bytes": 4128429,
+"audio_sha256": "554435c38dbcd87c55d41eceba8f09e2af981d2ed28010aa1911b06a5781f525",
+"timing_bytes": 16766,
+"timing_sha256": "a1a242a0f2627eb691fed69b0d8e9281054415d4f5cd5d65445e9d72f6ed3f4f"
+},
+{
+"id": "DS-018",
+"tag": "park-bisang-DS-018-20261219",
+"audio_bytes": 18410925,
+"audio_sha256": "a02e835662440f1005d712d92da9630ad5e6478c81a1b6572a65b83f31349537",
+"timing_bytes": 67428,
+"timing_sha256": "5e622b1d4b45f3f41265aa4051ae36174d4c3ee84d41894b6b02b8abf4919528"
+},
+{
+"id": "DS-019",
+"tag": "park-bisang-DS-019-20261219",
+"audio_bytes": 13442925,
+"audio_sha256": "c2c825c30766aaeca3bb7c5422ea17aff86ee90f3d427d47a0845b61a6d76cba",
+"timing_bytes": 49065,
+"timing_sha256": "e22afa0139a3fa4d208e3feb1a2fd4c7251d8ccc33b735d37c3534b24baec59a"
+},
+{
+"id": "DS-020",
+"tag": "park-bisang-DS-020-20261219",
+"audio_bytes": 10649037,
+"audio_sha256": "d4cae7524ec2ce860d30a3ce7661245f8367d3398bbf0c7d770bb65065a449c6",
+"timing_bytes": 39861,
+"timing_sha256": "01c38e9ff505515c277fbfddbf4ff5478eed560022a3dd66a2cdcd76258a9e44"
+},
+{
+"id": "DS-021",
+"tag": "park-bisang-DS-021-20261219",
+"audio_bytes": 13479645,
+"audio_sha256": "db507046ff717dee040047e03f8050569726f163d4c1e7de980763890b598fbe",
+"timing_bytes": 51940,
+"timing_sha256": "f8001549d5690c3f587d17c4229c9547f868fd928f85880f28f9331a3ec33b0b"
+},
+{
+"id": "DS-022",
+"tag": "park-bisang-DS-022-20261219",
+"audio_bytes": 9520653,
+"audio_sha256": "bb9fb445730e65ab47e4b7c89670736f0a7d35e591615a36072a214586aa2d15",
+"timing_bytes": 35278,
+"timing_sha256": "62399a3a7a09a071ddbb5b5a677870f19db37d78330deff99077992dbb3c8c64"
+},
+{
+"id": "DS-023",
+"tag": "park-bisang-DS-023-20261219",
+"audio_bytes": 5110365,
+"audio_sha256": "7a62db9c1e7de6b4114217d1a6bca354df01995319d0a549dd3e7919817a7840",
+"timing_bytes": 19934,
+"timing_sha256": "85a04083425ed2508aacf465105f55f676f8cdec070fb797694c6b9214a0ee64"
+},
+{
+"id": "DS-024",
+"tag": "park-bisang-DS-024-20261219",
+"audio_bytes": 9602157,
+"audio_sha256": "df3254bc5eef8e26846da995edf9ea9bd819983566f23bc490c269085818aee3",
+"timing_bytes": 36684,
+"timing_sha256": "aa3fb2bbc93b886cc4ec7bc512cdbda15616f8ff72032cdb5e4886fd4358373d"
+},
+{
+"id": "DS-025",
+"tag": "park-bisang-DS-025-20261219",
+"audio_bytes": 8593869,
+"audio_sha256": "8d3f085f3f12fad7bc59dcca109bad7c6dc3b5238718eef3dba4f09384927e26",
+"timing_bytes": 33506,
+"timing_sha256": "57656939b6ecec7ec5290636dfaaa615e61452b80416d304793bf66ec14fb386"
+},
+{
+"id": "DS-026",
+"tag": "park-bisang-DS-026-20261219",
+"audio_bytes": 8818221,
+"audio_sha256": "d0f65e356176edf5106190b14f7a8df87d61ffe25954baf9fd0135c10da018d3",
+"timing_bytes": 33165,
+"timing_sha256": "e3142076efe9ac86b6a283beaa33a122d3eefb264bbeaaee9f65747eb79bc3fa"
+},
+{
+"id": "DS-027",
+"tag": "park-bisang-DS-027-20261219",
+"audio_bytes": 9337629,
+"audio_sha256": "3310ce5b495f4ccf73663bfd0a2e798a5738f97b38b69ffceab33874275a8b75",
+"timing_bytes": 34181,
+"timing_sha256": "261339ae12cc57837155178d50c6dcb84beeaea388879ecff6084f78ffca8b4a"
+},
+{
+"id": "DS-028",
+"tag": "park-bisang-DS-028-20261219",
+"audio_bytes": 9262317,
+"audio_sha256": "d044af05b3a240a670dc01c450ca44a1051638daf9558b1d9bed7cc27344ce60",
+"timing_bytes": 34639,
+"timing_sha256": "a2771c560c0f92ae8c69a9775cb8205822321b6695241b6b271be1bae5a5c730"
+},
+{
+"id": "DS-029",
+"tag": "park-bisang-DS-029-20261219",
+"audio_bytes": 13605789,
+"audio_sha256": "a335c720a8c78974d7102e82915fc2629730782d7df752e272d21317f93a1416",
+"timing_bytes": 50626,
+"timing_sha256": "b34ae9a40256b8fd941245ec7090266ed35e6a89be459d8cde429d194e446420"
+},
+{
+"id": "DS-030",
+"tag": "park-bisang-DS-030-20261219",
+"audio_bytes": 10231437,
+"audio_sha256": "c73a500854c89f570c33769d3712ea3574dc0fd8962b3fc731896ecf345bdc2d",
+"timing_bytes": 40001,
+"timing_sha256": "0de3e408d9bbe7ee9bc577886f5fa3370675904898682fe10816fee46a2dcff0"
+},
+{
+"id": "DS-031",
+"tag": "park-bisang-DS-031-20261219",
+"audio_bytes": 13667997,
+"audio_sha256": "355d7129b1f11b1bbcda0bd66fd52e3945aa6984c03acad0da6bbb2594d2204d",
+"timing_bytes": 51926,
+"timing_sha256": "ee3342519e0437771d1451b08ac8ad37d0308ea1f868c7bd7b61237372267716"
+},
+{
+"id": "DS-032",
+"tag": "park-bisang-DS-032-20261219",
+"audio_bytes": 7322637,
+"audio_sha256": "a3e91cb55351e76737320a2a5766c7d0f32e68d58accfb455d9e8a5233a30e54",
+"timing_bytes": 26707,
+"timing_sha256": "541440f67d6726e47485b729227486a79335e326b0282f94d5751ea49be071b0"
+},
+{
+"id": "DS-033",
+"tag": "park-bisang-DS-033-20261219",
+"audio_bytes": 11917821,
+"audio_sha256": "5d9369d276e88f63191f9038eb670fa50bec9aaaff1c708930e818be977bdde1",
+"timing_bytes": 45554,
+"timing_sha256": "7cd7136e37f6d7bc071081e7c550ed5065815542bcc9454e11ad13320d6c9173"
+},
+{
+"id": "DS-034",
+"tag": "park-bisang-DS-034-20261219",
+"audio_bytes": 7248045,
+"audio_sha256": "dbf7ddfda9d680620e4a231b2675a144a0c0a852c0341321f722c1e1a76114c0",
+"timing_bytes": 27837,
+"timing_sha256": "95d638e3366e1c83a4685a149108ca91bae342248508c3b6b64e870d9221d6bb"
+},
+{
+"id": "DS-035",
+"tag": "park-bisang-DS-035-20261219",
+"audio_bytes": 12654525,
+"audio_sha256": "261180247ecf69a064edf621f9beb41237676f746ce16f9947d3226a64fab8ee",
+"timing_bytes": 45536,
+"timing_sha256": "cf74c41534117d9d18b2c139d03a74b163e7c50e403610f21a11af329e9d8024"
+},
+{
+"id": "DS-036",
+"tag": "park-bisang-DS-036-20261219",
+"audio_bytes": 9763725,
+"audio_sha256": "0f3e61a372f27f103396ef6c868882ddf0e5c78b43c2ec489f87d393cf771033",
+"timing_bytes": 35126,
+"timing_sha256": "54e3b53a778596198cdff1a52a86edd0dc0ef789b70e00a1d09a3c850f82c797"
+},
+{
+"id": "DS-037",
+"tag": "park-bisang-DS-037-20261219",
+"audio_bytes": 12226989,
+"audio_sha256": "ee96dc019cc388b24d633c4d97c59c64d138339d7eceb012be885d2590383a07",
+"timing_bytes": 44436,
+"timing_sha256": "a8823642594153895097d3d22d6b4fe03f6afb4d97ac7df0d294b5489f34480f"
+},
+{
+"id": "DS-038",
+"tag": "park-bisang-DS-038-20261219",
+"audio_bytes": 18266205,
+"audio_sha256": "003025917975a9b1f74699d66c8f88945deead7f8407f48cc6f1c897dedd621a",
+"timing_bytes": 67853,
+"timing_sha256": "bd28c25a6fc9d624b06c5f489314a490f23be6391282af911395b9496fab1f66"
+},
+{
+"id": "DS-039",
+"tag": "park-bisang-DS-039-20261219",
+"audio_bytes": 11703405,
+"audio_sha256": "21502daeec97c4d736bc6633c60d981e82ced853a6938da24d285a29d0a5e789",
+"timing_bytes": 42615,
+"timing_sha256": "bca9bed1786d56b1c92eacd41684f16b4f71afabfbd2a92390e47f2d21f957b5"
+},
+{
+"id": "DS-040",
+"tag": "park-bisang-DS-040-20261219",
+"audio_bytes": 8356989,
+"audio_sha256": "bd749601018fd94ea2531955cce5c9f032f075befc99e6e301bdd0d18a809d57",
+"timing_bytes": 33136,
+"timing_sha256": "78e1960eb9955371e81c605574ec8782885fd939be09961e6bf1241d87def8f1"
+},
+{
+"id": "DS-041",
+"tag": "park-bisang-DS-041-20261219",
+"audio_bytes": 18457869,
+"audio_sha256": "27a129aee498c0f5387966510edccfc5c7c365c5aaa69dc873ef5ea09b21444a",
+"timing_bytes": 67860,
+"timing_sha256": "03189134e2f595069d0f36c6207a8d1c93ea000a07362a1b99dcaede539404fe"
+},
+{
+"id": "DS-042",
+"tag": "park-bisang-DS-042-20261219",
+"audio_bytes": 3833373,
+"audio_sha256": "15322f240cba95178cd5be05303c4cf675f12ddac13853226afdbf12393d7a21",
+"timing_bytes": 15337,
+"timing_sha256": "feb5db20e3b9e1e67975ffc9911c85b852d0918b5df2f1b1e6a829bc6d19fbb6"
+},
+{
+"id": "DS-043",
+"tag": "park-bisang-DS-043-20261219",
+"audio_bytes": 8492781,
+"audio_sha256": "c4804763254b176576ead841e38dc02239ebb5c8502204056b2fed7f3464666a",
+"timing_bytes": 32354,
+"timing_sha256": "88185beb5d47b40e2cbc171e6cd7b7c64b251371709bd225750b08f7c30ab2f8"
+},
+{
+"id": "DS-044",
+"tag": "park-bisang-DS-044-20261219",
+"audio_bytes": 8445261,
+"audio_sha256": "28531c8a647be03fcbfce295b66305f57058ba371314fc310d5e3ac6d3214454",
+"timing_bytes": 32361,
+"timing_sha256": "0f1c7264d611bc89a4e6115b85b024e9003c301ac91433b7712cf0093177c9d5"
+},
+{
+"id": "DS-045",
+"tag": "park-bisang-DS-045-20261219",
+"audio_bytes": 11891325,
+"audio_sha256": "1500ed97571d63e3bc62e8c0fb4ec68abd1c27b54d44ad2b5540ae0d92480ee0",
+"timing_bytes": 42789,
+"timing_sha256": "bc8d452c45c1849759b2db583b69b10dc2504e95d13e496f69d18badd9db6b15"
+},
+{
+"id": "DS-046",
+"tag": "park-bisang-DS-046-20261219",
+"audio_bytes": 15554541,
+"audio_sha256": "c9a946184abc2be3ad328bfc0569ba9dbb3a2667df783d5ec0bf0ccdb067cbbf",
+"timing_bytes": 57441,
+"timing_sha256": "d60f062a3a251bb7d77fbb0c055e2032f78da29bb3ecd67e905cfc9e2aee94af"
+},
+{
+"id": "DS-047",
+"tag": "park-bisang-DS-047-20261219",
+"audio_bytes": 9146541,
+"audio_sha256": "3b0f27ca633c8ef228d2f31e4699f25faf5c7749d2b511e5f4aae98f4e438bf4",
+"timing_bytes": 35204,
+"timing_sha256": "940e9d51d4eed5a8226c7b91eea04bb7d0da70de01660328a43402629a33a361"
+},
+{
+"id": "DS-048",
+"tag": "park-bisang-DS-048-20261219",
+"audio_bytes": 8325021,
+"audio_sha256": "37606231846178768ccae2c1114bb993416d1a5073ede3940dde56e8ed8c4c56",
+"timing_bytes": 33307,
+"timing_sha256": "7a8719d57298e40b85a0ed7a9c1851dfc6c4803c66e4c404bfd783d508bc283f"
+},
+{
+"id": "DS-049",
+"tag": "park-bisang-DS-049-20261219",
+"audio_bytes": 10306461,
+"audio_sha256": "c1ad9c0135b62227f90b0af918685d5607b77bd6c6b650597980cd81ce4b7c98",
+"timing_bytes": 38689,
+"timing_sha256": "cc128ae0dfe5fd3e0b76a50a5abb92c9d0ed4c66607db02b423b5c46eda8e7f8"
+},
+{
+"id": "DS-050",
+"tag": "park-bisang-DS-050-20261219",
+"audio_bytes": 4603341,
+"audio_sha256": "d28d9efec8417470b36c0af3993b977d482015aab60721e1ad75caeb9e589871",
+"timing_bytes": 17583,
+"timing_sha256": "9949ca227ba2574c83876cd2e489cb2de57fed5f2d6230d975bbb53517021026"
+},
+{
+"id": "DS-051",
+"tag": "park-bisang-DS-051-20261219",
+"audio_bytes": 10259517,
+"audio_sha256": "a8015859848be2f550a33368f67ee240b0daef9ae5585df0d3a511d82c57f0ce",
+"timing_bytes": 38430,
+"timing_sha256": "a8a6fe902f21652270caf28b9d031e91c1b8cb36fa8a049d491dcabe353c74b7"
+},
+{
+"id": "DS-052",
+"tag": "park-bisang-DS-052-20261219",
+"audio_bytes": 8513949,
+"audio_sha256": "aacfa051898bbcd583a81dfdf34ca6df57418cc817a07b9acb42684fe2a6cf34",
+"timing_bytes": 32120,
+"timing_sha256": "e88ec1448951d11d62a7dc696734dc94c47e1e2ab009667c59d52e513e21c0dd"
+},
+{
+"id": "DS-053",
+"tag": "park-bisang-DS-053-20261219",
+"audio_bytes": 13092141,
+"audio_sha256": "0fe1501b0146ff019877a52e0ff2af34ac4c5ae746ef20624cfd4d0ca161ef59",
+"timing_bytes": 48536,
+"timing_sha256": "348f8e6770e50d0e9d42d06b2bdc0ac7981f24ccc492e938c1332104a6509aa1"
+},
+{
+"id": "DS-054",
+"tag": "park-bisang-DS-054-20261219",
+"audio_bytes": 10238205,
+"audio_sha256": "1b9811f016949ad3582e68ca454fcfb901115ff2fdbf8a550ce033421112fa3c",
+"timing_bytes": 37447,
+"timing_sha256": "b334a94ead810d3db7d88d30dbfbb55aa7eb5707cee491e0672a38d564fd36c5"
+},
+{
+"id": "DS-055",
+"tag": "park-bisang-DS-055-20261219",
+"audio_bytes": 3821421,
+"audio_sha256": "b6fc7ec244f62ed4bfcdbdb7238c0e62852427e1bc5b73313922605af432ab5e",
+"timing_bytes": 15510,
+"timing_sha256": "01a36fd7eca9e2aa7cb5a77be64b117a529eeb9dede0e8a0dd0d1327dae5bbe1"
+},
+{
+"id": "DS-056",
+"tag": "park-bisang-DS-056-20261219",
+"audio_bytes": 9204573,
+"audio_sha256": "afab71ad39be2eae5afd71925d2a6022ef3ec061dc6ec75ee422d575e8723681",
+"timing_bytes": 34763,
+"timing_sha256": "2aac7d8f3d323de66283da3b749be977146b572073ce3c7a5a398dca065641cf"
+},
+{
+"id": "DS-057",
+"tag": "park-bisang-DS-057-20261219",
+"audio_bytes": 10191261,
+"audio_sha256": "1abcc021ae9356ff57733f3b46a474199052ca913a2b66a11c5ff47a9da5d4c5",
+"timing_bytes": 38722,
+"timing_sha256": "5f919ebe588d908f1b2b63472310e0deffc27ba0c0e8e70e0522e65f3930dfad"
+},
+{
+"id": "DS-058",
+"tag": "park-bisang-DS-058-20261219",
+"audio_bytes": 9709725,
+"audio_sha256": "805575600df07072dba7b5b1330f14dc33eae2b73a6943df274b4f7f0071c9d5",
+"timing_bytes": 38058,
+"timing_sha256": "9401567b3d05b385e054f2dd3668b6dd576ff91094250b7f1a19048e26664d1e"
+},
+{
+"id": "DS-059",
+"tag": "park-bisang-DS-059-20261219",
+"audio_bytes": 23099709,
+"audio_sha256": "487c14152885f6e34838de52d1291135d5d390a2add9e50979f1333ab6100da2",
+"timing_bytes": 87550,
+"timing_sha256": "b97cc3cc1eeabf5262c23f3c876b30edfff190b5b785f8f413102029e87976d1"
+},
+{
+"id": "DS-060",
+"tag": "park-bisang-DS-060-20261219",
+"audio_bytes": 10664445,
+"audio_sha256": "18e725b977ba88f63ec6988a3af9535f10e913c5abab19bf1f018a49942a953a",
+"timing_bytes": 39853,
+"timing_sha256": "988c5c1bd55d8bcf5c7121bf2d3f1a5c600c43a1b307674b3ef382628e637c44"
+},
+{
+"id": "DS-061",
+"tag": "park-bisang-DS-061-20261219",
+"audio_bytes": 9876909,
+"audio_sha256": "4bfc196ccab0accf84ae4706560e7db0757601dea18c5b58ab02cfa9877c1a44",
+"timing_bytes": 38122,
+"timing_sha256": "59db3fea06835dce41c2a118b5418e3f8fc07c05eb823d254840ac9f20ad9096"
+},
+{
+"id": "DS-062",
+"tag": "park-bisang-DS-062-20261219",
+"audio_bytes": 4583901,
+"audio_sha256": "bb86e06a2a67c948654bf7d082258cfd3078b80b0109e3ee4feea98a719998cd",
+"timing_bytes": 18145,
+"timing_sha256": "5fc497ca7c656a87cb47a2844d8f092caf212649569cdfbde9d6fd49f7844240"
+},
+{
+"id": "DS-063",
+"tag": "park-bisang-DS-063-20261219",
+"audio_bytes": 8240925,
+"audio_sha256": "6d1f6a4b45389bb1c4b6d583ad1fa44e397717c2725237d672a44c01bf25ed2d",
+"timing_bytes": 31536,
+"timing_sha256": "68a2e6517f892dfad44062287445569401fdc3a6290400df17ad1bccd67e47c2"
+},
+{
+"id": "DS-064",
+"tag": "park-bisang-DS-064-20261219",
+"audio_bytes": 16725693,
+"audio_sha256": "1f9505c4185e3a539eb1b6ea5eed403011ff3bef875406df35a4a388bc00bd62",
+"timing_bytes": 62798,
+"timing_sha256": "dcafcc561bc1eebe770a0b99fc6ad69421785481be1a2a1da5616b78503aa954"
+},
+{
+"id": "DS-065",
+"tag": "park-bisang-DS-065-20261219",
+"audio_bytes": 17249421,
+"audio_sha256": "052b8eaa6edf0b237575a76588702b91abe85bbdfbbaf4125b8ccd5b47ad1b97",
+"timing_bytes": 64078,
+"timing_sha256": "9581bb6c9e855a1adee3546e1e63188f31c01e7348d8e8674388c02034e55e2f"
+},
+{
+"id": "DS-066",
+"tag": "park-bisang-DS-066-20261219",
+"audio_bytes": 12673245,
+"audio_sha256": "61d01d141f3f2367f313107274ab8bdd57f6e977af5a97f0e3e5f3635f022f96",
+"timing_bytes": 46935,
+"timing_sha256": "95fead6ef357b6cd10f913b2339f774f8a45ac7200f2721b8f071fb8fe9bf487"
+},
+{
+"id": "DS-067",
+"tag": "park-bisang-DS-067-20261219",
+"audio_bytes": 13919421,
+"audio_sha256": "ae8625ea6a704817d2db78981e1ffe8efee373e0d09a6ef3ac6ba231ad63d1a5",
+"timing_bytes": 53545,
+"timing_sha256": "ffc1d1f13bd3dea175a7fb2fd1ead01eafb6e8b27e04be8b48aec497f5c2e893"
+},
+{
+"id": "DS-068",
+"tag": "park-bisang-DS-068-20261219",
+"audio_bytes": 22516509,
+"audio_sha256": "57c363ed21911b96eadabb6ff4e85c05355cf2420c3b059ab76de49d75e91e14",
+"timing_bytes": 82711,
+"timing_sha256": "5472565afe4a1d8b06c2a9500e00f6a9386d0d06a7d7dbb41e31c4c6a0cfda8f"
+},
+{
+"id": "DS-069",
+"tag": "park-bisang-DS-069-20261219",
+"audio_bytes": 9657309,
+"audio_sha256": "6d5960cd00daa2e2ca8a9b58d41696261bf762113cbc586e822376f1cdadb3fd",
+"timing_bytes": 36613,
+"timing_sha256": "8c58ec4bacc77b8bc9e192795de7657d55381270ee50be8c56ea1591d495ccca"
+},
+{
+"id": "DS-070",
+"tag": "park-bisang-DS-070-20261219",
+"audio_bytes": 10480845,
+"audio_sha256": "6b7e9f5ce5bb99b7f573d24099a52aa7dc7f32c9bd537fc6ef5a6ada63df33c9",
+"timing_bytes": 40610,
+"timing_sha256": "f3955975a6b3f474de086e1bdca4311252a365e1d1c600d85f992fcfe0801579"
+},
+{
+"id": "DS-071",
+"tag": "park-bisang-DS-071-20261219",
+"audio_bytes": 10641693,
+"audio_sha256": "e83ad7f39af32648f6ba60593774726cf21298aff706a083bc13243afce116b2",
+"timing_bytes": 40016,
+"timing_sha256": "b0edb28c82be14c7a53fdb33d1a276ef918336688e898ad6a3ab89d59f6cd4ed"
+},
+{
+"id": "DS-072",
+"tag": "park-bisang-DS-072-20261219",
+"audio_bytes": 8437053,
+"audio_sha256": "b9e3087841158b135ce22c0c956094cd81afe8500e53dec01462e83716a4c47f",
+"timing_bytes": 32999,
+"timing_sha256": "d2a60ebd6bdc065953d060dfdc8b352dd292ad851f4a5e54728b22e836cab7b6"
+},
+{
+"id": "DS-073",
+"tag": "park-bisang-DS-073-20261219",
+"audio_bytes": 9303933,
+"audio_sha256": "0383bf7a4ee34998704f81fd59f1c44b128200c77066ab16b9f02e1a545856f7",
+"timing_bytes": 36582,
+"timing_sha256": "8b96196a3ddd19ccb4cd9154a8bb4e62bb781049d0b643ac01b2383f73d13d6a"
+},
+{
+"id": "DS-074",
+"tag": "park-bisang-DS-074-20261219",
+"audio_bytes": 10231005,
+"audio_sha256": "172ff3b00b236ca2e14734d34efffabd7a4cb21107b41de9d99dc4c55143ce29",
+"timing_bytes": 39036,
+"timing_sha256": "954d48e28f1b4e4e7b299534f74e01350fdc3f41d63efe7a8649eb7758d5fe3a"
+},
+{
+"id": "DS-075",
+"tag": "park-bisang-DS-075-20261219",
+"audio_bytes": 11284941,
+"audio_sha256": "07602dcf3c759e2d88b475c3ecb785f427480925695765227e75d804a16c088b",
+"timing_bytes": 42373,
+"timing_sha256": "49628bc41513c46763f6d57b6915c1d23152ef2305ab7bd3f9f118776ed96c82"
+},
+{
+"id": "DS-076",
+"tag": "park-bisang-DS-076-20261219",
+"audio_bytes": 9680637,
+"audio_sha256": "4f2d3596292b97000e40a3d26a58523ccead6e930deb07c83a50de17210a0278",
+"timing_bytes": 35101,
+"timing_sha256": "ee07fbe6fc365e63a067b3e4a55edb458de3319fcbdfb64d85d93a7f3b14703c"
+},
+{
+"id": "DS-077",
+"tag": "park-bisang-DS-077-20261219",
+"audio_bytes": 7745853,
+"audio_sha256": "9cd173f5b07f3f708e1fc0f64fd0430e96a9b6f9f4bb8c3fc62e074d4ba0ba81",
+"timing_bytes": 28191,
+"timing_sha256": "f205dda8bc96360d0bbff51de6484bd13bd26c9e174b77ce4adfe20b6cd252f8"
+},
+{
+"id": "DS-078",
+"tag": "park-bisang-DS-078-20261219",
+"audio_bytes": 9066621,
+"audio_sha256": "da567f41813254897b3b3e2b210a2a387d0cadbfb31f75e9b1f59ef73b0e3103",
+"timing_bytes": 32039,
+"timing_sha256": "65bc1967092e75411475b029b90ea7dd70a0b357fb5db86118ed374f9a770dac"
+},
+{
+"id": "DS-079",
+"tag": "park-bisang-DS-079-20261219",
+"audio_bytes": 10124013,
+"audio_sha256": "bda4b09833f7b347ec6a11fd4b80e0533b891a3e89471798f27c470e449b6f77",
+"timing_bytes": 37582,
+"timing_sha256": "4fa538de98e023c25770ca418f84ffde85d76b8313cad484b7c7789f4e20dfab"
+},
+{
+"id": "DS-080",
+"tag": "park-bisang-DS-080-20261219",
+"audio_bytes": 9475005,
+"audio_sha256": "e9f86623db16a2154a62f1260123841a84130443c43c5035e92ab09599343abd",
+"timing_bytes": 35034,
+"timing_sha256": "e08c325651b5548f6829c6e56c565d7ebfaab2b7266b7a21ec3c5e040f9e1868"
+},
+{
+"id": "DS-081",
+"tag": "park-bisang-DS-081-20261219",
+"audio_bytes": 15374685,
+"audio_sha256": "d5e0af2d47888a2165096b728725dfa5ab7b100290cdd94827d085bca010f99f",
+"timing_bytes": 56693,
+"timing_sha256": "38c4faa6c17411c6b5143b5283fc3d628173fe4e82e9073facaee8434eac0922"
+},
+{
+"id": "DS-082",
+"tag": "park-bisang-DS-082-20261219",
+"audio_bytes": 15938445,
+"audio_sha256": "e31caaa217d2f038ca8f3ce044a60dd2dbb8ac49043758f31f625527af081140",
+"timing_bytes": 57779,
+"timing_sha256": "bcd6180d4d91698e0c0a9d304b55a171aa556d289185d3885cb5875255455353"
+},
+{
+"id": "DS-083",
+"tag": "park-bisang-DS-083-20261219",
+"audio_bytes": 8004765,
+"audio_sha256": "f3c31a646c662cf5a1cf2c36751d8999e7768e44d08748e4c47b56701029e71d",
+"timing_bytes": 31367,
+"timing_sha256": "d497865320201c34275ecb8a56d823cff4c049adb8d874527e881bc1973fa5f9"
+},
+{
+"id": "DS-084",
+"tag": "park-bisang-DS-084-20261219",
+"audio_bytes": 9908445,
+"audio_sha256": "63f9362adeb0edeb6c636cc084744a760a1d8207a3540cad048372ac9d8c3d4a",
+"timing_bytes": 36073,
+"timing_sha256": "3859b268fd3402b95800078b17c67b353b14916884d9ee3cbb0150b4139700da"
+},
+{
+"id": "DS-085",
+"tag": "park-bisang-DS-085-20261219",
+"audio_bytes": 11137629,
+"audio_sha256": "7226ea6d458f5c2644f155040dc77f00c1f5341f0177444f3ab7df2367d894c4",
+"timing_bytes": 42208,
+"timing_sha256": "1f890c1314b8848071598f2e6a858dbaa8be45754a3964bf7ac78262d8bb3c42"
+},
+{
+"id": "DS-086",
+"tag": "park-bisang-DS-086-20261219",
+"audio_bytes": 8872221,
+"audio_sha256": "bd3bb5eaf1b9e5aa1fae26622d8ff30dd0b32a73a21ae689186be3c2d185a656",
+"timing_bytes": 33912,
+"timing_sha256": "4bad758a119b1ab96267f335cb449dd90fd30b8e5a9cb392c7f3cfc99596c6f7"
+},
+{
+"id": "DS-087",
+"tag": "park-bisang-DS-087-20261219",
+"audio_bytes": 11627085,
+"audio_sha256": "a104de6fc0849f5bdfe2391e04785169d3fcbc0703923b1fedca6d70baa4854f",
+"timing_bytes": 45198,
+"timing_sha256": "5a87beae029cc88cc6daac2574e22b4ebe55236611f2ef6e44595859abb28d51"
+},
+{
+"id": "DS-088",
+"tag": "park-bisang-DS-088-20261219",
+"audio_bytes": 9520221,
+"audio_sha256": "75333a50e3099a798dfbcee738effb0fc5fda75e18811949dfa7129cd272fc37",
+"timing_bytes": 34965,
+"timing_sha256": "98db7c5789991922a20a5d3a861cdf779a121d46a75c18dd27828fc54cc64968"
+},
+{
+"id": "DS-089",
+"tag": "park-bisang-DS-089-20261219",
+"audio_bytes": 3444861,
+"audio_sha256": "2b8c06f113c424587ea766221cc34ab1b9e6d77df9dc056c5a4318787649b28c",
+"timing_bytes": 13955,
+"timing_sha256": "6223de73099b472934a5f300dd3aa5ce0b83fb7e01bf2d08e5ef286c0a781c18"
+},
+{
+"id": "DS-090",
+"tag": "park-bisang-DS-090-20261219",
+"audio_bytes": 8730525,
+"audio_sha256": "29426f4f5321fbf486765da9e91240ba3737a7f37e7cc82902fe9884669c9dfa",
+"timing_bytes": 34268,
+"timing_sha256": "6228476a3d0a53784479f2e837050240e07dec2613a148eafc18ff7f50eda242"
+},
+{
+"id": "DS-091",
+"tag": "park-bisang-DS-091-20261219",
+"audio_bytes": 9056109,
+"audio_sha256": "cb993582e6f89a4dfcca31b1b02ab1bab45cf1d7b44e12bfbde37e1b28696e93",
+"timing_bytes": 34524,
+"timing_sha256": "3b9aaf70006a182608542302a05d3357fb8878618973ddc43e16b41659ee4a74"
+},
+{
+"id": "DS-092",
+"tag": "park-bisang-DS-092-20261219",
+"audio_bytes": 8104989,
+"audio_sha256": "043a2a2cf3acc15e75723e6ff40cf12936dc98b900caee2ee421fb34c6ec4689",
+"timing_bytes": 31612,
+"timing_sha256": "63f1eaa6013ac38b86ff44c8f0128e2b619d23c28b0e11c06f04466143d40a13"
+},
+{
+"id": "DS-093",
+"tag": "park-bisang-DS-093-20261219",
+"audio_bytes": 11352765,
+"audio_sha256": "5189e03476e032de569e4c84b30236cdefa281cbbd1c3286d2299bd20534024b",
+"timing_bytes": 42432,
+"timing_sha256": "682885fb53698c76befb7b4d1633a9b8c5ed66866cd0a8988a44730d5a9dda27"
+},
+{
+"id": "DS-094",
+"tag": "park-bisang-DS-094-20261219",
+"audio_bytes": 8621085,
+"audio_sha256": "581c225915aacbf3cb1e3f3ea369539260757e29facdb93385a77387e764696a",
+"timing_bytes": 32178,
+"timing_sha256": "fc228c2b8e1f8355cdfb4be7a9e7d52dbd92ab176b20a8ae5f020f1c11d942ff"
+},
+{
+"id": "DS-095",
+"tag": "park-bisang-DS-095-20261219",
+"audio_bytes": 16180365,
+"audio_sha256": "35b6b1563530241946fe0972a5c708a3e74d393e91948c08730ca8b2d98de464",
+"timing_bytes": 61730,
+"timing_sha256": "5fc619fe740dc8c7b13ce3cc8c78e2141bbe1bd88d5eff4da66c2a59dcd402fa"
+},
+{
+"id": "DS-096",
+"tag": "park-bisang-DS-096-20261219",
+"audio_bytes": 11453565,
+"audio_sha256": "b4dd451528074033299a92c3b0c27c3a7d41161e9828ce135ae104994bf11d12",
+"timing_bytes": 41483,
+"timing_sha256": "03b4855a01a338ebed997327e2a1174d19a631afcdead2c9d7c622f9af9777bd"
+},
+{
+"id": "DS-097",
+"tag": "park-bisang-DS-097-20261219",
+"audio_bytes": 5421837,
+"audio_sha256": "ea57389c5414725812dd2d12ca1ed42efb7894a8add5eeac44049ab6d93bf47c",
+"timing_bytes": 21305,
+"timing_sha256": "788bc180523339f6a4b5911bcb7035e91ba7d8deca6f962da4e47f66bd6e4a48"
+},
+{
+"id": "DS-098",
+"tag": "park-bisang-DS-098-20261219",
+"audio_bytes": 3813789,
+"audio_sha256": "37032e649417d90a8f8fe38f4800f5da9fea3016ca5a28aaf830da079e7ba2ed",
+"timing_bytes": 14708,
+"timing_sha256": "b2ee38ce197b1287c65e4f50394f152a7b0c4f85b6455f48331729eb5a6803e1"
+},
+{
+"id": "DS-099",
+"tag": "park-bisang-DS-099-20261219",
+"audio_bytes": 8687037,
+"audio_sha256": "5a9b221d4851262398629366d0c1a172da227c0a3ca9220f826b30b795bd308a",
+"timing_bytes": 32702,
+"timing_sha256": "f9c560091b3cc297d559a8015d9b627714cc1420685388824e126ba2a985c6a6"
+},
+{
+"id": "DS-100",
+"tag": "park-bisang-DS-100-20261219",
+"audio_bytes": 10076925,
+"audio_sha256": "43786adf982f30dcf69c8b50fa078b048a9d1d5cce5dfe5d7ad799fffffcdc67",
+"timing_bytes": 38673,
+"timing_sha256": "6d9ce63f787f4b1dcb65bd1bd1653d3ac0804d4aad8f84e532a821dc754bc782"
+},
+{
+"id": "DS-101",
+"tag": "park-bisang-DS-101-20261219",
+"audio_bytes": 3049437,
+"audio_sha256": "c9c1096514ee19db590acadddd9c8950eb9c256cf6e9d82a72335852c910762f",
+"timing_bytes": 12314,
+"timing_sha256": "f833e213ac634270b5aeba95b9a1f0706710093618b6230b53670557a9d885ce"
+},
+{
+"id": "DS-102",
+"tag": "park-bisang-DS-102-20261219",
+"audio_bytes": 17241357,
+"audio_sha256": "784d2b0a8e495cb17457fbdc8edcdde3a0c2c0f92ba91297dea0eeb2d2b93a21",
+"timing_bytes": 66485,
+"timing_sha256": "5a06277a53db7b0d278f6560850bd49893b87cf649d07feb4678d3cb643a85d8"
+},
+{
+"id": "DS-103",
+"tag": "park-bisang-DS-103-20261219",
+"audio_bytes": 9108525,
+"audio_sha256": "2927dd9862aff63618d31c089d001abd05b4c216604d492a588d9468962a4b50",
+"timing_bytes": 35329,
+"timing_sha256": "8b9b9d08e7cc53ea759abe168f8d066d340776ae84f20656457fa8d10b160767"
+},
+{
+"id": "DS-104",
+"tag": "park-bisang-DS-104-20261219",
+"audio_bytes": 8648445,
+"audio_sha256": "ca5f883e768e369ec524893cb87cefdb4e41a2d2a8a2bb145a155d4da3274faa",
+"timing_bytes": 34023,
+"timing_sha256": "95844fcd9cc8e3ac74aea6aa009f87018e1a738392b7148aa90f1568fa95764e"
+},
+{
+"id": "DS-105",
+"tag": "park-bisang-DS-105-20261219",
+"audio_bytes": 8785389,
+"audio_sha256": "001870f8b1abaca2426709c4ea7dfa0c4a948916817b78fc268dbe111c07d820",
+"timing_bytes": 33218,
+"timing_sha256": "c2dafbe4ee8c7e4ce5e66a3c7e81e1749884dc0899309922d6ac3ffe3eeecf4d"
+},
+{
+"id": "DS-106",
+"tag": "park-bisang-DS-106-20261219",
+"audio_bytes": 6751821,
+"audio_sha256": "030d44e7b4d9714e377874a3db6908ab1c0add08b3b6e36a80899bd44cdd802b",
+"timing_bytes": 25247,
+"timing_sha256": "bceb8fdafafbd5745f82dbd217277819a2279514f5b10649fe33b5d3929eab8b"
+},
+{
+"id": "DS-107",
+"tag": "park-bisang-DS-107-20261219",
+"audio_bytes": 4545741,
+"audio_sha256": "58631903b0d4e37dc0b880333ddfd988e86c0792aa760cc233fb62e8f0b1f5ed",
+"timing_bytes": 18643,
+"timing_sha256": "db6447d3c8c35d891cfddbcf60e8b7d47e02df0b3d7a0c14716daddb0e3580ce"
+},
+{
+"id": "DS-108",
+"tag": "park-bisang-DS-108-20261219",
+"audio_bytes": 9273405,
+"audio_sha256": "25cab1619d2238854c976532430b17fba309d63a2ee46da3c81c69706eb560b4",
+"timing_bytes": 34868,
+"timing_sha256": "24f08cb677298f31468c8698779d988d71f5eb8c0cdf99d6e6cf50d645baffd7"
+},
+{
+"id": "DS-109",
+"tag": "park-bisang-DS-109-20261219",
+"audio_bytes": 10651629,
+"audio_sha256": "bdc6c5dfc616b5fc35cd4b51ae43bb3c26e522c3800b6eb4e6485b6b170e6d7e",
+"timing_bytes": 41636,
+"timing_sha256": "39b13fb2e29859e58699049d4ae0a478efd48659b875d7c04335babcd14cafb4"
+},
+{
+"id": "DS-110",
+"tag": "park-bisang-DS-110-20261219",
+"audio_bytes": 20958285,
+"audio_sha256": "c6e572048aaf8f75716b34ecfefb6368d3c8a8db755b8faf20bf2bfdd4e9d8ff",
+"timing_bytes": 75663,
+"timing_sha256": "404f38e41f63ea95607b980a22a94d4e43722a43a8ebe007a08219e202d5dc32"
+},
+{
+"id": "DS-111",
+"tag": "park-bisang-DS-111-20261219",
+"audio_bytes": 11835309,
+"audio_sha256": "36ecc4c6cc585a9b2f90cb0768b1b3f29a0a68f3a1d572ce064ab9f92a58fa2f",
+"timing_bytes": 44101,
+"timing_sha256": "faeba3e75cb24495d6fcb82879cfa248877308389c364fcec3fa86011a76f834"
+},
+{
+"id": "DS-112",
+"tag": "park-bisang-DS-112-20261219",
+"audio_bytes": 9604461,
+"audio_sha256": "88efb14c29f93504d51c20f3a77207c8866df2666c27d72a49980f09c0ff2c0b",
+"timing_bytes": 37074,
+"timing_sha256": "9648e40e052a1bf7557d2b3575e5c49ddeb46629bedfe091a3ce8ed171a1abc4"
+},
+{
+"id": "DS-113",
+"tag": "park-bisang-DS-113-20261219",
+"audio_bytes": 8128605,
+"audio_sha256": "3bf6fe13a1028ff67b853f072b99f7b4f2c4eede295e8a7b73dad5b479c3681a",
+"timing_bytes": 31819,
+"timing_sha256": "3f3827bd4b6353d6515fd7379bb91f781417f7e36b23994268eca5567f34d6bc"
+},
+{
+"id": "DS-114",
+"tag": "park-bisang-DS-114-20261219",
+"audio_bytes": 3599805,
+"audio_sha256": "f4a22bda6b920a00c52d8f20fe4c98f7357c8d09c38075704444ca776917a42c",
+"timing_bytes": 14603,
+"timing_sha256": "a979eef0ee60cc7042ccf408dd9069d1ee3c8469156556a1d90d9707a17c3a66"
+},
+{
+"id": "DS-115",
+"tag": "park-bisang-DS-115-20261219",
+"audio_bytes": 12734445,
+"audio_sha256": "56cf047d4f6c353bbae5b1f044e7b3308551728b8525534ad49691fcced2fc8b",
+"timing_bytes": 49301,
+"timing_sha256": "27090aa28607e05f27f6b2ab078ecae79f0edd3237aad6149a589e7c1fd88bc1"
+},
+{
+"id": "DS-116",
+"tag": "park-bisang-DS-116-20261219",
+"audio_bytes": 8811597,
+"audio_sha256": "beb0793969e114e929452e375d831b9b84fad39714c571869721655ca2cd3ac9",
+"timing_bytes": 34202,
+"timing_sha256": "8d9087f39e8e047f0360383ff6bc120c19e11985e6c523ff1527d90492409144"
+},
+{
+"id": "DS-117",
+"tag": "park-bisang-DS-117-20261219",
+"audio_bytes": 19160877,
+"audio_sha256": "7b972a98ba6684c1a1633376b1c13e82f2ef71216d8363ec0c8f1cc69ff0cf6e",
+"timing_bytes": 71837,
+"timing_sha256": "914f8b05c4f9d31c7ebe07fa39c384c813eefd92a2859040aaffc8fd71f2e0e7"
+},
+{
+"id": "DS-118",
+"tag": "park-bisang-DS-118-20261219",
+"audio_bytes": 10978797,
+"audio_sha256": "9719417bb05148aa1f9b9964954757d15fb72620b99d5a8b60058301c75845a6",
+"timing_bytes": 39440,
+"timing_sha256": "5695fc16f7a30647e641c6ea0628369643e1dae068a2577dd46d0924574537bd"
+},
+{
+"id": "DS-119",
+"tag": "park-bisang-DS-119-20261219",
+"audio_bytes": 10750701,
+"audio_sha256": "7f1bfdcac1b8587ab52a13f025981d6cb3e94e96bf2df8e190b19a77405f0c07",
+"timing_bytes": 40865,
+"timing_sha256": "edcb8c3d39564800b60d752f4639042992ea882cc6fc0bb8bc3dd30eca93eb0c"
+},
+{
+"id": "DS-120",
+"tag": "park-bisang-DS-120-20261219",
+"audio_bytes": 9716493,
+"audio_sha256": "76b6a9ccd8ea76312768c33f8cd5501d37404f3c9abf07083babc4be17999fa7",
+"timing_bytes": 35677,
+"timing_sha256": "e9140ddd090a77bcf0aa07b7da8ceac1db6626fabc13324c5481a7c07e355a39"
+},
+{
+"id": "DS-121",
+"tag": "park-bisang-DS-121-20261219",
+"audio_bytes": 8220045,
+"audio_sha256": "91caea8405179d3b55572611c5c7f9c25823aca6a69fb88988d06eb9055d137f",
+"timing_bytes": 31942,
+"timing_sha256": "031d12407a218fb7d0af51bd825d186dd9d592ebea8456ee5a1df2b384bcc895"
+},
+{
+"id": "DS-122",
+"tag": "park-bisang-DS-122-20261219",
+"audio_bytes": 3758637,
+"audio_sha256": "326d3c50644dc6d64f0c32cfd4ed37423e78e70a3b157c634c1c9eb3b96f4a3b",
+"timing_bytes": 15118,
+"timing_sha256": "2383528c2775c352192c6cac42dae4d7218f45977081b33191955e4fe9a03405"
+},
+{
+"id": "DS-123",
+"tag": "park-bisang-DS-123-20261219",
+"audio_bytes": 8257197,
+"audio_sha256": "1cc264e10f2542c404024c6aced50576ed968a36a089e6126ae918b25fa6cae9",
+"timing_bytes": 31379,
+"timing_sha256": "766a9b8b88f36f6b1f495e0ada51c85f8a541ac9d2204da2e0f85d5c78b65f97"
+},
+{
+"id": "DS-124",
+"tag": "park-bisang-DS-124-20261219",
+"audio_bytes": 8824125,
+"audio_sha256": "f34bcd6b577e0cad01b833061167b63968c209ce5595e04f9cf3d7e75412f72b",
+"timing_bytes": 33277,
+"timing_sha256": "d1ede37df6db17f8b8bf60fccd5bce4ff286ddb419b6a7067130a75c2cc327bc"
+},
+{
+"id": "DS-125",
+"tag": "park-bisang-DS-125-20261219",
+"audio_bytes": 15570525,
+"audio_sha256": "815fb6d4ea0f13b378ae1380d206433f01e48d74d5951600822e49c0cf118edd",
+"timing_bytes": 57177,
+"timing_sha256": "6f9b7d130eec7b938d2837aef5a09ac2d2b6dd1b256fc2c3cab33bab5fb11cdf"
+},
+{
+"id": "DS-126",
+"tag": "park-bisang-DS-126-20261219",
+"audio_bytes": 10388397,
+"audio_sha256": "59b1bfc0eef51933864aa1521c075accf4fbfb13dbef565aca9cf1966fb104f3",
+"timing_bytes": 37905,
+"timing_sha256": "83265b4a960f24d8f4bb0b992dea9e115098be4194307d94d0191dcf403066ee"
+},
+{
+"id": "DS-127",
+"tag": "park-bisang-DS-127-20261219",
+"audio_bytes": 9763005,
+"audio_sha256": "11c46f1f38a653744d58338a2314c6797f7ef4ec4146794ca84dbcc006922536",
+"timing_bytes": 36505,
+"timing_sha256": "52578f131865d4089c9d50150527e5d9abe9ab804b3702d7f4c661335f45a49d"
+},
+{
+"id": "DS-128",
+"tag": "park-bisang-DS-128-20261219",
+"audio_bytes": 4510749,
+"audio_sha256": "ca099b75e2b6a1f8bac5056c5a7b22321bf1ecf0cbd1b77d3d38574e915cd3e6",
+"timing_bytes": 18568,
+"timing_sha256": "7f1da44923b89e0c9a69a833cd7ce79713b70c417c5572ce161d0b604b5d6afd"
+},
+{
+"id": "DS-129",
+"tag": "park-bisang-DS-129-20261219",
+"audio_bytes": 9564429,
+"audio_sha256": "cb6389288161f04690f16adf4b376c91c0ade9abc94262e8687812178ff2108a",
+"timing_bytes": 38257,
+"timing_sha256": "10a57a0bcc911e92eaa3e0b4a28f26212cc3b8941abf52a0dcb17eff971dc216"
+},
+{
+"id": "DS-130",
+"tag": "park-bisang-DS-130-20261219",
+"audio_bytes": 17053725,
+"audio_sha256": "6c7e334e9a26ecdfde4aa1e0e6bf48c158012eea35fd9c16fe0b947e82e62049",
+"timing_bytes": 63536,
+"timing_sha256": "0a7b12793cb718f879246cf3662576d0a283524bb4d261e9ebb22a3d56adb6da"
+},
+{
+"id": "DS-131",
+"tag": "park-bisang-DS-131-20261219",
+"audio_bytes": 8520861,
+"audio_sha256": "38d3017ccf18ad7d6845e293d4d2021eec71d6aad5a16555c8a090f778001fab",
+"timing_bytes": 33355,
+"timing_sha256": "6dc17d056064d78e1ca1e673f6d0757ae63143fbef51358991fc7d3287c62bd2"
+},
+{
+"id": "DS-132",
+"tag": "park-bisang-DS-132-20261219",
+"audio_bytes": 8317677,
+"audio_sha256": "a93ad70aa5cc918ced4b8264a0e3c74b9255fe22bdda50cad926f9d5adaf890e",
+"timing_bytes": 32899,
+"timing_sha256": "92dea2bbb350190bce257a804f0c52efff971a884644b1178daf05e04bfe1497"
+},
+{
+"id": "DS-133",
+"tag": "park-bisang-DS-133-20261219",
+"audio_bytes": 13387629,
+"audio_sha256": "b84a03b6c16b4e7e25460d1bef536a43f66444314d73f791996fc0e9feb11783",
+"timing_bytes": 51588,
+"timing_sha256": "00cde8199d5aa37836bc2b288f1ef17527f116899355d1101f168e8819a01342"
+},
+{
+"id": "DS-134",
+"tag": "park-bisang-DS-134-20261219",
+"audio_bytes": 9341373,
+"audio_sha256": "ae70e666edc29faea399b9d763a4dc4ffb373012fcb887ca59a6de855d7ed0fa",
+"timing_bytes": 36858,
+"timing_sha256": "82da49659c99151120a50c84f84f82ea35c86d7987009f24df1bf15be6a6f496"
+},
+{
+"id": "DS-135",
+"tag": "park-bisang-DS-135-20261219",
+"audio_bytes": 9604893,
+"audio_sha256": "749d40b48972e22eac2b8dad1e680b8cbc2e3fcb1c6d833554f3426b7d100ab7",
+"timing_bytes": 37360,
+"timing_sha256": "38c6aae2dbaea97f2fa9271fea82429961b004d341033bf22bb5d698e886bcf8"
+},
+{
+"id": "DS-136",
+"tag": "park-bisang-DS-136-20261219",
+"audio_bytes": 14715165,
+"audio_sha256": "6d07d7e547e82b6ebadaa41f47475e987f13cd78e2f8631d4c4b88718251710d",
+"timing_bytes": 54373,
+"timing_sha256": "bc418b08e16a6fa76c2cef60e7eba4ce45471394625b537281228435c8669acc"
+},
+{
+"id": "DS-137",
+"tag": "park-bisang-DS-137-20261219",
+"audio_bytes": 14515581,
+"audio_sha256": "c51b468b1c584f6f45d55de276f54ad7bc96d3f33b887bed75cc3aff06d7a0aa",
+"timing_bytes": 53201,
+"timing_sha256": "c5495971ba874aeaf6324a877bc24f29b0763a3270efadd6c3f439129307c34c"
+},
+{
+"id": "DS-138",
+"tag": "park-bisang-DS-138-20261219",
+"audio_bytes": 10820685,
+"audio_sha256": "1e7d1c413152f951d8f79194bad3add553b60e81f87c27aee882792ac58c8a78",
+"timing_bytes": 40098,
+"timing_sha256": "d232d55f4a581bcb4c7c9a8ae1f39ca81bb0aa2e7b7c2edebb477b6ed94aa9cf"
+},
+{
+"id": "DS-139",
+"tag": "park-bisang-DS-139-20261219",
+"audio_bytes": 8350509,
+"audio_sha256": "635eca0645ded16273f550f9ac3338e7bf1b5b73920e69292cdd18153e2c68bd",
+"timing_bytes": 31447,
+"timing_sha256": "c2b00588d269203f5035cd8ecd9f33a2a69b4657f1e9c229699d25cb05bc41bb"
+},
+{
+"id": "DS-140",
+"tag": "park-bisang-DS-140-20261219",
+"audio_bytes": 6838365,
+"audio_sha256": "1a546b274f3ef8e77b42b2668a080dd5a4cd40400322ae811c829ff65ca91be6",
+"timing_bytes": 23963,
+"timing_sha256": "b958cf54a82adddd5b60b2b7103c8549c23ed3f2d1ff3465a7cf3cfd849fa312"
+},
+{
+"id": "DS-141",
+"tag": "park-bisang-DS-141-20261219",
+"audio_bytes": 8466429,
+"audio_sha256": "aaf779d0c36bb6fb4f2a874fdd918b120a699b29d50450332ba3ef203f7eadfd",
+"timing_bytes": 31314,
+"timing_sha256": "5d45f8d10b244230f1c6057a1d0e1a78b06e3a03e6d04242b7cf31d91d37b2bc"
+},
+{
+"id": "DS-142",
+"tag": "park-bisang-DS-142-20261219",
+"audio_bytes": 8645421,
+"audio_sha256": "77c75a9e2b93a46cbe2061cf2b82153c031999a67400cd2f34d880ee97d68c95",
+"timing_bytes": 32136,
+"timing_sha256": "260f9863acc63c4d4df751dad0be7122bb28898f244c32519947477b0497e303"
+},
+{
+"id": "DS-143",
+"tag": "park-bisang-DS-143-20261219",
+"audio_bytes": 12850365,
+"audio_sha256": "c3d35516701802c245db215d8ae041dc4a4e6c58b3f12d2e0f1bea1e78db953d",
+"timing_bytes": 46160,
+"timing_sha256": "fdc8e023010c7c0500bd78687d694fc1ea6323eadf165c02b1f072f7ebf65a2b"
+},
+{
+"id": "DS-144",
+"tag": "park-bisang-DS-144-20261219",
+"audio_bytes": 8730525,
+"audio_sha256": "e311c07eb4be2dc317d8534aca3e75adb1fad86a334b87271ac009271aa94bee",
+"timing_bytes": 32578,
+"timing_sha256": "5faa7cef4425ab472b545ce3d7bad3f7ce9996b291eaffc1ac32443d81b08d8a"
+},
+{
+"id": "DS-145",
+"tag": "park-bisang-DS-145-20261219",
+"audio_bytes": 7817565,
+"audio_sha256": "b6a3abedc7350aa7b8289cb828c73248e55eeca62545df9affdce3532d5c4ce1",
+"timing_bytes": 30622,
+"timing_sha256": "4d712c0da0d0f13ac580894f61076befeffc701ad672daa619dcdfea110695c6"
+},
+{
+"id": "DS-146",
+"tag": "park-bisang-DS-146-20261219",
+"audio_bytes": 10803837,
+"audio_sha256": "8c0b98dae722f61e255b180a9170cb73975a6111e4b78cb3a21896076355707a",
+"timing_bytes": 38469,
+"timing_sha256": "729db0c0f69105ec194dd14303738210f9d6c14d5725d39923d088a8a451fc33"
+},
+{
+"id": "KH-001",
+"tag": "park-bisang-KH-001-20261219",
+"audio_bytes": 17420061,
+"audio_sha256": "72aa787a36ff9e93a611fc56781257301821d516901956dd27023c4d5c3170f7",
+"timing_bytes": 65356,
+"timing_sha256": "296679735696cda92eac566f7df42a5eebc9c8a8bf4bbfacea5728361d7cb9b1"
+},
+{
+"id": "KH-002",
+"tag": "park-bisang-KH-002-20261219",
+"audio_bytes": 18060285,
+"audio_sha256": "6c76b4d96411fea0e75a87240c3e5bcccaa721095ee37f3f9b520e0d5141eb88",
+"timing_bytes": 65875,
+"timing_sha256": "2eb24c1aac854c14b0037c30d5d2a878cef25df6841f150e0edf46583f02f723"
+},
+{
+"id": "KH-003",
+"tag": "park-bisang-KH-003-20261219",
+"audio_bytes": 14376909,
+"audio_sha256": "9f13c37c98f61fc6b91586b4d67758418944522012a2c1df5ec0b346f5781581",
+"timing_bytes": 54470,
+"timing_sha256": "a246093bd8b43d9907b56521ab7f399fa82ac69a41bd83c61bef9191632a363c"
+},
+{
+"id": "KH-004",
+"tag": "park-bisang-KH-004-20261219",
+"audio_bytes": 16406013,
+"audio_sha256": "a7d57ff16d145edaf5a1ff01c7fb2d5d4e5ec532b492a12f09dbe90ae3372d3b",
+"timing_bytes": 60922,
+"timing_sha256": "02bcfe17dc765c629a9e826e2c36de93c8c2351a08051013ef774b01a7437225"
+},
+{
+"id": "KH-005",
+"tag": "park-bisang-KH-005-20261219",
+"audio_bytes": 12802989,
+"audio_sha256": "024504a8afde809105b6ade7d109296dfe5ce6ab7193b45e1736f966f5b80f11",
+"timing_bytes": 48431,
+"timing_sha256": "909b9d312e7baa166b315553d07d984931e896f2fd5d3c363d99f3b432a230bb"
+},
+{
+"id": "KH-006",
+"tag": "park-bisang-KH-006-20261219",
+"audio_bytes": 14435661,
+"audio_sha256": "fcc622a9364c53bc125e4c75dada75886e42c44ceca1797417040a7cbe3a8582",
+"timing_bytes": 56280,
+"timing_sha256": "8f2394cec49d6b2ad3985abb745b60b7e01176231296d9ca04843d7a401d117d"
+},
+{
+"id": "KH-007",
+"tag": "park-bisang-KH-007-20261219",
+"audio_bytes": 15687165,
+"audio_sha256": "9299a412ce7927d5037097831a57ac25f02db73b5ae18dc37f2e2fb16523ba7b",
+"timing_bytes": 59244,
+"timing_sha256": "abb443b8a128430a78f70a3c72f9d7ffac5dbde1c2439c9b7e8f780dd8c28836"
+},
+{
+"id": "KH-008",
+"tag": "park-bisang-KH-008-20261219",
+"audio_bytes": 15668589,
+"audio_sha256": "e51b915ea2548c49e0028ca7effeac4b9404dd4dae83979f0c5d1012f4c956a7",
+"timing_bytes": 58961,
+"timing_sha256": "44a2ea68746ee30af6c448005d6b5f6ccaf68f4d6a0715571e629634c3db8147"
+},
+{
+"id": "KH-009",
+"tag": "park-bisang-KH-009-20261219",
+"audio_bytes": 22746189,
+"audio_sha256": "76a305e2e81ca70b6f84efec3af21df32b6191aee9978568076d0df84a1e8f2d",
+"timing_bytes": 83845,
+"timing_sha256": "e19299233de9d8b0333a0374a668223cc06131b414bf167167d3fc67a81222cd"
+},
+{
+"id": "KH-010",
+"tag": "park-bisang-KH-010-20261219",
+"audio_bytes": 16320765,
+"audio_sha256": "ebd66ace7cb5eef8446104eabf11e5467bc145b242c624ea681a3302ad845abf",
+"timing_bytes": 61220,
+"timing_sha256": "a61261e249157dc0e5bbc1b02ba41a6a55ddcf6bb2e61aa78363d31d9784fe3d"
+},
+{
+"id": "KH-011",
+"tag": "park-bisang-KH-011-20261219",
+"audio_bytes": 11709453,
+"audio_sha256": "b7ee74aacc583ad71131f92da6a31b99be93f4e2c2f4edd07f61ad272c74a5a7",
+"timing_bytes": 44346,
+"timing_sha256": "e1c0ab70ef5862d00f0829b2d7963edcd8dcc9113b0cdfcde9b7fd29b10fe87f"
+},
+{
+"id": "KH-012",
+"tag": "park-bisang-KH-012-20261219",
+"audio_bytes": 17960205,
+"audio_sha256": "e3e2714d49385dc3adb1fdd8df3b1cfe7401689785785bb3fdb861ab5c44886b",
+"timing_bytes": 68269,
+"timing_sha256": "b0d9b35a1f1b9324cfd284164653b60dbbeb7b435df50f5da74a600ca75af716"
+},
+{
+"id": "KH-013",
+"tag": "park-bisang-KH-013-20261219",
+"audio_bytes": 17890653,
+"audio_sha256": "d0ed0a4a965a77fa7f9606a1997e83d18cc2d5351b93b6d1784a732b1147ab04",
+"timing_bytes": 66472,
+"timing_sha256": "3cf158f786b9f1bbea4dd8dcc63f764acf36f4437f3c30b6a209af49e061aa75"
+},
+{
+"id": "KH-014",
+"tag": "park-bisang-KH-014-20261219",
+"audio_bytes": 13363005,
+"audio_sha256": "6cbb664ab165289308a97346d4460a431cc175ebb908cbe94099f23ca9e90e8c",
+"timing_bytes": 51356,
+"timing_sha256": "0509604216045749657ab3f59ef95bc31e1cdf37439ac4cee49c33aa474b7af7"
+},
+{
+"id": "KH-015",
+"tag": "park-bisang-KH-015-20261219",
+"audio_bytes": 18673869,
+"audio_sha256": "90377e19e9d73ad174bbc2efdefb8b7d14a7ea864f4bca939d972410c3120004",
+"timing_bytes": 69196,
+"timing_sha256": "8e03373e7eec5e988f654cdc8ccff46cd554eb22a520fe454e801df6e7e1592a"
+},
+{
+"id": "KH-016",
+"tag": "park-bisang-KH-016-20261219",
+"audio_bytes": 13676781,
+"audio_sha256": "bc9bbdf0b8f63830fdef53eebb5d32305046229360809c2fea49053da9d10e9d",
+"timing_bytes": 52432,
+"timing_sha256": "cb8aaf8b3087303fd35bdbab33395f477b68545993e7ee5f88bc24ce21d7afa5"
+},
+{
+"id": "KH-017",
+"tag": "park-bisang-KH-017-20261219",
+"audio_bytes": 16124925,
+"audio_sha256": "ca42aee352539174d662129f125b0810bdb2db7f919895655d33ccda447d14f5",
+"timing_bytes": 60989,
+"timing_sha256": "21565202645881adb8286513de614f838548e678ddccd59a6ceb75cd19f56ea3"
+},
+{
+"id": "KH-018",
+"tag": "park-bisang-KH-018-20261219",
+"audio_bytes": 15761325,
+"audio_sha256": "562d43b733dc5c24ce7ec627b7b1d33c62436d7487dd74a0d9b3fd67d37f8772",
+"timing_bytes": 56727,
+"timing_sha256": "61bc6dc97fa6081da8fc3ef55c25c2c2e01819908878cd7b22e7471762bf3315"
+},
+{
+"id": "KH-019",
+"tag": "park-bisang-KH-019-20261219",
+"audio_bytes": 14428461,
+"audio_sha256": "708f0a94c406ee3ce7f325c50ff9a8068b09fd85d1583d29fa8d94676e7d06d3",
+"timing_bytes": 52237,
+"timing_sha256": "196f035be3fa7d6e3633e96ccf073a5ddc52f48b28d3a8226942fd39195b32e8"
+},
+{
+"id": "KH-020",
+"tag": "park-bisang-KH-020-20261219",
+"audio_bytes": 11200845,
+"audio_sha256": "950da4c7112c4a2b71390d44d664d2959d6e549a34302c618cb3cc2dd9b5325f",
+"timing_bytes": 42109,
+"timing_sha256": "7e1916aeabaa3cc9e68e5286f7a6d769e49b026c95a9c49794d99913d48249a3"
+},
+{
+"id": "KH-021",
+"tag": "park-bisang-KH-021-20261219",
+"audio_bytes": 23016189,
+"audio_sha256": "5495eaaecab87f6e04816dff6992fb6cf9489a0134acd0dfd2f891a98b2afa70",
+"timing_bytes": 86162,
+"timing_sha256": "b8bb8dca8bd4dcef958c4d0d074b16f545d06081007de041c196721dff8516d1"
+},
+{
+"id": "KH-022",
+"tag": "park-bisang-KH-022-20261219",
+"audio_bytes": 13271565,
+"audio_sha256": "e4bb97fd22f7d058ff5b30d8931cc6c6718e45a69b5bb19d9da3766f7ec61932",
+"timing_bytes": 51390,
+"timing_sha256": "40cdc8ae00d69b12b54f4e46acfda4efaea17fdd26dcb31ca4024ffcb1adb077"
+},
+{
+"id": "KH-023",
+"tag": "park-bisang-KH-023-20261219",
+"audio_bytes": 11497917,
+"audio_sha256": "8b68126bf52bfa02b1bea23eb98ad686c1619557ba1adeff2242ba48ce7fefb9",
+"timing_bytes": 42678,
+"timing_sha256": "6b22478576c3a16302dac38749ec52a1366d160168dc5c063caa1b46965c6af0"
+},
+{
+"id": "KH-024",
+"tag": "park-bisang-KH-024-20261219",
+"audio_bytes": 11656605,
+"audio_sha256": "0503fe3f4136ab6ed23d26442e6373c30a7c17447cc3fe85c5e64f7dc6054802",
+"timing_bytes": 44728,
+"timing_sha256": "ac0c493b0671663ec1e990b1e5b12905c097f11e20a1792d2b186f8dca79bb06"
+},
+{
+"id": "KH-025",
+"tag": "park-bisang-KH-025-20261219",
+"audio_bytes": 12749421,
+"audio_sha256": "5725b92590bdc9ce4f2bd087a347c87a6bcb9633a992e16129db99b9d497f0ed",
+"timing_bytes": 48792,
+"timing_sha256": "debb0dbbfab8a91581ed468501a8296d3ae96f1b293199bf918a8717477c50b4"
+},
+{
+"id": "KH-026",
+"tag": "park-bisang-KH-026-20261219",
+"audio_bytes": 24011661,
+"audio_sha256": "43bd734fac01992fcb2034623276c879115bc429ff70e37445dbd7a366bc8ce3",
+"timing_bytes": 91061,
+"timing_sha256": "34600d746585bb53e74e81fe4804abc9ceaa8adc3ea330e5071bd22816ccb293"
+},
+{
+"id": "KH-027",
+"tag": "park-bisang-KH-027-20261219",
+"audio_bytes": 18621597,
+"audio_sha256": "1c728165ee2e893b475bf7b8cab9b530997c58e1b024f7ddb27ee9672bf17407",
+"timing_bytes": 69595,
+"timing_sha256": "2b614afc5844be65287cc54af096c2c39a329cf6c0ed591f6edeca28f0966290"
+},
+{
+"id": "KH-028",
+"tag": "park-bisang-KH-028-20261219",
+"audio_bytes": 12262845,
+"audio_sha256": "76b7ff55b91efdf777db221bf43d3dfce5e7f5e775dc82525430ce7efca65f79",
+"timing_bytes": 46169,
+"timing_sha256": "254936a8e9715227f1891083f05f24c233d378f843096392229030cb5d2b8c78"
+},
+{
+"id": "KH-029",
+"tag": "park-bisang-KH-029-20261219",
+"audio_bytes": 22150605,
+"audio_sha256": "da6810ace79bece58fe3f8f83f7a000208e7774a048a24858dabe988a6541127",
+"timing_bytes": 84729,
+"timing_sha256": "d6c84ef333ae97862b646f13402c5dd65f6570a8bc16bc8858dc589717b51717"
+},
+{
+"id": "KH-030",
+"tag": "park-bisang-KH-030-20261219",
+"audio_bytes": 22634733,
+"audio_sha256": "cf8d4d027fe50c1c02398140a4f5cf8011a5a44b8ddb35b23a68884a44a314b8",
+"timing_bytes": 82158,
+"timing_sha256": "e9e87774127a638d20967954b6f6a22899d6a102f038782dbcc6cf454b2364dd"
+},
+{
+"id": "KH-031",
+"tag": "park-bisang-KH-031-20261219",
+"audio_bytes": 9061005,
+"audio_sha256": "a4a3308b216682e6fc56aa8b68a0e6d386634ddf48192f059088950a600915b5",
+"timing_bytes": 35148,
+"timing_sha256": "4a4d73e6d6f15f5e0b18c6be10693545530c2065e5d04afadac9c93f83c47fd4"
+},
+{
+"id": "KH-032",
+"tag": "park-bisang-KH-032-20261219",
+"audio_bytes": 13518957,
+"audio_sha256": "e9b4862d15054cfa5e17153c127fba77e35d8c2c51e9fd7d7b668f2588c7d574",
+"timing_bytes": 49147,
+"timing_sha256": "99589bb8257c5c1391fde8c5266591b7fa28fb30ac6228c7624edbad9b603ac7"
+},
+{
+"id": "KH-033",
+"tag": "park-bisang-KH-033-20261219",
+"audio_bytes": 13256445,
+"audio_sha256": "626bb9f2b572062feb066c4f6452d750efbb396e2f71cdfd0df86694114fa011",
+"timing_bytes": 49270,
+"timing_sha256": "f2f97be1ad8813d5b3b8939d9564138c59bde268aa6a6133106d3c2f7f4fdb88"
+},
+{
+"id": "KH-034",
+"tag": "park-bisang-KH-034-20261219",
+"audio_bytes": 11052525,
+"audio_sha256": "4c1c5b3cdee25052b315714cb6cfc65986b837fba29d06babe025e4c4018f92e",
+"timing_bytes": 42856,
+"timing_sha256": "8510bc2c20b821385a3b8c096a68172ba0ef83d45eb6cf27794b7303a4c08452"
+},
+{
+"id": "KH-035",
+"tag": "park-bisang-KH-035-20261219",
+"audio_bytes": 17996061,
+"audio_sha256": "13fcb22404ab3a8174bc02398ba96134296b2e0e80ed780471435238c9e76b79",
+"timing_bytes": 66130,
+"timing_sha256": "42e9ff6235591dc34350908c30abc7c54aa6b48ba625ddb789d749adcd6759da"
+},
+{
+"id": "KH-036",
+"tag": "park-bisang-KH-036-20261219",
+"audio_bytes": 6588381,
+"audio_sha256": "bf5f8235dbde81f86f78f3fde08cda76f675c88cf446b2ab134eddc555c8bca8",
+"timing_bytes": 25297,
+"timing_sha256": "baeb60e307f1921df9aafe79e24281fd3f9db52c9d99e2cb348ecb962f51243e"
+},
+{
+"id": "YB-001",
+"tag": "park-bisang-YB-001-20261219",
+"audio_bytes": 6310605,
+"audio_sha256": "05eedf3da1f73b224c2c4acc8d84d39b9d396426968e5b423c8246ee78cf1613",
+"timing_bytes": 25476,
+"timing_sha256": "79f447a32f628f698b19c97a41b7bea91485c2cfaad9ca2f4847b5157942cd6d"
+},
+{
+"id": "YB-002",
+"tag": "park-bisang-YB-002-20261219",
+"audio_bytes": 8822829,
+"audio_sha256": "803b03b8fb61f237b1fc992a16dfdf6ef0a17fe6c19271a23bd95c793d6a5d7d",
+"timing_bytes": 34478,
+"timing_sha256": "b8ed5b09862664ac4064d022a2c40d9f9d07b6b746d982754610be31e06e7941"
+},
+{
+"id": "YB-003",
+"tag": "park-bisang-YB-003-20261219",
+"audio_bytes": 16129245,
+"audio_sha256": "08738dfebcf485079500550cf3eed79cb5f4c7d3d0223122114c6e1fea6d7ba7",
+"timing_bytes": 60337,
+"timing_sha256": "3b87d8659991ae99f932c2ab00038f6134f5b1bfd353819e8f68d060ce708f13"
+},
+{
+"id": "YB-004",
+"tag": "park-bisang-YB-004-20261219",
+"audio_bytes": 17238045,
+"audio_sha256": "9a22a2fbc69c14052caafe16eebfd95e5031353f546dd7bbb30b70f2bdb3ceeb",
+"timing_bytes": 64871,
+"timing_sha256": "b792a3cfe3de81781cfe7b2bf05d36e619c3a37a6c0a4ba97e067b0607a96e21"
+},
+{
+"id": "YB-005",
+"tag": "park-bisang-YB-005-20261219",
+"audio_bytes": 14299437,
+"audio_sha256": "181eef54d3dcb88d7baf6bfbdb57bcb113be0f488448d5ff87e25a1d00190d71",
+"timing_bytes": 55313,
+"timing_sha256": "c6f7bdc3033b6255084f61e162147b9ed49cba536321f336dc51683d9a272ccb"
+},
+{
+"id": "YB-006",
+"tag": "park-bisang-YB-006-20261219",
+"audio_bytes": 3136413,
+"audio_sha256": "ef2ff77c669b1125646c56eb8e131975c35f74be18c48c93c8d1b20828ea2d99",
+"timing_bytes": 12659,
+"timing_sha256": "e7f4ff9b9ba2b3ea8fd5f013044563c425d6418e87218d1a05e0dbc813d02dee"
+},
+{
+"id": "YB-007",
+"tag": "park-bisang-YB-007-20261219",
+"audio_bytes": 15268269,
+"audio_sha256": "21a4546c26840c3ab1538b17129847f15d79ab4c214505a9d0d1c2cc76734283",
+"timing_bytes": 57507,
+"timing_sha256": "c68142504b4dacb0d40f0fd4f423b7a7e3c11e67736c166e94eefe4e4e846e65"
+},
+{
+"id": "YB-008",
+"tag": "park-bisang-YB-008-20261219",
+"audio_bytes": 9298029,
+"audio_sha256": "302a324e6abc78474dd8235d144969447d46f64927e7ba67d3e9440fab7987f7",
+"timing_bytes": 36247,
+"timing_sha256": "a9fa2f24b8b077d9c6df72227bf636062bda3dcb65cdbc0127adcbdddf58d3e3"
+},
+{
+"id": "YB-009",
+"tag": "park-bisang-YB-009-20261219",
+"audio_bytes": 13196685,
+"audio_sha256": "5038f393acaccde03872b1f4d5e0f8835b69353b80731166ab694946ce25da63",
+"timing_bytes": 50008,
+"timing_sha256": "5b216363c03d493865abc06426c0365fd4807f99ed8c7e46698558ec87729a83"
+},
+{
+"id": "YB-010",
+"tag": "park-bisang-YB-010-20261219",
+"audio_bytes": 6155949,
+"audio_sha256": "7bda480b2f61466eedcf102e64a1bdcf7333d519668e1867c436a54a6a6ce28b",
+"timing_bytes": 23983,
+"timing_sha256": "ebd2a1020d1bb19a76b049bdae2952e88db31691dc97a12c366b69d231baa788"
+},
+{
+"id": "YB-011",
+"tag": "park-bisang-YB-011-20261219",
+"audio_bytes": 15616029,
+"audio_sha256": "b60e93c3f18440dfb64504c98dce05009955a684ed323f27a9ff8d24eca5c9ff",
+"timing_bytes": 60131,
+"timing_sha256": "87be641abe770336599fd322ab7cd13dd59a17495f694cb712dff4eeece5d38f"
+},
+{
+"id": "YB-012",
+"tag": "park-bisang-YB-012-20261219",
+"audio_bytes": 11876205,
+"audio_sha256": "c62b25468d578faf00025cff9f85100249f0bf7df53f2cbcdd9b8701ae274d58",
+"timing_bytes": 47543,
+"timing_sha256": "e983d1f742115d5be272b42512992049d6f47056817e814a783615742cb0bd6c"
+},
+{
+"id": "YB-013",
+"tag": "park-bisang-YB-013-20261219",
+"audio_bytes": 17657229,
+"audio_sha256": "eee1280e2924be161962d24f2524fbac4ff8179f1173c53307ec55b2d9869790",
+"timing_bytes": 66859,
+"timing_sha256": "f14509f2e5145da9e80f121addbd7fbb7137d8f8dd3cff35fbab9cc5805c0c74"
+},
+{
+"id": "YB-014",
+"tag": "park-bisang-YB-014-20261219",
+"audio_bytes": 15499533,
+"audio_sha256": "f34f6b24ca34ab8787ce21952b3b6adec6b1257d9a4696ad2cb429681540e958",
+"timing_bytes": 57817,
+"timing_sha256": "1e567dd256daa0473917f11e448c8206b426d1e9de50b667a9ca9f5aa0036a38"
+},
+{
+"id": "YB-015",
+"tag": "park-bisang-YB-015-20261219",
+"audio_bytes": 15303981,
+"audio_sha256": "5e3eaf35b1316e1ad3fd55cdf4576d9de0238f0dd62d7cd8451b8e86881c4929",
+"timing_bytes": 57834,
+"timing_sha256": "3b0814975d2038ddcb5b730ac9e4046a11faadf4d632c9ebd659cc1f5f54cd03"
+},
+{
+"id": "YB-016",
+"tag": "park-bisang-YB-016-20261219",
+"audio_bytes": 6615165,
+"audio_sha256": "5939842d8056d90f243e48a1506927fa8b8463085a8735dc5df65d5c2140d269",
+"timing_bytes": 24230,
+"timing_sha256": "3cce12d92b4051e30f8d21652a7e8148655f5a5c3696c0c0b8d76eb8d69676eb"
+},
+{
+"id": "YB-017",
+"tag": "park-bisang-YB-017-20261219",
+"audio_bytes": 5690397,
+"audio_sha256": "316df71155155287e94c9f0d84f7a526260b4d2d2a034de63be57344c1f71b5b",
+"timing_bytes": 22329,
+"timing_sha256": "ce487346ad15721c692e9a584a142d41cef1a62e32470f073709ab571a40be75"
+},
+{
+"id": "YB-018",
+"tag": "park-bisang-YB-018-20261219",
+"audio_bytes": 5358045,
+"audio_sha256": "fbf07ef240b6491f94ad06f1bd9743e72069d1fa4458ca90d53afb4529a4596d",
+"timing_bytes": 21183,
+"timing_sha256": "de50298eaaaf27da17c2872f0e18395717564720dad189e1978650c31b74d3ec"
+},
+{
+"id": "YB-019",
+"tag": "park-bisang-YB-019-20261219",
+"audio_bytes": 8359725,
+"audio_sha256": "ca01169ea61cab4f09a9bbd36ea14db644c87df16a029eeefc8e8cded69f520b",
+"timing_bytes": 33483,
+"timing_sha256": "4bf9fef4b82cac84bd52a025d9cb57928a7ce0c3bea1bbdd747954aa6b92a1b8"
+},
+{
+"id": "YB-020",
+"tag": "park-bisang-YB-020-20261219",
+"audio_bytes": 8141853,
+"audio_sha256": "001057663ca573b14574798efa961f6ae25dcb33beb779da4ddd973a774ea9f8",
+"timing_bytes": 31324,
+"timing_sha256": "b9e625460da726e449ca13ac7b0572292370154cd2ad7985a50627dcaff09ee8"
+},
+{
+"id": "YB-021",
+"tag": "park-bisang-YB-021-20261219",
+"audio_bytes": 9929469,
+"audio_sha256": "201eed66e4f46e183c972cd824e31b2b648e3181feec487363283e3895ca15c4",
+"timing_bytes": 36906,
+"timing_sha256": "c763fdc3e24f161002b5c4b062ebc3ff42b64cb1157eba1743750fbcbc713d1d"
+},
+{
+"id": "YB-022",
+"tag": "park-bisang-YB-022-20261219",
+"audio_bytes": 9664365,
+"audio_sha256": "58b4d5ab76c97ed0e444fa8a8ac613ce3085a052637007b07a48ef176d1317e8",
+"timing_bytes": 35519,
+"timing_sha256": "e2ead6a2afce561c37b09c9dcbd7cbc1c3d660845d81d0ac891217c9ffea56b3"
+},
+{
+"id": "YB-023",
+"tag": "park-bisang-YB-023-20261219",
+"audio_bytes": 6272589,
+"audio_sha256": "895af6c78c4221d12e642ec463aa5fb06ece96f8d19de1c780f15ba6fdf28ad9",
+"timing_bytes": 24167,
+"timing_sha256": "73310db264ac405a96b8ff5a28a8cc8e3e72abd77caac6dbc84836c7998cbaa8"
+},
+{
+"id": "YB-024",
+"tag": "park-bisang-YB-024-20261219",
+"audio_bytes": 19487757,
+"audio_sha256": "74497776ad6f667d078c2eea22589121ed4ca946ba67836e954ac61442d7c0b3",
+"timing_bytes": 73435,
+"timing_sha256": "64ce526204a95b7a4401f60adbfd4d04532e99838dda0a7e559edf134789442f"
+},
+{
+"id": "YB-025",
+"tag": "park-bisang-YB-025-20261219",
+"audio_bytes": 6119949,
+"audio_sha256": "c3fb6082717178efe6a9cbe53b6101ecf1a511da6444d932eadd8f3b4aa46553",
+"timing_bytes": 23446,
+"timing_sha256": "624ac8941adce159f69d39c4c71195f1c5fd3f2e2387cc34e73bf41e82b52632"
+},
+{
+"id": "YB-026",
+"tag": "park-bisang-YB-026-20261219",
+"audio_bytes": 17552685,
+"audio_sha256": "0995458557dea5e982e717469233e0c892db3986c4ab245cdfafab214cf75a27",
+"timing_bytes": 66385,
+"timing_sha256": "0c0d518cd9c0539ff3a22cb4c9472cf93a6ad022dc9f1a080bca239bd9563384"
+},
+{
+"id": "YB-027",
+"tag": "park-bisang-YB-027-20261219",
+"audio_bytes": 15350205,
+"audio_sha256": "8e88af9afe3a2c012e27b79ecea37b7d27c59531539334b0b73880d824a4954b",
+"timing_bytes": 52746,
+"timing_sha256": "4cf1401826f279d470586e9e0ced2f0bb58bb73080cc67869cac6460b1a387e6"
+},
+{
+"id": "YB-028",
+"tag": "park-bisang-YB-028-20261219",
+"audio_bytes": 6140685,
+"audio_sha256": "e12a9bf2f8bc3576422e5fdf066eca0df070a5b0365052b44e315e1f784dbf46",
+"timing_bytes": 23824,
+"timing_sha256": "ae1dba274ffdcabd36e2ab2a5699c7d597e76ab8219d3a09515530f9d9dbf4be"
+}
+]
