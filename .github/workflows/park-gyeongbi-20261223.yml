@@ -271,7 +271,7 @@ jobs:
     needs: [preflight, archive]
     if: always() && needs.preflight.result == 'success' && github.run_attempt == 1 && startsWith(needs.preflight.outputs.batch, '0')
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       actions: write
     steps:
@@ -287,5 +287,11 @@ jobs:
           set -eu
           next=$(python3 -c "import json,os;b=json.load(open('park-gyeongbi/batches.json'));n=f\"{int(os.environ['BATCH'])+int(os.environ['CHAINS']):03}\";print(n if n in b else '')")
           if [ -z "$next" ]; then echo "Chain finished after batch $BATCH"; exit 0; fi
-          gh workflow run park-gyeongbi-20261223.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f batch="$next"
-          echo "Started batch $next"
+          # 한 번 실패하면 갈래가 통째로 끊긴다(2026-12-23 2묶음). 다섯 번까지 다시 시도하고, 그래도 안 되면 빨갛게 끝낸다.
+          for i in 1 2 3 4 5; do
+            if gh workflow run park-gyeongbi-20261223.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f batch="$next"; then
+              echo "Started batch $next"; exit 0
+            fi
+            echo "::warning::Starting batch $next failed (try $i)"; sleep $((i*20))
+          done
+          echo "::error::Chain broken: batch $next was not started. Push park-gyeongbi/go/$next to restart it."; exit 1
