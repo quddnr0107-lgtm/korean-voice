@@ -87,7 +87,7 @@ jobs:
     needs: preflight
     if: needs.preflight.result == 'success'
     runs-on: ubuntu-24.04
-    timeout-minutes: 140
+    timeout-minutes: ${{ fromJSON(needs.preflight.outputs.batch) >= 101 && 260 || 140 }}
     permissions:
       contents: write
       id-token: write
@@ -164,7 +164,7 @@ jobs:
       - name: Fetch this lesson's speech text into a private temp folder (OIDC, no stored secret)
         run: python3 park-gyeongbi/voice_api.py fetch "$LESSON" "$RUNNER_TEMP/speech"
       - name: Render up to seven exact sentences inside a verified network-free namespace
-        timeout-minutes: 100
+        timeout-minutes: ${{ fromJSON(needs.preflight.outputs.batch) >= 101 && 220 || 100 }}
         run: |
           set -eu
           umask 077
