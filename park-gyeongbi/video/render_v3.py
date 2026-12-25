@@ -1,6 +1,6 @@
 """Render one lecture MP4 in the 예비전력 TB-001 layout.
 usage: render.py SENT_JSON OUTDIR [--timing BP-001.json --audio BP-001.mp3] [--photos DIR]"""
-import json, os, subprocess, sys, argparse
+import json, os, re, subprocess, sys, argparse
 from PIL import Image, ImageDraw, ImageFont
 
 ap = argparse.ArgumentParser(); ap.add_argument('sb'); ap.add_argument('sent'); ap.add_argument('out')
@@ -86,10 +86,18 @@ def slide(st, active=-1, caption=''):
         cs = 34
         while d.textlength(caption, font=F('sans_r', cs)) > 1760: cs -= 1
         d.text((W // 2, 1003), caption, font=F('sans_r', cs), fill=(52, 60, 62), anchor='mt')
-    d.text((70, 222), panel['label'], font=F('sans_r', 36), fill=GREEN)
+    ptitle, plabel = panel['title'], panel['label']
+    if st.get('blank'):  # a quiz state must not show its blanked answer in the panel title or label
+        for i, b in (panel.get('blank') or {}).items():
+            ans = panel['lines'][int(i)]; pre, post = b.split('[')[0].strip(), b.split(']')[-1].strip()
+            if pre and ans.startswith(pre): ans = ans[len(pre):]
+            if post and ans.endswith(post): ans = ans[:-len(post)]
+            ans = ans.strip()
+            if len(ans) >= 2: ptitle, plabel = ptitle.replace(ans, '[ ? ]'), plabel.replace(ans, '[ ? ]')
+    d.text((70, 222), plabel, font=F('sans_r', 36), fill=GREEN)
     tsz = 78
-    while d.textlength(panel['title'], font=F('sans_b', tsz)) > 800: tsz -= 2
-    d.text((68, 290), panel['title'], font=F('sans_b', tsz), fill=INK)
+    while d.textlength(ptitle, font=F('sans_b', tsz)) > 800: tsz -= 2
+    d.text((68, 290), ptitle, font=F('sans_b', tsz), fill=INK)
     lines = panel['lines']
     size = 40
     while max(d.textlength(t, font=F('sans_b', size)) for t in lines) > 790: size -= 1
@@ -126,8 +134,9 @@ def slide(st, active=-1, caption=''):
         ql = wrap(d, st['question'], F('serif', qs), w - 20)
         while len(ql) > 4 and qs > 44:                    # 440 + 4 lines x 105 stays above the caption rule
             qs -= 2; ql = wrap(d, st['question'], F('serif', qs), w - 20)
+        alt = bool(re.search(r'(까요|나요|인가요|입니까)\s*[,，]', st['question']))  # a question that lists choices: no line may stand out
         for k, ln in enumerate(ql):
-            d.text((x0, 440 + k * 105), ln, font=F('serif', qs), fill=GREEN if k == len(ql) - 1 else INK)
+            d.text((x0, 440 + k * 105), ln, font=F('serif', qs), fill=GREEN if k == len(ql) - 1 and not alt else INK)
         return im
     items = st['items']; n = len(items)
     if not n: return im
