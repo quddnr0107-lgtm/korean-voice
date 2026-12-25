@@ -35,7 +35,7 @@ def main(lid, work, fonts):
     work = Path(work); os.umask(0o077); work.mkdir(parents=True, exist_ok=True)
     status, raw = call('GET', f'/video/{lid}.mp4', ok404=True)
     if status == 200: print(lid, 'already stored'); return
-    sb = json.loads(call('GET', f'/kit/{lid}.json')[1])
+    sb = json.loads(call('GET', f'/kit/{lid}.json')[1].decode().replace('\u2715', '\u00d7'))  # ✕ has no glyph in Noto CJK
     timing = json.loads(call('GET', f'/audio/{lid}.json')[1])
     (work / 'a.mp3').write_bytes(call('GET', f'/audio/{lid}.mp3')[1])
     sent = [t['text'] for t in timing['sentence_timing']]

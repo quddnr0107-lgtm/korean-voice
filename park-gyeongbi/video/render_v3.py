@@ -114,7 +114,7 @@ def slide(st, active=-1, caption=''):
         hs, ss = round(50 * f), round(34 * f)
         while d.textlength(head, font=F('sans_b', hs)) > w - 40: hs -= 1
         while sub and d.textlength(sub, font=F('sans_r', ss)) > w - 40: ss -= 1
-        if on: d.rounded_rectangle((x0 - 15, y, x1, y + pitch - 28 * f), radius=12, fill=HL)
+        if on: d.rounded_rectangle((x0 - 15, y, x1, y + pitch - 12 * f), radius=12, fill=HL)  # room under the second line
         d.text((x0 + 13, y + 26 * f), head, font=F('sans_b', hs), fill=GREEN if on else INK)
         if sub: d.text((x0 + 13, y + 100 * f), sub, font=F('sans_r', ss), fill=GRAY)
         if k < n - 1: d.line((x0 + 7, y + pitch - 13 * f, x1 - 23, y + pitch - 13 * f), fill=LINE, width=2)
