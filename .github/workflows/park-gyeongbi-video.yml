@@ -15,6 +15,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       matrix: ${{ steps.q.outputs.matrix }}
+      mode: ${{ steps.q.outputs.mode }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -32,14 +33,17 @@ jobs:
           assert len(added)==1, added
           assert re.fullmatch(r'park-gyeongbi/video-go/[0-9]{3}',added[0])
           want=open(added[0]).read().strip()
+          mode='render'
+          if want.startswith('check:'): mode,want='check',want[6:]
           lessons=sorted(json.load(open('park-gyeongbi/manifest.json'))['lessons'])
           ids=lessons if want=='all' else [x.strip() for x in want.split(',') if x.strip()]
           assert ids and set(ids)<=set(lessons) and len(ids)<=256, ids
-          with open(os.environ['GITHUB_OUTPUT'],'a') as f: print('matrix='+json.dumps({'lesson':ids},separators=(',',':')),file=f)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f: print('matrix='+json.dumps({'lesson':ids},separators=(',',':')),file=f); print('mode='+mode,file=f)
           print(len(ids),'lessons')
           PY
   render:
     needs: plan
+    if: needs.plan.outputs.mode == 'render'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     permissions:
@@ -65,3 +69,29 @@ jobs:
       - name: Remove temporary files
         if: always()
         run: rm -rf "$RUNNER_TEMP/v"
+  check:
+    needs: plan
+    if: needs.plan.outputs.mode == 'check'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      max-parallel: 40
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-numpy >/dev/null
+      - name: Check the voice for broken sentences (numbers only)
+        run: |
+          set -eu
+          umask 077
+          /usr/bin/python3 park-gyeongbi/video/check_audio.py "${{ matrix.lesson }}" "$RUNNER_TEMP/c"
+      - name: Remove temporary files
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/c"
