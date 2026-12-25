@@ -1,0 +1,67 @@
+name: Park Sojeong gyeongbi lecture videos (protected)
+# 경비지도사 강의 영상. 화면 구성표·사진·음성은 저장소에 없다 — 잡이 GitHub OIDC 로 yebijun 의 비공개 창구에서 받아
+# 임시 폴더에서 쓰고 지운다. MP4 는 공개 아티팩트·릴리스가 아니라 비공개 R2(yebijun-lecture-video/gyeongbi-video-v1/)로만 간다.
+# 시작: park-gyeongbi/video-go/NNN 파일 추가(내용 = 강의 번호를 쉼표로, 또는 all).
+on:
+  push:
+    branches: [production/park-gyeongbi-20261223]
+    paths: ['park-gyeongbi/video-go/**']
+permissions:
+  contents: read
+jobs:
+  plan:
+    if: github.repository == 'quddnr0107-lgtm/korean-voice' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.q.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - id: q
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -eu
+          gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$GITHUB_SHA" --jq '.files[] | select(.status=="added") | .filename' > "$RUNNER_TEMP/added.txt"
+          python3 - <<'PY'
+          import json,os,re
+          added=[l.strip() for l in open(os.environ['RUNNER_TEMP']+'/added.txt') if l.startswith('park-gyeongbi/video-go/')]
+          assert len(added)==1, added
+          assert re.fullmatch(r'park-gyeongbi/video-go/[0-9]{3}',added[0])
+          want=open(added[0]).read().strip()
+          lessons=sorted(json.load(open('park-gyeongbi/manifest.json'))['lessons'])
+          ids=lessons if want=='all' else [x.strip() for x in want.split(',') if x.strip()]
+          assert ids and set(ids)<=set(lessons) and len(ids)<=256, ids
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f: print('matrix='+json.dumps({'lesson':ids},separators=(',',':')),file=f)
+          print(len(ids),'lessons')
+          PY
+  render:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      max-parallel: 40
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk ffmpeg python3-pil >/dev/null
+          test -f /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc
+      - name: Render and store privately
+        run: |
+          set -eu
+          umask 077
+          /usr/bin/python3 park-gyeongbi/video/render_one.py "${{ matrix.lesson }}" "$RUNNER_TEMP/v" /usr/share/fonts/opentype/noto
+      - name: Remove temporary files
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/v"
