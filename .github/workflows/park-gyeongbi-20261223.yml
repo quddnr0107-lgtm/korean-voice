@@ -59,6 +59,12 @@ jobs:
           # Its archive joins them with the parts kept in earlier runs' draft releases.
           # A fix batch (201+) is {"fix": {lesson: [sentence, ...]}}: those sentences only, with other seeds.
           mode='render'
+          # A store batch (301+) is {"store": "<video run id>"}: store the patched voices that run left in its draft.
+          if isinstance(entry,dict) and 'store' in entry:
+              assert int(batch)>=301 and set(entry)=={'store'} and re.fullmatch(r'[0-9]+',str(entry['store']))
+              with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+                  print('matrix={"include":[]}',file=f); print('batch='+batch,file=f); print('lessons='+str(entry['store']),file=f); print('mode=store',file=f)
+              raise SystemExit(0)
           if isinstance(entry,dict) and 'fix' in entry:
               assert int(batch)>=201 and set(entry)=={'fix'}
               mode='fix'
@@ -98,6 +104,7 @@ jobs:
           set -eu
           tag="gyeongbi-parts-$GITHUB_RUN_ID"
           [ "${{ steps.queue.outputs.mode }}" = fix ] && tag="gyeongbi-fix-$GITHUB_RUN_ID"
+          [ "${{ steps.queue.outputs.mode }}" = store ] && exit 0
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
             gh release create "$tag" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" --title "$tag" --notes "Temporary draft. Not public." --latest=false
           test "$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true
@@ -317,6 +324,33 @@ jobs:
           python3 -c "import json,sys;d=json.load(open(sys.argv[1]));s=d['sentences'];print('fixed',sum(x['fixed'] for x in s),'of',len(s))" "$RUNNER_TEMP/park-fix/$LESSON-fix.json"
           gh release upload "$tag" "$RUNNER_TEMP"/park-fix/* --repo "$GITHUB_REPOSITORY" --clobber
           rm -rf "$RUNNER_TEMP/park-fix"
+  store:
+    needs: preflight
+    if: needs.preflight.result == 'success' && needs.preflight.outputs.mode == 'store'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Store the patched voices in private R2 (no overwrite; the old ones were moved aside first)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC: ${{ needs.preflight.outputs.lessons }}
+        run: |
+          set -eu
+          umask 077
+          tag="gyeongbi-fixaudio-$SRC"
+          test "$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true
+          mkdir -p "$RUNNER_TEMP/fa"
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/fa"
+          ids=$(ls "$RUNNER_TEMP/fa" | sed -n 's/^\(\(SE\|CG\|GH\)-[0-9]\{3\}\)\.mp3$/\1/p' | tr '\n' ' ')
+          echo "lessons: $(echo $ids | wc -w)"
+          python3 park-gyeongbi/voice_api.py upload "$ids" "$RUNNER_TEMP/fa"
+          rm -rf "$RUNNER_TEMP/fa"
   archive:
     needs: [preflight, pilot]
     if: always() && needs.preflight.result == 'success' && needs.preflight.outputs.mode == 'render'

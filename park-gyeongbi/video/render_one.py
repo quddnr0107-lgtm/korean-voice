@@ -31,6 +31,42 @@ def call(method, path, body=None, headers=None, ok404=False, tries=6):
         time.sleep(min(60, 5 * 2 ** attempt))
     raise SystemExit('window unavailable') from None
 
+def splice(lid, work, timing, fixdir):
+    """Swap re-rendered sentences (fix_sentences.py output) into the stored voice; shift the timing after each one."""
+    if not fixdir or not (fixdir / f'{lid}-fix.json').exists(): return 0
+    import numpy as np
+    meta = json.loads((fixdir / f'{lid}-fix.json').read_text())
+    if meta['lesson'] != lid or meta['plan_sha256'] != timing['plan_sha256']: raise SystemExit(f'{lid}: fix does not match the voice')
+    pcm = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-i', str(work / 'a.mp3'), '-ac', '1', '-ar', '24000', '-f', 's16le', '-'], capture_output=True, check=True).stdout
+    x = np.frombuffer(pcm, np.int16).astype(np.float32) / 32768
+    if abs(len(x) - timing['sample_count']) > 2400: raise SystemExit(f'{lid}: decoded voice length differs')
+    x = x[:timing['sample_count']]
+    if len(x) < timing['sample_count']: x = np.concatenate([x, np.zeros(timing['sample_count'] - len(x), np.float32)])
+    rows = {r['index']: r for r in meta['sentences'] if r['fixed']}
+    pieces, cursor, shift, n = [], 0, 0, 0
+    for t in timing['sentence_timing']:
+        a, b = t['start_sample'], t['end_sample']
+        pieces.append(x[cursor:a]); cursor = b
+        r = rows.get(t['index'])
+        if r:
+            w = np.frombuffer(subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-i', str(fixdir / r['file']), '-ac', '1', '-ar', '24000', '-f', 'f32le', '-'],
+                                             capture_output=True, check=True).stdout, np.float32)
+            if len(w) != r['samples']: raise SystemExit(f'{lid}: bad fix file')
+            seg = w; n += 1
+        else:
+            seg = x[a:b]
+        t['start_sample'] = a + shift; pieces.append(seg); shift += len(seg) - (b - a); t['end_sample'] = t['start_sample'] + len(seg)
+    pieces.append(x[cursor:])
+    y = np.concatenate(pieces)
+    timing['sample_count'] = len(y); timing['fixed_sentences'] = sorted(rows); timing['fix_seeds'] = {str(k): v['seed'] for k, v in rows.items()}
+    if timing['sentence_timing'][-1]['end_sample'] != len(y): raise SystemExit(f'{lid}: spliced timing does not close')
+    subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'f32le', '-ar', '24000', '-ac', '1', '-i', '-', '-map_metadata', '-1', '-c:a', 'libmp3lame',
+                    '-b:a', '48k', '-ar', '24000', '-ac', '1', '-write_xing', '1', str(work / 'a.mp3')], input=y.astype(np.float32).tobytes(), check=True, capture_output=True)
+    for k in ('sha256', 'bytes'): timing.pop(k, None)
+    timing['sha256'] = hashlib.sha256((work / 'a.mp3').read_bytes()).hexdigest(); timing['bytes'] = (work / 'a.mp3').stat().st_size
+    print(lid, 'spliced', n, 'sentences')
+    return n
+
 def main(lid, work, fonts):
     work = Path(work); os.umask(0o077); work.mkdir(parents=True, exist_ok=True)
     status, raw = call('GET', f'/video/{lid}.mp4', ok404=True)
@@ -38,6 +74,7 @@ def main(lid, work, fonts):
     sb = json.loads(call('GET', f'/kit/{lid}.json')[1].decode().replace('\u2715', '\u00d7'))  # ✕ has no glyph in Noto CJK
     timing = json.loads(call('GET', f'/audio/{lid}.json')[1])
     (work / 'a.mp3').write_bytes(call('GET', f'/audio/{lid}.mp3')[1])
+    fixed = splice(lid, work, timing, Path(os.environ['FIX_DIR']) if os.environ.get('FIX_DIR') else None)
     sent = [t['text'] for t in timing['sentence_timing']]
     for old, new in speech.RULES.get(lid, []):          # screen shows the written form, voice keeps the spoken one
         sent = [s.replace(new, old) for s in sent]
@@ -60,6 +97,9 @@ def main(lid, work, fonts):
     if abs(float(dur) - audio_s) > 2: raise SystemExit(f'{lid}: video {dur}s vs voice {audio_s:.1f}s')
     status, raw = call('PUT', f'/video/{lid}.mp4', mp4, {'Content-Type': 'application/octet-stream', 'X-Content-SHA256': hashlib.sha256(mp4).hexdigest()})
     print(lid, json.loads(raw).get('status'), len(mp4), 'bytes', dur, 's', len(sb['states']), 'states')
+    if fixed and os.environ.get('FIXED_OUT'):         # the patched voice goes on (draft release) to be stored by the voice workflow
+        dest = Path(os.environ['FIXED_OUT']); dest.mkdir(parents=True, exist_ok=True)
+        shutil.copy(work / 'a.mp3', dest / f'{lid}.mp3'); (dest / f'{lid}.json').write_text(json.dumps(timing, ensure_ascii=False, sort_keys=True) + '\n', encoding='utf-8')
     shutil.rmtree(work)
 
 if __name__ == '__main__':

@@ -13,6 +13,8 @@ jobs:
     if: github.repository == 'quddnr0107-lgtm/korean-voice' && github.event.repository.private == false
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      contents: write
     outputs:
       matrix: ${{ steps.q.outputs.matrix }}
       mode: ${{ steps.q.outputs.mode }}
@@ -41,13 +43,21 @@ jobs:
           with open(os.environ['GITHUB_OUTPUT'],'a') as f: print('matrix='+json.dumps({'lesson':ids},separators=(',',':')),file=f); print('mode='+mode,file=f)
           print(len(ids),'lessons')
           PY
+      - name: Draft (non-public) release for patched voices of this run
+        if: steps.q.outputs.mode == 'render'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          tag="gyeongbi-fixaudio-$GITHUB_RUN_ID"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" --title "$tag" --notes "Temporary draft. Not public." --latest=false
   render:
     needs: plan
     if: needs.plan.outputs.mode == 'render'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     permissions:
-      contents: read
+      contents: write
       id-token: write
     strategy:
       fail-fast: false
@@ -59,16 +69,41 @@ jobs:
           persist-credentials: false
       - name: Tools
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk ffmpeg python3-pil >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk ffmpeg python3-pil python3-numpy >/dev/null
           test -f /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc
+      - name: Re-rendered sentences for this lesson (newest fix draft), if any
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LESSON: ${{ matrix.lesson }}
+        run: |
+          set -eu
+          umask 077
+          mkdir -p "$RUNNER_TEMP/fix"
+          for t in $(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate --jq '.[] | select(.draft and (.name|test("^gyeongbi-fix-[0-9]+$"))) | .name' | sort -t- -k3 -n -r); do
+            if gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate --jq ".[] | select(.name==\"$t\") | .assets[].name" | grep -qx "$LESSON-fix.json"; then
+              gh release download "$t" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/fix" --pattern "$LESSON-fix*"
+              echo "fix files: $(ls "$RUNNER_TEMP/fix" | wc -l)"; break
+            fi
+          done
       - name: Render and store privately
+        env:
+          FIX_DIR: ${{ runner.temp }}/fix
+          FIXED_OUT: ${{ runner.temp }}/fixed
         run: |
           set -eu
           umask 077
           /usr/bin/python3 park-gyeongbi/video/render_one.py "${{ matrix.lesson }}" "$RUNNER_TEMP/v" /usr/share/fonts/opentype/noto
+      - name: Hand the patched voice to this run's draft release (not public)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          if [ -d "$RUNNER_TEMP/fixed" ] && [ -n "$(ls "$RUNNER_TEMP/fixed")" ]; then
+            gh release upload "gyeongbi-fixaudio-$GITHUB_RUN_ID" "$RUNNER_TEMP"/fixed/* --repo "$GITHUB_REPOSITORY" --clobber
+          fi
       - name: Remove temporary files
         if: always()
-        run: rm -rf "$RUNNER_TEMP/v"
+        run: rm -rf "$RUNNER_TEMP/v" "$RUNNER_TEMP/fix" "$RUNNER_TEMP/fixed"
   check:
     needs: plan
     if: needs.plan.outputs.mode == 'check'
