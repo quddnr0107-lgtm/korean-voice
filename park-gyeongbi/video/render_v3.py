@@ -78,7 +78,15 @@ def slide(st, active=-1, caption=''):
     st = json.loads(json.dumps(st, ensure_ascii=False).replace('ㆍ', '·')); caption = caption.replace('ㆍ', '·')
     im = Image.new('RGB', (W, H), 'white'); d = ImageDraw.Draw(im)
     d.text((72, 60), SB.HEADER[0], font=F('sans_b', 34), fill=GREEN)
-    d.text((288, 60), SB.HEADER[1], font=F('sans_r', 32), fill=GRAY)
+    head = SB.HEADER[1]
+    if st.get('blank'):  # the lecture title must not give away the blanked answer either
+        for i, b in (SB.PANELS[st['left']].get('blank') or {}).items():
+            ans = SB.PANELS[st['left']]['lines'][int(i)]; pre, post = b.split('[')[0].strip(), b.split(']')[-1].strip()
+            if pre and ans.startswith(pre): ans = ans[len(pre):]
+            if post and ans.endswith(post): ans = ans[:-len(post)]
+            ans = ans.strip()
+            if len(ans) >= 2: head = head.replace(ans, '[ ? ]')
+    d.text((288, 60), head, font=F('sans_r', 32), fill=GRAY)
     d.line((72, 146, 1848, 146), fill=LINE, width=2)
     panel = SB.PANELS[st['left']]
     d.line((72, 954, 1848, 954), fill=LINE, width=2)
