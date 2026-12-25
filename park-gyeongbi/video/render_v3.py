@@ -94,6 +94,8 @@ def slide(st, active=-1, caption=''):
             if post and ans.endswith(post): ans = ans[:-len(post)]
             ans = ans.strip()
             if len(ans) >= 2: ptitle, plabel = ptitle.replace(ans, '[ ? ]'), plabel.replace(ans, '[ ? ]')
+            core = re.sub(r'(이란|란|은|는|이|가)$', '', re.sub(r'["“”‘’「」\'()]', '', ans).strip())
+            if len(core) >= 2 and core == ptitle: ptitle = '[ ? ]'  # e.g. answer '"대테러조사"란' under the title 대테러조사
     d.text((70, 222), plabel, font=F('sans_r', 36), fill=GREEN)
     tsz = 78
     while d.textlength(ptitle, font=F('sans_b', tsz)) > 800: tsz -= 2
@@ -134,7 +136,8 @@ def slide(st, active=-1, caption=''):
         ql = wrap(d, st['question'], F('serif', qs), w - 20)
         while len(ql) > 4 and qs > 44:                    # 440 + 4 lines x 105 stays above the caption rule
             qs -= 2; ql = wrap(d, st['question'], F('serif', qs), w - 20)
-        alt = bool(re.search(r'(까요|나요|인가요|입니까)\s*[,，]', st['question']))  # a question that lists choices: no line may stand out
+        q = st['question']  # a question that lists choices: no line may stand out
+        alt = bool(re.search(r'(까요|나요|인가요|입니까)\s*[,，]', q)) or (q.count('?') >= 2 and bool(re.search(r'[,，/]', q.split('?', 1)[1])))
         for k, ln in enumerate(ql):
             d.text((x0, 440 + k * 105), ln, font=F('serif', qs), fill=GREEN if k == len(ql) - 1 and not alt else INK)
         return im
