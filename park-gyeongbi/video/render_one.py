@@ -31,18 +31,41 @@ def call(method, path, body=None, headers=None, ok404=False, tries=6):
         time.sleep(min(60, 5 * 2 ** attempt))
     raise SystemExit('window unavailable') from None
 
+def squeeze(seg, hop=1200, keep=9, longest=18):
+    """Shorten pauses inside one sentence: any quiet run over 0.9 s (−40 dB, 50 ms steps) keeps 0.45 s, half at each edge."""
+    import numpy as np
+    if len(seg) < hop * 12: return seg
+    rms = np.sqrt(np.convolve(seg * seg, np.ones(hop) / hop, 'valid')[::hop] + 1e-12)
+    loud = 20 * np.log10(rms) > -40
+    cuts, i, n = [], 4, len(loud) - 4
+    while i < n:
+        if loud[i]: i += 1; continue
+        j = i
+        while j < n and not loud[j]: j += 1
+        if j - i > longest: cuts.append(((i + keep // 2) * hop, (j - (keep - keep // 2)) * hop))
+        i = j
+    if not cuts: return seg
+    out, cur = [], 0
+    for a, b in cuts: out.append(seg[cur:a]); cur = b
+    out.append(seg[cur:])
+    return np.concatenate(out)
+
 def splice(lid, work, timing, fixdir):
     """Swap re-rendered sentences (fix_sentences.py output) into the stored voice; shift the timing after each one."""
-    if not fixdir or not (fixdir / f'{lid}-fix.json').exists(): return 0
+    squeeze_ix = set(json.loads((HOME / 'squeeze.json').read_text()).get(lid, [])) if (HOME / 'squeeze.json').exists() else set()
+    squeeze_ix -= set(timing.get('squeezed_sentences', []))           # never squeeze the same sentence twice
+    has_fix = bool(fixdir) and (fixdir / f'{lid}-fix.json').exists()
+    if not has_fix and not squeeze_ix: return 0
     import numpy as np
-    meta = json.loads((fixdir / f'{lid}-fix.json').read_text())
+    meta = json.loads((fixdir / f'{lid}-fix.json').read_text()) if has_fix else {'lesson': lid, 'plan_sha256': timing['plan_sha256'], 'sentences': []}
     if meta['lesson'] != lid or meta['plan_sha256'] != timing['plan_sha256']: raise SystemExit(f'{lid}: fix does not match the voice')
     pcm = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-i', str(work / 'a.mp3'), '-ac', '1', '-ar', '24000', '-f', 's16le', '-'], capture_output=True, check=True).stdout
     x = np.frombuffer(pcm, np.int16).astype(np.float32) / 32768
     if abs(len(x) - timing['sample_count']) > 2400: raise SystemExit(f'{lid}: decoded voice length differs')
     x = x[:timing['sample_count']]
     if len(x) < timing['sample_count']: x = np.concatenate([x, np.zeros(timing['sample_count'] - len(x), np.float32)])
-    rows = {r['index']: r for r in meta['sentences'] if r['fixed']}
+    rows = {r['index']: r for r in meta['sentences'] if r['fixed'] and r['index'] not in set(timing.get('fixed_sentences', []))}  # already spliced in the stored voice
+    squeezed = []
     pieces, cursor, shift, n = [], 0, 0, 0
     for t in timing['sentence_timing']:
         a, b = t['start_sample'], t['end_sample']
@@ -55,17 +78,24 @@ def splice(lid, work, timing, fixdir):
             seg = w; n += 1
         else:
             seg = x[a:b]
+            if t['index'] in squeeze_ix:
+                seg2 = squeeze(seg)
+                if len(seg2) < len(seg): seg = seg2; squeezed.append(t['index'])
         t['start_sample'] = a + shift; pieces.append(seg); shift += len(seg) - (b - a); t['end_sample'] = t['start_sample'] + len(seg)
     pieces.append(x[cursor:])
     y = np.concatenate(pieces)
-    timing['sample_count'] = len(y); timing['fixed_sentences'] = sorted(rows); timing['fix_seeds'] = {str(k): v['seed'] for k, v in rows.items()}
+    if not rows and not squeezed: return 0
+    timing['sample_count'] = len(y)
+    timing['fixed_sentences'] = sorted(set(timing.get('fixed_sentences', [])) | set(rows))
+    timing['fix_seeds'] = {**timing.get('fix_seeds', {}), **{str(k): v['seed'] for k, v in rows.items()}}
+    if squeezed: timing['squeezed_sentences'] = sorted(set(timing.get('squeezed_sentences', [])) | set(squeezed))
     if timing['sentence_timing'][-1]['end_sample'] != len(y): raise SystemExit(f'{lid}: spliced timing does not close')
     subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'f32le', '-ar', '24000', '-ac', '1', '-i', '-', '-map_metadata', '-1', '-c:a', 'libmp3lame',
                     '-b:a', '48k', '-ar', '24000', '-ac', '1', '-write_xing', '1', str(work / 'a.mp3')], input=y.astype(np.float32).tobytes(), check=True, capture_output=True)
     for k in ('sha256', 'bytes'): timing.pop(k, None)
     timing['sha256'] = hashlib.sha256((work / 'a.mp3').read_bytes()).hexdigest(); timing['bytes'] = (work / 'a.mp3').stat().st_size
-    print(lid, 'spliced', n, 'sentences')
-    return n
+    print(lid, 'spliced', n, 'sentences', 'squeezed', len(squeezed))
+    return n + len(squeezed)
 
 def main(lid, work, fonts):
     work = Path(work); os.umask(0o077); work.mkdir(parents=True, exist_ok=True)
