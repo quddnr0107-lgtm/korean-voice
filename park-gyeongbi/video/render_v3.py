@@ -72,6 +72,7 @@ def slide(st, active=-1, caption=''):
     lines = panel['lines']
     size = 40
     while max(d.textlength(t, font=F('sans_b', size)) for t in lines) > 790: size -= 1
+    while size > 24 and 448 + (len(lines) - 1) * round(size * 1.8) + size + 14 > 935: size -= 1  # keep long panels above the caption line
     pitch = round(size * 1.8); y = 448
     lines = [t.replace('ㆍ', '·') for t in lines]
     for i, ln in enumerate(lines):
