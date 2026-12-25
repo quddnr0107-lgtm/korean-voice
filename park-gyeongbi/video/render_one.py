@@ -3,7 +3,7 @@ usage: python3 render_one.py ID WORKDIR FONTDIR
 Inputs come from the private 경비지도사 window with a GitHub OIDC token (no stored secret):
 storyboard (kit/<ID>.json), photos, the finished voice (audio/<ID>.mp3|json). The MP4 goes back the same way
 into private R2 (gyeongbi-video-v1/<ID>.mp4, never overwritten). Prints counts only, never text."""
-import hashlib, json, os, shutil, subprocess, sys, time, urllib.error, urllib.request
+import hashlib, json, os, re, shutil, subprocess, sys, time, urllib.error, urllib.request
 from pathlib import Path
 HOME = Path(__file__).resolve().parent
 sys.path.insert(0, str(HOME.parent))
@@ -30,6 +30,22 @@ def call(method, path, body=None, headers=None, ok404=False, tries=6):
             pass
         time.sleep(min(60, 5 * 2 ** attempt))
     raise SystemExit('window unavailable') from None
+
+CAP_TAIL = re.compile(r'[,，]?\s*「\s*\d+(?:의\d+)?\.\s*$')
+CAP_ONLY = re.compile(r'\s*「?\s*\d+(?:의\d+)?\.\s*')
+
+def tidy_captions(sent):
+    """Captions only: a quoted item number the voice split off ('…」, 「2.') moves to the start of the next caption."""
+    out = list(sent); copy = []
+    for i in range(len(out) - 1):
+        if CAP_ONLY.fullmatch(out[i]):
+            out[i + 1] = out[i].strip() + ' ' + out[i + 1]; copy.append(i); continue
+        m = CAP_TAIL.search(out[i])
+        if m and out[i][:m.start()].strip():
+            tok = re.sub(r'^[,，]?\s*', '', m.group(0)).strip()
+            out[i] = out[i][:m.start()].rstrip(' ,，'); out[i + 1] = tok + ' ' + out[i + 1]
+    for i in reversed(copy): out[i] = out[i + 1]          # a number spoken alone shows the item it starts
+    return out
 
 def squeeze(seg, hop=1200, keep=9, longest=18):
     """Shorten pauses inside one sentence: any quiet run over 0.9 s (−40 dB, 50 ms steps) keeps 0.45 s, half at each edge."""
@@ -108,6 +124,7 @@ def main(lid, work, fonts):
     sent = [t['text'] for t in timing['sentence_timing']]
     for old, new in speech.RULES.get(lid, []):          # screen shows the written form, voice keeps the spoken one
         sent = [s.replace(new, old) for s in sent]
+    sent = tidy_captions(sent)
     if sb['id'] != lid or sb['states'][-1]['to'] != len(sent) or sb['states'][0]['from'] != 1:
         raise SystemExit(f'{lid}: storyboard does not match the voice ({len(sent)} sentences)')
     ph = work / 'photos'; ph.mkdir()

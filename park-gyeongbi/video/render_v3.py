@@ -45,13 +45,34 @@ else:  # estimate: Park Sojeong ~5.7 chars/s, 1.5 s between sentences
     total = c
 assert len(spans) == len(sent)
 
+def _pieces(d, w, font, width):
+    """A word wider than the line breaks after '·' or ',' (then by letter), so nothing runs off the screen."""
+    if d.textlength(w, font=font) <= width: return [w]
+    parts, cur = [], ''
+    for ch in w:
+        cur += ch
+        if ch in '·,': parts.append(cur); cur = ''
+    if cur: parts.append(cur)
+    out = []
+    for part in parts:
+        if d.textlength(part, font=font) <= width: out.append(part); continue
+        cur = ''
+        for ch in part:
+            if cur and d.textlength(cur + ch, font=font) > width: out.append(cur); cur = ''
+            cur += ch
+        if cur: out.append(cur)
+    return out
+
 def wrap(d, text, font, width):
     out, line = [], ''
     for w in text.split(' '):
-        t = (line + ' ' + w).strip()
-        if d.textlength(t, font=font) <= width: line = t
-        else: out.append(line); line = w
-    return out + [line]
+        ps = _pieces(d, w, font, width)
+        for k, piece in enumerate(ps):
+            glue = '' if k else ' '
+            t = (line + glue + piece) if line else piece
+            if d.textlength(t, font=font) <= width: line = t
+            else: out.append(line); line = piece
+    return [x for x in out if x] + [line]
 
 def slide(st, active=-1, caption=''):
     st = json.loads(json.dumps(st, ensure_ascii=False).replace('ㆍ', '·')); caption = caption.replace('ㆍ', '·')
@@ -103,6 +124,8 @@ def slide(st, active=-1, caption=''):
     if st.get('question'):
         qs = 62
         ql = wrap(d, st['question'], F('serif', qs), w - 20)
+        while len(ql) > 4 and qs > 44:                    # 440 + 4 lines x 105 stays above the caption rule
+            qs -= 2; ql = wrap(d, st['question'], F('serif', qs), w - 20)
         for k, ln in enumerate(ql):
             d.text((x0, 440 + k * 105), ln, font=F('serif', qs), fill=GREEN if k == len(ql) - 1 else INK)
         return im
