@@ -38,5 +38,5 @@ def main():
                 w = cer(T[i]['text'], wh[i]); c, e = sc[i]
                 if min(c, w[0]) > .08 or min(e, w[1]) >= 1 or max(e, w[1]) <= -2: bad.append([i, round((b - a) / 24000, 1), len(T[i]['text'].replace(' ', '')), round(c, 2), e, round(w[0], 2), w[1]])
             print('HEARD', lid, json.dumps([len(rows), len(doubt), bad], separators=(',', ':')), flush=True)
-            if os.environ.get('REPORT'): window.put(f'bisang-audio-v5/{lid}.json', json.dumps({'lesson': lid, 'base': base, 'bad': bad, 'heard': {i: [sv[i], wh[i]] for i, *_ in bad}}, ensure_ascii=False).encode())
+            if os.environ.get('REPORT'): window.put(f"bisang-audio-{'v5' if 'src' in pre else 'v4'}/{lid}.json", json.dumps({'lesson': lid, 'base': base, 'bad': bad, 'heard': {i: [sv[i], wh[i]] for i, *_ in bad}}, ensure_ascii=False).encode())
 if __name__ == '__main__': main()

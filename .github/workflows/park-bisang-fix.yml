@@ -262,7 +262,7 @@ jobs:
           mkdir "$RUNNER_TEMP/m" && cd "$RUNNER_TEMP/m" && B=https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models
           for n in sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17:sv sherpa-onnx-whisper-turbo:wh; do curl -sSfL --retry 5 -o m.tar.bz2 $B/${n%%:*}.tar.bz2; tar xjf m.tar.bz2; mv ${n%%:*} ${n##*:}; rm m.tar.bz2; done
       - name: Listen and compare (numbers only in the log)
-        env: { REPORT: "${{ needs.plan.outputs.av == 'src' && '1' || '' }}" }
+        env: { REPORT: "${{ needs.plan.outputs.mode == 'asr' && '1' || '' }}" }
         run: |
           umask 077
           P=bisang-audio-${{ needs.plan.outputs.av }}/; [ "${{ needs.plan.outputs.av }}" = src ] && P=bisang-audio-src-20261219/
