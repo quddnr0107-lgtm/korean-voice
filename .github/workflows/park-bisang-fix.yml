@@ -160,7 +160,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-numpy >/dev/null
+      - run: for i in 1 2 3 4; do timeout 90 sudo apt-get update -qq && timeout 150 sudo apt-get install -y -qq ffmpeg python3-numpy >/dev/null && break; sleep 5; done; command -v ffmpeg >/dev/null
       - name: Splice, re-measure, store privately (numbers only in the log)
         run: umask 077; /usr/bin/python3 park-bisang-fix/splice_fix.py "${{ needs.plan.outputs.av }}" "$RUNNER_TEMP/s" ${{ matrix.ids }}
       - if: always()
@@ -179,7 +179,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-cjk-extra ffmpeg python3-pil python3-numpy >/dev/null
+      - run: for i in 1 2 3 4; do timeout 90 sudo apt-get update -qq && timeout 150 sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-cjk-extra ffmpeg python3-pil python3-numpy >/dev/null && break; sleep 5; done; command -v ffmpeg >/dev/null
       - name: Render and store privately
         run: umask 077; /usr/bin/python3 park-bisang-fix/render_fix.py "${{ needs.plan.outputs.av }}" "${{ needs.plan.outputs.vv }}" "${{ matrix.ids }}" "$RUNNER_TEMP/v" /usr/share/fonts/opentype/noto
       - if: always()
@@ -257,7 +257,7 @@ jobs:
       - name: Recognizers (public models)
         run: |
           set -eu
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          for i in 1 2 3 4; do timeout 90 sudo apt-get update -qq && timeout 150 sudo apt-get install -y -qq ffmpeg >/dev/null && break; sleep 5; done; command -v ffmpeg >/dev/null
           python3 -m venv "$RUNNER_TEMP/asr" && "$RUNNER_TEMP/asr/bin/pip" install -q sherpa-onnx rapidfuzz numpy
           mkdir "$RUNNER_TEMP/m" && cd "$RUNNER_TEMP/m" && B=https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models
           for n in sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17:sv sherpa-onnx-whisper-turbo:wh; do curl -sSfL --retry 5 -o m.tar.bz2 $B/${n%%:*}.tar.bz2; tar xjf m.tar.bz2; mv ${n%%:*} ${n##*:}; rm m.tar.bz2; done
