@@ -1,0 +1,157 @@
+name: Owner-only yebijun 보라 voice repair 1 (re-record faulty units)
+# 결함이 있는 단위만 다른 시드로 다시 녹음하고, 지금 음성의 시간표를 소유자 키로 봉인한다.
+# 원고는 비공개 저장소에서 받아 임시 폴더에서만 쓴다. 로그에는 강의 번호·단위 번호·초만 남고, 결과는 암호문만 초안 릴리스에 올린다.
+on:
+  push:
+    branches: [owner/yebijun-v3-render-20261219]
+    paths: [yebijun-v3/refix/record-request.json]
+permissions:
+  contents: write
+concurrency:
+  group: yebijun-v3-refix-record
+  cancel-in-progress: false
+env:
+  REQ: yebijun-v3/refix/record-request.json
+jobs:
+  smoke:
+    if: github.repository == 'quddnr0107-lgtm/korean-voice'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - id: plan
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          r = json.load(open(os.environ['REQ']))
+          assert len(r['chunks']) <= 40
+          print('matrix=' + json.dumps({'n': list(range(len(r['chunks'])))}))
+          PY
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: fe452a9a14d3d848199d47b5841be0a2c6420452
+          persist-credentials: false
+          path: engine
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Install the original 보라 speech runtime and model (no keys)
+        working-directory: engine
+        timeout-minutes: 45
+        run: |
+          bash bora-production/setup_single_pass_runtime.sh
+          bash bora-production/download_single_pass_model.sh
+      - name: Try the tool on made-up sentences before asking for approval
+        run: |
+          umask 077; mkdir -p "$RUNNER_TEMP/src" "$RUNNER_TEMP/home"
+          printf '안녕하세요. 이것은 녹음 도구를 시험하는 문장입니다.\n\n오늘은 날씨가 맑아서 산책하기 좋습니다.\n' > "$RUNNER_TEMP/src/TB-001.txt"
+          sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env -i PATH="$PATH" HOME="$RUNNER_TEMP/home" \
+            RUNNER_TEMP="$RUNNER_TEMP" BORA_MODEL="$BORA_MODEL" BORA_HOST_NETNS="$(readlink /proc/self/ns/net)" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
+            "$(command -v python)" yebijun-v3/refix/record.py engine "$RUNNER_TEMP/src" '[["TB-001",[0,1]]]' 7319,5192 "$RUNNER_TEMP/rec"
+          test "$(ls "$RUNNER_TEMP/rec"/*.flac | wc -l)" = 4
+          (cd "$RUNNER_TEMP/rec" && zip -q -0 "$RUNNER_TEMP/rec.zip" *)
+          python yebijun-v3/tool/seal.py "$REQ" smoke "$RUNNER_TEMP/rec.zip" "$RUNNER_TEMP/smoke.sealed.bin"
+      - name: Create the draft release for ciphertext
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$(python3 -c "import json,os;print(json.load(open(os.environ['REQ']))['release'])")"
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --draft --title "$tag" --notes "owner-only ciphertext"
+          gh release upload "$tag" "$RUNNER_TEMP/smoke.sealed.bin" --repo "$GITHUB_REPOSITORY" --clobber
+  times:
+    needs: smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: admin-law-premium-production
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check cryptography==50.0.0
+      - name: Download encrypted timing records (no key)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          META_ONLY: '1'
+        run: |
+          umask 077
+          python lecture-premium/code/yebijun_v3_export.py download "$RUNNER_TEMP/enc" $(python -c "import json,os;print(*json.load(open(os.environ['REQ']))['times'])")
+      - name: Open offline with the media key and seal to the owner keys
+        env:
+          ADMIN_LAW_PREMIUM_MEDIA_KEY_B64: ${{ secrets.ADMIN_LAW_PREMIUM_MEDIA_KEY_B64 }}
+          META_ONLY: '1'
+        run: |
+          set -o pipefail; umask 077
+          sudo --preserve-env=ADMIN_LAW_PREMIUM_MEDIA_KEY_B64,META_ONLY \
+            unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
+            "$(command -v python)" lecture-premium/code/yebijun_v3_export.py open \
+            "$RUNNER_TEMP/enc" "$RUNNER_TEMP/plain" "$(id -u)" "$(readlink /proc/self/ns/net)" $(python -c "import json,os;print(*json.load(open(os.environ['REQ']))['times'])") | tail -1
+          (cd "$RUNNER_TEMP/plain" && zip -q -r -9 "$RUNNER_TEMP/times.zip" .)
+          python yebijun-v3/tool/seal.py "$REQ" times "$RUNNER_TEMP/times.zip" "$RUNNER_TEMP/times.sealed.bin"
+          rm -rf "$RUNNER_TEMP/plain" "$RUNNER_TEMP/times.zip"
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$(python -c "import json,os;print(json.load(open(os.environ['REQ']))['release'])")" "$RUNNER_TEMP/times.sealed.bin" --repo "$GITHUB_REPOSITORY" --clobber
+  record:
+    needs: smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    environment: admin-law-premium-production
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.smoke.outputs.matrix) }}
+    env:
+      N: ${{ matrix.n }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: fe452a9a14d3d848199d47b5841be0a2c6420452
+          persist-credentials: false
+          path: engine
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Install the original 보라 speech runtime and model (no keys)
+        working-directory: engine
+        timeout-minutes: 45
+        run: |
+          bash bora-production/setup_single_pass_runtime.sh
+          bash bora-production/download_single_pass_model.sh
+      - name: Fetch the manuscripts from the private repo (pinned commit and SHA-256)
+        env:
+          GH_TOKEN: ${{ secrets.YEBIJUN_AUDIO_WRITE_TOKEN }}
+        run: |
+          umask 077; mkdir -p "$RUNNER_TEMP/src"
+          python - <<'PY'
+          import hashlib, json, os, subprocess, urllib.parse
+          r = json.load(open(os.environ['REQ']))
+          for i, _ in r['chunks'][int(os.environ['N'])]:
+              m = r['manuscripts'][i]
+              raw = subprocess.run(['gh', 'api', '-H', 'Accept: application/vnd.github.raw',
+                                    f"repos/{r['private_repo']}/contents/{urllib.parse.quote(m['path'])}?ref={r['manuscript_commit']}"], check=True, capture_output=True).stdout
+              assert hashlib.sha256(raw).hexdigest() == m['sha256'], 'manuscript digest ' + i
+              open(os.path.join(os.environ['RUNNER_TEMP'], 'src', i + '.txt'), 'wb').write(raw)
+          PY
+      - name: Re-record the listed units offline, then seal
+        run: |
+          umask 077; mkdir -p "$RUNNER_TEMP/home"
+          ITEMS="$(python -c "import json,os;print(json.dumps(json.load(open(os.environ['REQ']))['chunks'][int(os.environ['N'])]))")"
+          SEEDS="$(python -c "import json,os;print(','.join(map(str,json.load(open(os.environ['REQ']))['seeds'])))")"
+          sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env -i PATH="$PATH" HOME="$RUNNER_TEMP/home" \
+            RUNNER_TEMP="$RUNNER_TEMP" BORA_MODEL="$BORA_MODEL" BORA_HOST_NETNS="$(readlink /proc/self/ns/net)" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
+            "$(command -v python)" yebijun-v3/refix/record.py engine "$RUNNER_TEMP/src" "$ITEMS" "$SEEDS" "$RUNNER_TEMP/rec"
+          (cd "$RUNNER_TEMP/rec" && zip -q -0 "$RUNNER_TEMP/rec.zip" *)
+          python yebijun-v3/tool/seal.py "$REQ" "rec-$N" "$RUNNER_TEMP/rec.zip" "$RUNNER_TEMP/rec-$N.sealed.bin"
+          rm -rf "$RUNNER_TEMP/rec" "$RUNNER_TEMP/rec.zip" "$RUNNER_TEMP/src"
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$(python -c "import json,os;print(json.load(open(os.environ['REQ']))['release'])")" "$RUNNER_TEMP/rec-$N.sealed.bin" --repo "$GITHUB_REPOSITORY" --clobber
