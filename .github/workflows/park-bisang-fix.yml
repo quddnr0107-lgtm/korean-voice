@@ -1,0 +1,184 @@
+name: Park Sojeong bisang voice repair (protected)
+# 비상계획관 강의 음성 고치기. 원고·음성·화면 구성표·사진은 이 저장소에 없다 — 잡이 GitHub OIDC 로 yebijun 의 비공개 창구에서 받아
+# 임시 폴더에서 쓰고 지운다. 결과도 비공개 R2 로만 간다. 로그에는 번호와 숫자만 찍는다.
+# 시작: park-bisang-fix/go/NNN 추가. 내용 = "synth" | "splice v2 all|ID,ID" | "render v2 v4 all|ID,ID"
+on:
+  push:
+    branches: [production/park-bisang-fix-20261226]
+    paths: ['park-bisang-fix/go/**']
+permissions:
+  contents: read
+jobs:
+  plan:
+    if: github.repository == 'quddnr0107-lgtm/korean-voice' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      mode: ${{ steps.q.outputs.mode }}
+      matrix: ${{ steps.q.outputs.matrix }}
+      av: ${{ steps.q.outputs.av }}
+      vv: ${{ steps.q.outputs.vv }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - id: q
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json,os,re
+          g=sorted(os.listdir('park-bisang-fix/go'))[-1]; assert re.fullmatch('[0-9]{3}',g)
+          w=open('park-bisang-fix/go/'+g).read().split(); mode=w[0]; all_=json.load(open('park-bisang-fix/lessons.json'))
+          av=vv=''
+          if mode=='synth': m=[{'n':i,'ids':''} for i in range(20)]
+          else:
+              av=w[1]; assert re.fullmatch('v[2-5]',av)
+              if mode=='render': vv=w[2]; assert re.fullmatch('v[4-7]',vv)
+              ids=all_ if w[-1]=='all' else w[-1].split(','); assert ids and set(ids)<=set(all_)
+              k=20 if mode=='splice' else len(ids); assert mode in ('splice','render') and k<=256
+              m=[{'n':i,'ids':' '.join(ids[i::k])} for i in range(k) if ids[i::k]]
+          print('mode='+mode); print('av='+av); print('vv='+vv); print('matrix='+json.dumps({'include':m},separators=(',',':')))
+          PY
+  synth:
+    needs: plan
+    if: needs.plan.outputs.mode == 'synth'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    permissions: { contents: read, id-token: write }
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 9729621e16e72a0f2b5d294901427c090fad5168
+          path: frozen
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Install pinned public runtime
+        timeout-minutes: 25
+        run: bash frozen/bora-production/setup_runtime.sh
+      - name: Download and hash-check only the pinned public model
+        timeout-minutes: 15
+        env:
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          DO_NOT_TRACK: '1'
+        run: |
+          export PYTHONPATH="$GITHUB_WORKSPACE/frozen/bora-production/park_sojeong_voice"
+          python - <<'PY'
+          import os, time
+          from pathlib import Path
+          from huggingface_hub import snapshot_download
+          import synthesize_park_sojeong as s
+          p=s.load_profile()['model']
+          path=Path(os.environ['RUNNER_TEMP'])/'park-model'
+          waits=(45,120,240)
+          deadline=time.monotonic()+780
+          for retry in range(len(waits)+1):
+              try:
+                  snapshot_download(repo_id=p['repository'],revision=p['revision'],
+                                    allow_patterns=list(p['files']),local_dir=path,max_workers=2)
+                  break
+              except Exception as exc:
+                  cause=exc
+                  response=None
+                  while cause is not None:
+                      candidate=getattr(cause,'response',None)
+                      if getattr(candidate,'status_code',None)==429:
+                          response=candidate
+                          break
+                      cause=cause.__cause__ or cause.__context__
+                  if response is None or retry==len(waits):
+                      raise
+                  from email.utils import parsedate_to_datetime
+                  header=response.headers.get('Retry-After')
+                  delay=0
+                  if header:
+                      try:
+                          delay=int(header)
+                      except ValueError:
+                          delay=max(0,int(parsedate_to_datetime(header).timestamp()-time.time())+1)
+                  delay=max(waits[retry],delay)
+                  if time.monotonic()+delay>=deadline:
+                      raise
+                  print(f'Upstream asked to wait; backing off {delay}s before bounded retry.')
+                  time.sleep(delay)
+          s.verify_model(path)
+          print('All pinned model file digests passed.')
+          PY
+      - name: Speech recognizer for the self-check (public model)
+        run: |
+          set -eu
+          python -m venv "$RUNNER_TEMP/asr" && "$RUNNER_TEMP/asr/bin/pip" install -q sherpa-onnx soundfile rapidfuzz numpy
+          cd "$RUNNER_TEMP" && N=sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17
+          curl -sSfL --retry 5 -o m.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$N.tar.bz2 && tar xjf m.tar.bz2 && mv $N asrmodel && rm m.tar.bz2
+      - name: Sentences for this shard (OIDC, private temp folder)
+        run: |
+          set -eu
+          umask 077; mkdir -p "$RUNNER_TEMP/s"
+          python3 - <<'PY'
+          import json,os,sys
+          sys.path.insert(0,'park-bisang-fix'); import window
+          it=json.loads(window.get('bisang-fix-kit-v1/synth.json')); it=sorted(it,key=lambda x:-x['chars'])[${{ matrix.n }}::20]
+          open(os.environ['RUNNER_TEMP']+'/s/items.json','w').write(json.dumps(it)); print(len(it),'sentences')
+          PY
+      - name: Re-render the listed sentences with other seeds (network-free namespace)
+        run: |
+          set -eu
+          umask 077
+          export PYTHONPATH="$GITHUB_WORKSPACE/frozen/bora-production/park_sojeong_voice"
+          export HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 DO_NOT_TRACK=1 ORT_DISABLE_TELEMETRY=1
+          status=0
+          sudo --preserve-env=PYTHONPATH,HF_HUB_DISABLE_TELEMETRY,HF_HUB_OFFLINE,TRANSFORMERS_OFFLINE,DO_NOT_TRACK,ORT_DISABLE_TELEMETRY -- \
+            unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python)" park-bisang-fix/synth_fix.py --host-netns "$(readlink /proc/self/ns/net)" --uid "$(id -u)" \
+            --items "$RUNNER_TEMP/s/items.json" --model "$RUNNER_TEMP/park-model" --out "$RUNNER_TEMP/s/out" > "$RUNNER_TEMP/s/log" 2>&1 || status=$?
+          grep -E '^n[0-9]{3} \[\[[0-9., \[A-Za-z]*\]\]$' "$RUNNER_TEMP/s/log" || true
+          if [ "$status" -ne 0 ]; then grep -oE '^[A-Za-z]*(Error|Exit)[A-Za-z]*' "$RUNNER_TEMP/s/log" | tail -1 || true; echo 'Isolated repair failed.'; exit 1; fi
+      - name: Choose by recognition and store privately
+        run: '"$RUNNER_TEMP/asr/bin/python" park-bisang-fix/pick_fix.py "$RUNNER_TEMP/s/items.json" "$RUNNER_TEMP/s/out" "$RUNNER_TEMP/asrmodel"'
+      - name: Remove temporary files
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/s"
+  splice:
+    needs: plan
+    if: needs.plan.outputs.mode == 'splice'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions: { contents: read, id-token: write }
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-numpy >/dev/null
+      - name: Splice, re-measure, store privately (numbers only in the log)
+        run: umask 077; /usr/bin/python3 park-bisang-fix/splice_fix.py "${{ needs.plan.outputs.av }}" "$RUNNER_TEMP/s" ${{ matrix.ids }}
+      - if: always()
+        run: rm -rf "$RUNNER_TEMP/s"
+  render:
+    needs: plan
+    if: needs.plan.outputs.mode == 'render'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions: { contents: read, id-token: write }
+    strategy:
+      fail-fast: false
+      max-parallel: 40
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-cjk-extra ffmpeg python3-pil python3-numpy >/dev/null
+      - name: Render and store privately
+        run: umask 077; /usr/bin/python3 park-bisang-fix/render_fix.py "${{ needs.plan.outputs.av }}" "${{ needs.plan.outputs.vv }}" "${{ matrix.ids }}" "$RUNNER_TEMP/v" /usr/share/fonts/opentype/noto
+      - if: always()
+        run: rm -rf "$RUNNER_TEMP/v"
