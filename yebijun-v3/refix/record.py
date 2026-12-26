@@ -6,7 +6,7 @@ engine, src, items, seeds, out = Path(sys.argv[1]), Path(sys.argv[2]), json.load
 sys.path.insert(0, str(engine / 'bora-production'))
 import planning, runtime
 recipe = runtime.read_json(engine / 'bora-production' / 'recipe.json')
-out.mkdir(mode=0o700, parents=True); rows = []; t00 = time.time()
+out.mkdir(mode=0o700, parents=True); rows = []; assert len({i[:2] for i, _ in items}) == 1, 'one course per process (torch threads can be set only once)'; t00 = time.time()
 signal.signal(signal.SIGALRM, runtime.alarm)
 for course in sorted({i[:2] for i, _ in items}):
     renderer = None
