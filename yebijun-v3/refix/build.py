@@ -23,6 +23,12 @@ def verdict(q):  # q: one take's scores; None = unusable, else lower is better
     if dl >= 3 or ins >= 3 or cer > .15 or q['noise'] >= .55: return None
     return cer * 2 + (q['zf'][0] + q['sv'][0]) / 2 + .05 * (dl + ins) + .02 * max(0, q['pause'] - 1.3) + (abs(q['f0'] / q['f0ref'] - 1) if q.get('f0ref') and q['f0'] else 0) + (.02 * max(0, abs(q['rms'] - q['rmsref']) - 1.5) if q.get('rmsref') else 0)
 
+def odd(qs, ref):  # per take: characters both recognizers miss while most other takes get them right
+    def wrong(h): return set(range(len(ref))) - {i + k for i, j, n in difflib.SequenceMatcher(None, ref, h, autojunk=False).get_matching_blocks() for k in range(n)}
+    E = [wrong(q['zf'][3]) & wrong(q['sv'][3]) for q in qs]
+    return [sum(1 for c in e if sum(c not in f for m, f in enumerate(E) if m != n) >= (len(E) - 1) * .5) if len(E) > 1 else 0 for n, e in enumerate(E)]
+def rank(qs, ref):  # usable takes, best first
+    return sorted(((verdict(q) + .05 * o, q['path']) for q, o in zip(qs, odd(qs, ref)) if verdict(q) is not None))
 def groups(meta, src, units, plan_units):
     """[(old_lo, old_hi, [new units])] plus unit map; old segments follow meta, new units follow the current manuscript"""
     text = meta['narration_text']; S = meta['segments']
@@ -44,7 +50,7 @@ def groups(meta, src, units, plan_units):
 def build(ident, x, meta, src, plan_units, units, takes, trims, outdir):
     """takes: {unit: path}; trims: [{a,b,fill,...}]; writes outdir/edits/ID.json, patches/, meta/ID.json; returns (audio, log)"""
     T = meta['total_samples']; x = x[:T] if len(x) >= T else np.r_[x, np.zeros(T - len(x), 'f4')]
-    e = env(x); S = meta['segments']; ed, log, where = [], [], {}; n = len(plan_units)
+    e = env(x); S = meta['segments']; ed, log, where = [], [], {}; n = len(plan_units or [])
     gs, same = groups(meta, src, units, plan_units) if units else ([], {k: k for k in range(len(S))})
     para = lambda u: u + 1 >= n or plan_units[u]['paragraph_id'] != plan_units[u + 1]['paragraph_id']  # paragraph break after unit u
     os.makedirs(f'{outdir}/patches', exist_ok=True); os.makedirs(f'{outdir}/edits', exist_ok=True); os.makedirs(f'{outdir}/meta', exist_ok=True)

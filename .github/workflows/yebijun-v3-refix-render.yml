@@ -112,6 +112,14 @@ jobs:
           for L in $LESSONS; do for i in $(python -c "import json,os,sys;r=json.load(open(os.environ['REQ']))['inputs'];print(*[k for k in (sys.argv[1],'base-'+sys.argv[1]) if k in r])" "$L"); do
             curl -sSfL --retry 8 --retry-all-errors --retry-delay 5 -o "$RUNNER_TEMP/sealed-in/$i.bin" "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$C/voicefix-inputs/$i.bin"; done; done
           for t in 1 2 3; do rm -rf "$RUNNER_TEMP/enc"; python lecture-premium/code/yebijun_v3_export.py download "$RUNNER_TEMP/enc" $LESSONS && break; sleep $((t * 40)); done
+      - name: Only check that the replaced write token can read its repository (status code only)
+        if: strategy.job-index == 0
+        continue-on-error: true
+        env:
+          T: ${{ secrets.YEBIJUN_AUDIO_WRITE_TOKEN }}
+        run: |
+          set +x; c="$(printf 'header = "Authorization: Bearer %s"\n' "$T" | curl -s -o /dev/null -w '%{http_code}' --max-time 20 -K - https://api.github.com/repos/quddnr0107-lgtm/yebijun-muhanhoidok234 || true)"
+          echo "write token read check: HTTP $c"
       - name: Open both offline
         env:
           ADMIN_LAW_PREMIUM_SOURCE_KEY_B64: ${{ secrets.ADMIN_LAW_PREMIUM_SOURCE_KEY_B64 }}
