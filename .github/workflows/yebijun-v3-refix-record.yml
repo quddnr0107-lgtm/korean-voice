@@ -95,16 +95,29 @@ jobs:
           GH_TOKEN: ${{ secrets.YEBIJUN_AUDIO_WRITE_TOKEN }}
         run: |
           umask 077; mkdir -p "$RUNNER_TEMP/src"
-          python - <<'PY'
-          import hashlib, json, os, subprocess, urllib.parse
-          r = json.load(open(os.environ['REQ']))
-          for i, _ in r['chunks'][int(os.environ['N'])]:
-              m = r['manuscripts'][i]
-              raw = subprocess.run(['gh', 'api', '-H', 'Accept: application/vnd.github.raw',
-                                    f"repos/{r['private_repo']}/contents/{urllib.parse.quote(m['path'])}?ref={r['manuscript_commit']}"], check=True, capture_output=True).stdout
-              assert hashlib.sha256(raw).hexdigest() == m['sha256'], 'manuscript digest ' + i
-              open(os.path.join(os.environ['RUNNER_TEMP'], 'src', i + '.txt'), 'wb').write(raw)
-          PY
+          python yebijun-v3/refix/fetch_text.py private "$REQ" "$N" "$RUNNER_TEMP/src" "$RUNNER_TEMP/missing"
+      - name: For any that could not be fetched, download the encrypted live timing record (no key)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          META_ONLY: '1'
+        run: |
+          umask 077
+          if [ -s "$RUNNER_TEMP/missing" ]; then python lecture-premium/code/yebijun_v3_export.py download "$RUNNER_TEMP/enc" $(cat "$RUNNER_TEMP/missing"); fi
+      - name: Open those offline and take the narration text
+        env:
+          ADMIN_LAW_PREMIUM_MEDIA_KEY_B64: ${{ secrets.ADMIN_LAW_PREMIUM_MEDIA_KEY_B64 }}
+          META_ONLY: '1'
+        run: |
+          umask 077
+          if [ -s "$RUNNER_TEMP/missing" ]; then
+            sudo --preserve-env=ADMIN_LAW_PREMIUM_MEDIA_KEY_B64,META_ONLY \
+              unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
+              "$(command -v python)" lecture-premium/code/yebijun_v3_export.py open \
+              "$RUNNER_TEMP/enc" "$RUNNER_TEMP/plain" "$(id -u)" "$(readlink /proc/self/ns/net)" $(cat "$RUNNER_TEMP/missing")
+            env -u ADMIN_LAW_PREMIUM_MEDIA_KEY_B64 python yebijun-v3/refix/fetch_text.py live "$REQ" "$N" "$RUNNER_TEMP/src" "$RUNNER_TEMP/plain"
+            rm -rf "$RUNNER_TEMP/plain"
+          fi
+          ls "$RUNNER_TEMP/src" | wc -l
       - name: Re-record the listed units offline
         run: |
           umask 077; mkdir -p "$RUNNER_TEMP/home"

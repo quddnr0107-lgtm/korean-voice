@@ -15,12 +15,6 @@
  "chunks": [
   [
    [
-    "DR-006",
-    [
-     49
-    ]
-   ],
-   [
     "DR-015",
     [
      38,
@@ -35,10 +29,15 @@
     ]
    ],
    [
-    "DR-057",
+    "DR-047",
     [
-     59,
-     60
+     12
+    ]
+   ],
+   [
+    "DR-055",
+    [
+     63
     ]
    ],
    [
@@ -50,18 +49,6 @@
   ],
   [
    [
-    "DR-008",
-    [
-     80
-    ]
-   ],
-   [
-    "DR-027",
-    [
-     24
-    ]
-   ],
-   [
     "DR-032",
     [
      45,
@@ -70,9 +57,17 @@
     ]
    ],
    [
-    "DR-047",
+    "DR-052",
     [
-     12
+     56,
+     57
+    ]
+   ],
+   [
+    "DR-057",
+    [
+     59,
+     60
     ]
    ],
    [
@@ -98,6 +93,18 @@
     ]
    ],
    [
+    "DR-006",
+    [
+     49
+    ]
+   ],
+   [
+    "DR-008",
+    [
+     80
+    ]
+   ],
+   [
     "DR-013",
     [
      63
@@ -110,16 +117,9 @@
     ]
    ],
    [
-    "DR-051",
+    "DR-027",
     [
-     35
-    ]
-   ],
-   [
-    "DR-052",
-    [
-     56,
-     57
+     24
     ]
    ],
    [
@@ -129,12 +129,6 @@
      27,
      53,
      87
-    ]
-   ],
-   [
-    "DR-055",
-    [
-     63
     ]
    ]
   ],
@@ -150,9 +144,15 @@
     ]
    ],
    [
-    "MS-100",
+    "MS-054",
     [
-     35
+     128
+    ]
+   ],
+   [
+    "MS-091",
+    [
+     181
     ]
    ]
   ],
@@ -166,15 +166,15 @@
     ]
    ],
    [
-    "MS-069",
+    "MS-062",
     [
-     37
+     36
     ]
    ],
    [
-    "MS-071",
+    "MS-069",
     [
-     42
+     37
     ]
    ],
    [
@@ -193,9 +193,9 @@
     ]
    ],
    [
-    "MS-048",
+    "MS-071",
     [
-     18
+     42
     ]
    ],
    [
@@ -215,9 +215,9 @@
   ],
   [
    [
-    "MS-002",
+    "MS-048",
     [
-     140
+     18
     ]
    ],
    [
@@ -243,15 +243,15 @@
   ],
   [
    [
-    "MS-015",
+    "MS-002",
     [
-     5
+     140
     ]
    ],
    [
-    "MS-020",
+    "MS-015",
     [
-     81
+     5
     ]
    ],
    [
@@ -271,9 +271,14 @@
   ],
   [
    [
+    "MS-020",
+    [
+     81
+    ]
+   ],
+   [
     "MS-022",
     [
-     32,
      48
     ]
    ],
@@ -284,12 +289,6 @@
      55,
      56,
      88
-    ]
-   ],
-   [
-    "MS-091",
-    [
-     181
     ]
    ],
    [
@@ -323,15 +322,16 @@
     ]
    ],
    [
-    "MS-070",
+    "MS-100",
     [
-     62
+     35
     ]
    ],
    [
-    "MS-102",
+    "MS-104",
     [
-     281
+     47,
+     48
     ]
    ]
   ],
@@ -357,23 +357,23 @@
     ]
    ],
    [
-    "MS-113",
+    "MS-102",
     [
-     31
+     281
     ]
    ],
    [
-    "MS-157",
+    "MS-113",
     [
-     13
+     31
     ]
    ]
   ],
   [
    [
-    "MS-003",
+    "MS-021",
     [
-     34
+     90
     ]
    ],
    [
@@ -390,33 +390,20 @@
     ]
    ],
    [
-    "MS-098",
-    [
-     18,
-     90
-    ]
-   ],
-   [
-    "MS-141",
-    [
-     58,
-     91
-    ]
-   ]
-  ],
-  [
-   [
-    "MS-023",
-    [
-     163
-    ]
-   ],
-   [
     "MS-083",
     [
      57
     ]
    ],
+   [
+    "MS-127",
+    [
+     75,
+     76
+    ]
+   ]
+  ],
+  [
    [
     "MS-126",
     [
@@ -432,39 +419,17 @@
     ]
    ],
    [
+    "MS-141",
+    [
+     58,
+     91
+    ]
+   ],
+   [
     "MS-147",
     [
      9,
      27
-    ]
-   ]
-  ],
-  [
-   [
-    "MS-026",
-    [
-     68,
-     69
-    ]
-   ],
-   [
-    "MS-062",
-    [
-     36
-    ]
-   ],
-   [
-    "MS-127",
-    [
-     75,
-     76
-    ]
-   ],
-   [
-    "MS-161",
-    [
-     38,
-     39
     ]
    ],
    [
@@ -476,6 +441,41 @@
   ],
   [
    [
+    "MS-023",
+    [
+     163
+    ]
+   ],
+   [
+    "MS-026",
+    [
+     68,
+     69
+    ]
+   ],
+   [
+    "MS-098",
+    [
+     18,
+     90
+    ]
+   ],
+   [
+    "MS-161",
+    [
+     38,
+     39
+    ]
+   ]
+  ],
+  [
+   [
+    "MS-003",
+    [
+     34
+    ]
+   ],
+   [
     "MS-008",
     [
      68,
@@ -483,21 +483,15 @@
     ]
    ],
    [
-    "MS-021",
-    [
-     90
-    ]
-   ],
-   [
-    "MS-054",
-    [
-     128
-    ]
-   ],
-   [
     "MS-061",
     [
      93
+    ]
+   ],
+   [
+    "MS-094",
+    [
+     65
     ]
    ],
    [
@@ -517,6 +511,12 @@
     ]
    ],
    [
+    "MS-070",
+    [
+     62
+    ]
+   ],
+   [
     "MS-090",
     [
      56,
@@ -524,22 +524,15 @@
     ]
    ],
    [
-    "MS-094",
-    [
-     65
-    ]
-   ],
-   [
-    "MS-104",
-    [
-     47,
-     48
-    ]
-   ],
-   [
     "MS-107",
     [
      61
+    ]
+   ],
+   [
+    "MS-157",
+    [
+     13
     ]
    ]
   ],
@@ -643,13 +636,6 @@
     ]
    ],
    [
-    "TB-014",
-    [
-     46,
-     47
-    ]
-   ],
-   [
     "TB-017",
     [
      137
@@ -679,385 +665,480 @@
  "manuscripts": {
   "DR-002": {
    "path": "docs/merged-lectures/훈령/본훈_1-2.txt",
-   "sha256": "8a7096e312e5f41e4bab5d0e2a08495008e91867ff27f3c328af472d6b2b594e"
+   "sha256": "8a7096e312e5f41e4bab5d0e2a08495008e91867ff27f3c328af472d6b2b594e",
+   "text_sha256": "c949c024d24d2768f822c82b2ebd145fd5e52a65bdbfa00bded1390489b90b2f"
   },
   "DR-006": {
    "path": "docs/merged-lectures/훈령/본훈_1-6.txt",
-   "sha256": "fd704490da5c8ee5f823f825c10ba20373d091920634fb20c926ff13beea00e9"
+   "sha256": "fd704490da5c8ee5f823f825c10ba20373d091920634fb20c926ff13beea00e9",
+   "text_sha256": "d0994187f5e3fd6d7cc6655b9036160bc5396c9d468958155a17683f3f0e5155"
   },
   "DR-008": {
    "path": "docs/merged-lectures/훈령/본훈_1-8.txt",
-   "sha256": "aa591adef22ac48193eabf6e609486b6e70d614f673e2e8d0294897de9775257"
+   "sha256": "aa591adef22ac48193eabf6e609486b6e70d614f673e2e8d0294897de9775257",
+   "text_sha256": "e9557ae814076d921592fd8a004de9fb94b6f61d277ec28e295fd8de5d97d18b"
   },
   "DR-013": {
    "path": "docs/merged-lectures/훈령/본훈_1-13.txt",
-   "sha256": "ba106c4c3743265a73b09d91a7b841213317b9771cd50ac9fa74ee85e02f109e"
+   "sha256": "ba106c4c3743265a73b09d91a7b841213317b9771cd50ac9fa74ee85e02f109e",
+   "text_sha256": "84177f4ad910454d2cd440480405b9505f382eebaa38b847a3b8567192c55a82"
   },
   "DR-015": {
    "path": "docs/merged-lectures/훈령/본훈_1-15.txt",
-   "sha256": "e588ffa01bba7dd52550f285830c868b81a9faa6a29d0791d97d915bb0cd0d9d"
+   "sha256": "e588ffa01bba7dd52550f285830c868b81a9faa6a29d0791d97d915bb0cd0d9d",
+   "text_sha256": "4aa924ac16ec7549a8b8d912b6855a6aa55c08f8a3a11ccf5dce010fe27b465b"
   },
   "DR-022": {
    "path": "docs/merged-lectures/훈령/본훈_1-22.txt",
-   "sha256": "6c0b0550aea83d3178b4ff610e69801c4d715dcc256a2c0fa49306fe51b5aa6b"
+   "sha256": "6c0b0550aea83d3178b4ff610e69801c4d715dcc256a2c0fa49306fe51b5aa6b",
+   "text_sha256": "0169fb69f4696e4c04b1bdca5eccce8e086ed787aa901df4f86230d4297759ba"
   },
   "DR-027": {
    "path": "docs/merged-lectures/훈령/본훈_1-27.txt",
-   "sha256": "dd91e85192e1a9006e107f98a7a5bc020e21923c72cbd8953b101668e03359b7"
+   "sha256": "dd91e85192e1a9006e107f98a7a5bc020e21923c72cbd8953b101668e03359b7",
+   "text_sha256": "983cc8024abf422420021c21d30c558053b7c0aaee52ade6959f182d3a9b55b7"
   },
   "DR-032": {
    "path": "docs/merged-lectures/훈령/본훈_1-43.txt",
-   "sha256": "2859de9ae6aad672b3b66e81d770b1b203a3b0610e60069ddf6b7f86b8b5da22"
+   "sha256": "2859de9ae6aad672b3b66e81d770b1b203a3b0610e60069ddf6b7f86b8b5da22",
+   "text_sha256": "8bfa11982bc16823bba57e80c24c6031ffbd8bebea30dda0ea60478cbb4afb72"
   },
   "DR-035": {
    "path": "docs/merged-lectures/훈령/본훈_1-46.txt",
-   "sha256": "f34aa53a8ce916322a4d0a4c6a8b03f1f69ab6fe537bfc57c560e841de6c4b21"
+   "sha256": "f34aa53a8ce916322a4d0a4c6a8b03f1f69ab6fe537bfc57c560e841de6c4b21",
+   "text_sha256": "7ff44d8bc546792309feef87fc200ae3465ffc65429c69d854965bbda1ef62c6"
   },
   "DR-047": {
    "path": "docs/merged-lectures/훈령/본훈_2-3의3.txt",
-   "sha256": "590921cf1de08ef21d4d5935b58d0ac766306cca3ac7f7b940865b295b142020"
-  },
-  "DR-051": {
-   "path": "docs/merged-lectures/훈령/본훈_2-7.txt",
-   "sha256": "298227f52d8160bc2c9b2de08f2f8c00270bfa7f06df3f27982b61ef717ee234"
+   "sha256": "590921cf1de08ef21d4d5935b58d0ac766306cca3ac7f7b940865b295b142020",
+   "text_sha256": "e9e8260513651a8f90925558ef6368e51759e9f3538737683e85258ea4997eb2"
   },
   "DR-052": {
    "path": "docs/merged-lectures/훈령/본훈_2-8.txt",
-   "sha256": "6d0c288c249fa827e4a3c707d007aa5927994264af9e5804efec96a22f3ac8d8"
+   "sha256": "6d0c288c249fa827e4a3c707d007aa5927994264af9e5804efec96a22f3ac8d8",
+   "text_sha256": "51f3be33441c62390051e78615892a9c6befaf8dac9f3de542fb5948394fa9e1"
   },
   "DR-054": {
    "path": "docs/merged-lectures/훈령/본훈_2-10.txt",
-   "sha256": "1a3289c6e64971170d302817facad9a9d3c64bc8b87e885983454280ee1f579f"
+   "sha256": "1a3289c6e64971170d302817facad9a9d3c64bc8b87e885983454280ee1f579f",
+   "text_sha256": "0c1835886d51b0521279bcdaad2f689dc746e20113f851bc6d5e959c127d54bc"
   },
   "DR-055": {
    "path": "docs/merged-lectures/훈령/본훈_2-11.txt",
-   "sha256": "4003dd22ad3f58e08c5f77da50ab1f13e8c0fc5f9c6ad3e50abe941f2e3a4fa5"
+   "sha256": "4003dd22ad3f58e08c5f77da50ab1f13e8c0fc5f9c6ad3e50abe941f2e3a4fa5",
+   "text_sha256": "1a2ee66ffb288561a28307093810173e7a1ccbe25ed927cf4733aa385b1c0fc2"
   },
   "DR-057": {
    "path": "docs/merged-lectures/훈령/본훈_2-13.txt",
-   "sha256": "1f0481d9cee437ba98d3d72508f5d33a7206185a6cea9cc82b2a6c1c7808f81c"
+   "sha256": "1f0481d9cee437ba98d3d72508f5d33a7206185a6cea9cc82b2a6c1c7808f81c",
+   "text_sha256": "70daf4e66071ca7537a56937713e9a2f43cd06db25a81ebc612f8a54a24db364"
   },
   "DR-064": {
    "path": "docs/merged-lectures/훈령/본훈_2-20.txt",
-   "sha256": "606967536c6e3e52563126387159db1580f7c5e9e576fbea292057a362e99db0"
+   "sha256": "606967536c6e3e52563126387159db1580f7c5e9e576fbea292057a362e99db0",
+   "text_sha256": "4a5af917649c2cb0afaa4053fee4173fa43d70054f03d94ca29418e2396f0416"
   },
   "DR-067": {
    "path": "docs/merged-lectures/훈령/본훈_2-23.txt",
-   "sha256": "9b6ca657ce25f6356a636b75a725af4d7e0583c61c57357361532a953cf98daf"
+   "sha256": "9b6ca657ce25f6356a636b75a725af4d7e0583c61c57357361532a953cf98daf",
+   "text_sha256": "73c8124593e411234166ac8b9b96d79a9ec0f2421ac3ad2d73cf59c83da0c7cb"
   },
   "DR-068": {
    "path": "docs/merged-lectures/훈령/본훈_2-24.txt",
-   "sha256": "809552e2e5aba26f46eefb75d70135eaa72585edcd7c05d737abb532812462cd"
+   "sha256": "809552e2e5aba26f46eefb75d70135eaa72585edcd7c05d737abb532812462cd",
+   "text_sha256": "4e20c147ced961d2690777bcb3582614141330fd7331e17150dc06bc2f79a8f0"
   },
   "MS-002": {
    "path": "docs/merged-lectures/병역법/본법_2.txt",
-   "sha256": "72fbefe70e72ad27158bc76985cd49edd881d9f0164aa353b046c50bfeab9871"
+   "sha256": "72fbefe70e72ad27158bc76985cd49edd881d9f0164aa353b046c50bfeab9871",
+   "text_sha256": "bef98d8d4ade1dca88afe92ebf7b8cd0f850709052e660d24ecc0a2b066980a7"
   },
   "MS-003": {
    "path": "docs/merged-lectures/병역법/본법_3.txt",
-   "sha256": "d395fe175822cf561af23d26db2cfdd6f65e7a15895c9e64121e77c9ca86515a"
+   "sha256": "d395fe175822cf561af23d26db2cfdd6f65e7a15895c9e64121e77c9ca86515a",
+   "text_sha256": "8a41c32711adb4db5eb9a3fac2db5e88bbffe4c5e70e351baf3086fb9a805eeb"
   },
   "MS-008": {
    "path": "docs/merged-lectures/병역법/본법_6의2.txt",
-   "sha256": "29448a62888e7905cd1d3fae53efee821b68bdd42344be7675678cbcd687a260"
+   "sha256": "29448a62888e7905cd1d3fae53efee821b68bdd42344be7675678cbcd687a260",
+   "text_sha256": "cdadb0ec16d2916f6313aa2efb5f955fd744792ae18ccf655b2226036df49054"
   },
   "MS-009": {
    "path": "docs/merged-lectures/병역법/본법_7.txt",
-   "sha256": "3b080d47e686febe726e7ea258706ebbcbc42fe8226e80fd68b78d0cc20ae4c5"
+   "sha256": "3b080d47e686febe726e7ea258706ebbcbc42fe8226e80fd68b78d0cc20ae4c5",
+   "text_sha256": "b71201f300ccd1198f3fba4a0dc97eedd3d25e72721bfaaada1a9989d8bea9a7"
   },
   "MS-015": {
    "path": "docs/merged-lectures/병역법/본법_12.txt",
-   "sha256": "f4d29a32782b0ed44cba32c058c805f6be192d4c123d5163e13e8c1dee2d034d"
+   "sha256": "f4d29a32782b0ed44cba32c058c805f6be192d4c123d5163e13e8c1dee2d034d",
+   "text_sha256": "7d8ae6453fbadc0a19842b528e90b907bf43c9381448aee7cffd3452c49a9c40"
   },
   "MS-019": {
    "path": "docs/merged-lectures/병역법/본법_14.txt",
-   "sha256": "44258e4a140e6863523cf3741f459e57e8ceb41445a8f4ed8c6e2fedd9c9692c"
+   "sha256": "44258e4a140e6863523cf3741f459e57e8ceb41445a8f4ed8c6e2fedd9c9692c",
+   "text_sha256": "997b8a4b74cf3fe6c2db6dc5c0106d25197ae1fb0b5e91db2b3841e7aac281ba"
   },
   "MS-020": {
    "path": "docs/merged-lectures/병역법/본법_14의2.txt",
-   "sha256": "9cbd043938edcd3ed8f87742bec597030cddf380fc4a95481e09382d7aa56bb7"
+   "sha256": "9cbd043938edcd3ed8f87742bec597030cddf380fc4a95481e09382d7aa56bb7",
+   "text_sha256": "aa14de32a7bad7cd1fe3f406a4611a7ff6f75d612520487b208ddfa34449ce5e"
   },
   "MS-021": {
    "path": "docs/merged-lectures/병역법/본법_14의3.txt",
-   "sha256": "2e6dff306b8181eb1e73ebea7329a82e8869747975a01edfcfaf1d16539fb2b6"
+   "sha256": "2e6dff306b8181eb1e73ebea7329a82e8869747975a01edfcfaf1d16539fb2b6",
+   "text_sha256": "cbdcb0152c6014150350cbabf61a26eb8a12d3f4d9cf68155da337cbe268aca0"
   },
   "MS-022": {
    "path": "docs/merged-lectures/병역법/본법_15.txt",
-   "sha256": "39a2a94f533eb90d60620a8661f405f3128cb829e409ad8d7dad628ec6e1841f"
+   "sha256": "39a2a94f533eb90d60620a8661f405f3128cb829e409ad8d7dad628ec6e1841f",
+   "text_sha256": "53781989f857fe96546680a52fe40b6f27885bb23eec0981b35601c8911171d6"
   },
   "MS-023": {
    "path": "docs/merged-lectures/병역법/본법_16.txt",
-   "sha256": "4cbf419b9719c7b288141a7e9e2bbe69fcf24bd52348edf7bed79455ebe5f2d3"
+   "sha256": "4cbf419b9719c7b288141a7e9e2bbe69fcf24bd52348edf7bed79455ebe5f2d3",
+   "text_sha256": "a7ed68def3f5f289da7d67ab37812566c61b16ed58dcd0258a6da34840a21604"
   },
   "MS-024": {
    "path": "docs/merged-lectures/병역법/본법_18.txt",
-   "sha256": "09463f51fbde3eece5a03efc089898783a1785298906b45ce2105db65261dced"
+   "sha256": "09463f51fbde3eece5a03efc089898783a1785298906b45ce2105db65261dced",
+   "text_sha256": "be699a4c55d2fa39eb3f405798e192d08a22c9411db9fd65200cdf4a8f6eb251"
   },
   "MS-026": {
    "path": "docs/merged-lectures/병역법/본법_20.txt",
-   "sha256": "0cca6bde8ceb413f20c9339e78eff3a15cd80cee18c1cebe4fbf8ac12619bab6"
+   "sha256": "0cca6bde8ceb413f20c9339e78eff3a15cd80cee18c1cebe4fbf8ac12619bab6",
+   "text_sha256": "1498d381671aceb88fa24f6c6f47a64e8cbd7f330e35dccf5f2ec5b3c99a6f47"
   },
   "MS-030": {
    "path": "docs/merged-lectures/병역법/본법_21.txt",
-   "sha256": "97823831ca5d1771c884d517b66d2d88a29ebbc258b44912e16993a0e11b04ce"
+   "sha256": "97823831ca5d1771c884d517b66d2d88a29ebbc258b44912e16993a0e11b04ce",
+   "text_sha256": "2a0a97c4284ccb466841e3603332a6580c282c0a0094fed6ac411e1a68e923ab"
   },
   "MS-033": {
    "path": "docs/merged-lectures/병역법/본법_23.txt",
-   "sha256": "fc1c1b080e0181b608c95854f21daea22f0036cc8147cfa4259337244f78bf7d"
+   "sha256": "fc1c1b080e0181b608c95854f21daea22f0036cc8147cfa4259337244f78bf7d",
+   "text_sha256": "279510744a1e0187fb21adb3652e62871009390d7e21920353cfb9c1eeb7fa09"
   },
   "MS-038": {
    "path": "docs/merged-lectures/병역법/본법_23의6.txt",
-   "sha256": "8ef16b6cd41b6d6dc396d10d6da6ad532950c0a9a44af130d74b0cc0372cdf6a"
+   "sha256": "8ef16b6cd41b6d6dc396d10d6da6ad532950c0a9a44af130d74b0cc0372cdf6a",
+   "text_sha256": "504c7c77e413a3d474b1ba99f5f18a56f1f663d41128d2a7f9340e7c5e489d99"
   },
   "MS-039": {
    "path": "docs/merged-lectures/병역법/본법_25.txt",
-   "sha256": "5afa462eae4c5e9f52014c4b101e973b876c590b782b55d9f5b113c5e8a50602"
+   "sha256": "5afa462eae4c5e9f52014c4b101e973b876c590b782b55d9f5b113c5e8a50602",
+   "text_sha256": "7289e79050d922a5a2b82e56c3e5bea334725450c71ca8faf9a7aa79713bbc02"
   },
   "MS-040": {
    "path": "docs/merged-lectures/병역법/본법_26.txt",
-   "sha256": "2edbc614635a2a9df6cdacbb0e93f610ea9253615c51ebdc3711afd3e4dad31a"
+   "sha256": "2edbc614635a2a9df6cdacbb0e93f610ea9253615c51ebdc3711afd3e4dad31a",
+   "text_sha256": "afb506b516ab24a8c4f4082adbce03596ce21ceddcabcc2544721e769d4e68b3"
   },
   "MS-048": {
    "path": "docs/merged-lectures/병역법/본법_31의4.txt",
-   "sha256": "954dc2a03ea1e66bf339e8785ced94c0b4d0330b0a10e7696ce10e0644b905db"
+   "sha256": "954dc2a03ea1e66bf339e8785ced94c0b4d0330b0a10e7696ce10e0644b905db",
+   "text_sha256": "f8c71afd96fefe356b5a08130406cec5e6b0beaa2921df9ee03c4d559e99afbf"
   },
   "MS-051": {
    "path": "docs/merged-lectures/병역법/본법_32.txt",
-   "sha256": "cf86d65966ecf6e55704cafedc6da6f8fab7a1fc96092d7d7180f1df336dade7"
+   "sha256": "cf86d65966ecf6e55704cafedc6da6f8fab7a1fc96092d7d7180f1df336dade7",
+   "text_sha256": "9bdf1e853baa0dd234949d399e12162f382031be4ee337ccb380ba26f4b2cc33"
   },
   "MS-053": {
    "path": "docs/merged-lectures/병역법/본법_32의3.txt",
-   "sha256": "77b1026eb1e4c7dd57f53d34607305315d272ce304850c53c5ca76d8bd0c9fe5"
+   "sha256": "77b1026eb1e4c7dd57f53d34607305315d272ce304850c53c5ca76d8bd0c9fe5",
+   "text_sha256": "2697d763f1812b5ca81d819f0d5cb7e07f3a27d94d157e36a5e2a52750fafbb5"
   },
   "MS-054": {
    "path": "docs/merged-lectures/병역법/본법_33.txt",
-   "sha256": "e333e208f2ed9a909b97c44476e310c21b1a132e1aae9d86b8e2483855b62765"
+   "sha256": "e333e208f2ed9a909b97c44476e310c21b1a132e1aae9d86b8e2483855b62765",
+   "text_sha256": "ab61c4c3ab6b193217fc2b5924fffa5c48236c34810ce7cddbb69246b05e4fb5"
   },
   "MS-061": {
    "path": "docs/merged-lectures/병역법/본법_34.txt",
-   "sha256": "82e2d68e42cf0dd3d653fc4bc2e4c626257dc928b98941408403a0cd11c88ce6"
+   "sha256": "82e2d68e42cf0dd3d653fc4bc2e4c626257dc928b98941408403a0cd11c88ce6",
+   "text_sha256": "819aaa2bb577894bfe6dc8b35419292d6d0e8d7540dcf9533e309af9b734c91f"
   },
   "MS-062": {
    "path": "docs/merged-lectures/병역법/본법_34의2.txt",
-   "sha256": "16fd5ce571e9460316c12ead10de65187be19cd91772df33f506ddb927f3b38d"
+   "sha256": "16fd5ce571e9460316c12ead10de65187be19cd91772df33f506ddb927f3b38d",
+   "text_sha256": "f604ba4370015bc11391538d3dbbc420dcc8c0b2d89c83fe5a78cb4d2b76624e"
   },
   "MS-069": {
    "path": "docs/merged-lectures/병역법/본법_35의2.txt",
-   "sha256": "18da27eccebdc844280675a436e6561875546a54a44b2ccbef926e1e35ec78d2"
+   "sha256": "18da27eccebdc844280675a436e6561875546a54a44b2ccbef926e1e35ec78d2",
+   "text_sha256": "8ce612dd763810225061494108f0d97c9167d986e0bc45e9dbda81d7284fed74"
   },
   "MS-070": {
    "path": "docs/merged-lectures/병역법/본법_35의3.txt",
-   "sha256": "6c4915c4bbca884d8796b973293c4e81952d51e661cadb02f0e9491cc3aa4769"
+   "sha256": "6c4915c4bbca884d8796b973293c4e81952d51e661cadb02f0e9491cc3aa4769",
+   "text_sha256": "31d1236bfc50983edb1733c9231e94d4ffa929809613a08db361a9ef941302a9"
   },
   "MS-071": {
    "path": "docs/merged-lectures/병역법/본법_36.txt",
-   "sha256": "a595ab8cbbc95e8fd15fd2bee032dfd569000bb8f946b0f4b7be523af64e113b"
+   "sha256": "a595ab8cbbc95e8fd15fd2bee032dfd569000bb8f946b0f4b7be523af64e113b",
+   "text_sha256": "35e7eedfbe0470103c9d16b4e3c5ae6a668c3b410d2147c346b3c5a232f575cf"
   },
   "MS-072": {
    "path": "docs/merged-lectures/병역법/본법_37.txt",
-   "sha256": "24fb79427148582cdb53f9de5d6581cb2eee4a40b9f1d62a06d19873ab850aef"
+   "sha256": "24fb79427148582cdb53f9de5d6581cb2eee4a40b9f1d62a06d19873ab850aef",
+   "text_sha256": "163a15fb751c4a7ccecde80fad721db252d9d52b4b358c249a573632daa09a0b"
   },
   "MS-073": {
    "path": "docs/merged-lectures/병역법/본법_38.txt",
-   "sha256": "5359c7cf79f9508cc46f6505cdfda0c14c2ed3eb6c389ec882d51d58856b34af"
+   "sha256": "5359c7cf79f9508cc46f6505cdfda0c14c2ed3eb6c389ec882d51d58856b34af",
+   "text_sha256": "4c31ed4ea9631ac600c66c434b7650f6df37910ba47634d655ab41c1ee0e01b2"
   },
   "MS-077": {
    "path": "docs/merged-lectures/병역법/본법_41.txt",
-   "sha256": "617f85b91800f4b7aeea48c0936bc53de869541452b338670e3b9bd527f63f1e"
+   "sha256": "617f85b91800f4b7aeea48c0936bc53de869541452b338670e3b9bd527f63f1e",
+   "text_sha256": "9e9e30f8fb5a2b201aae18f1853e31432e5dafef7570b4cfb23eee35fc74e0dd"
   },
   "MS-079": {
    "path": "docs/merged-lectures/병역법/본법_43.txt",
-   "sha256": "f3b4d3be22b4c87862fef5cefb31bbaa79f7928a287ca7b567fffb1cf324424d"
+   "sha256": "f3b4d3be22b4c87862fef5cefb31bbaa79f7928a287ca7b567fffb1cf324424d",
+   "text_sha256": "e69322b656e78dc7f02373f30974a7d43ca5375d9d04872c4cd9df3fe2b9557a"
   },
   "MS-080": {
    "path": "docs/merged-lectures/병역법/본법_44.txt",
-   "sha256": "73fcf3e94c45b028614ce08521df438aef902170ada5e9bfa9d4f428dab0c03d"
+   "sha256": "73fcf3e94c45b028614ce08521df438aef902170ada5e9bfa9d4f428dab0c03d",
+   "text_sha256": "6349d000ba0ff1ca86711e5ba87ce2998b40b044f73952b173c3aa27e4e184b8"
   },
   "MS-082": {
    "path": "docs/merged-lectures/병역법/본법_46.txt",
-   "sha256": "1ce127120a9bd4192e18e7545cbab02e26541d3a586f0f667911231fdc35247b"
+   "sha256": "1ce127120a9bd4192e18e7545cbab02e26541d3a586f0f667911231fdc35247b",
+   "text_sha256": "4f54bb86cf496208a4c77d33c41cb2d18d9b9a0f2707f2435d1685fbd012fb7e"
   },
   "MS-083": {
    "path": "docs/merged-lectures/병역법/본법_47.txt",
-   "sha256": "d5b7004f96d04be467c72c728cfb46c724ba0f64815895a69ec8d2e59a3239fc"
+   "sha256": "d5b7004f96d04be467c72c728cfb46c724ba0f64815895a69ec8d2e59a3239fc",
+   "text_sha256": "89ec91b24f93ce1b3a2a854aea9eca62a7d652f2ab94e2bd6a4fade0180c23b0"
   },
   "MS-084": {
    "path": "docs/merged-lectures/병역법/본법_48.txt",
-   "sha256": "930efa06ea07e7fc52843088230a8a213e23659f8b7ad9aff02828beb4fd4ae0"
+   "sha256": "930efa06ea07e7fc52843088230a8a213e23659f8b7ad9aff02828beb4fd4ae0",
+   "text_sha256": "c8a9401a03b49d2566f4674cbbf1591ec7d67750e530debf6be9cb190440ee0f"
   },
   "MS-086": {
    "path": "docs/merged-lectures/병역법/본법_50.txt",
-   "sha256": "1a7829ca2a12d014a2549a6cc592bf5cb7bf0ba89fe4dff6cf89219d34f4a19a"
+   "sha256": "1a7829ca2a12d014a2549a6cc592bf5cb7bf0ba89fe4dff6cf89219d34f4a19a",
+   "text_sha256": "d339c0811f183efc933ced3e92bee1a59f19925009693c57eb35aa3527a49f8b"
   },
   "MS-090": {
    "path": "docs/merged-lectures/병역법/본법_54.txt",
-   "sha256": "e66e87969438d1f077ca986d2613918023996aab5b6322b0fdcc859806e8c218"
+   "sha256": "e66e87969438d1f077ca986d2613918023996aab5b6322b0fdcc859806e8c218",
+   "text_sha256": "4617d84ea1df711ce87db961f2f3efb22d90a66f399dee03e83f52b8fc1f3423"
   },
   "MS-091": {
    "path": "docs/merged-lectures/병역법/본법_55.txt",
-   "sha256": "897130a437dcbfc0cccf4adebad81a28ef85607cf36898cd3c589a5b5ba81de8"
+   "sha256": "897130a437dcbfc0cccf4adebad81a28ef85607cf36898cd3c589a5b5ba81de8",
+   "text_sha256": "ba62ca8b7cc4b70b01f0a9087c83a9d64c5b29943781e36542803dfc62480e59"
   },
   "MS-094": {
    "path": "docs/merged-lectures/병역법/본법_58.txt",
-   "sha256": "c8035d8561e76b4f7c9f3738367683b749b806f3e997e78292f9d26a830173ea"
+   "sha256": "c8035d8561e76b4f7c9f3738367683b749b806f3e997e78292f9d26a830173ea",
+   "text_sha256": "65d4c4d3e41cf8dab943b0e1deeefefd4b71c6727c9af7cf8266bce65959515d"
   },
   "MS-098": {
    "path": "docs/merged-lectures/병역법/본법_62.txt",
-   "sha256": "ff7305452ba20b217a67b1f4669bb997c6b4b7f25451688e5f5b7d9da8fb9b59"
+   "sha256": "ff7305452ba20b217a67b1f4669bb997c6b4b7f25451688e5f5b7d9da8fb9b59",
+   "text_sha256": "ec3d4461f5bb5785786ce8f56a49e34e88ff18558aef81374b1b638a5b50ccdc"
   },
   "MS-099": {
    "path": "docs/merged-lectures/병역법/본법_63.txt",
-   "sha256": "217bcdccdd49eea360a71f6e251a414bc8a1d0beae7b87c42114ac3ee147f527"
+   "sha256": "217bcdccdd49eea360a71f6e251a414bc8a1d0beae7b87c42114ac3ee147f527",
+   "text_sha256": "ede74f769a0d5f7f37535ea818f780c7a4d31f47f9a8755629b7f151c7e4a928"
   },
   "MS-100": {
    "path": "docs/merged-lectures/병역법/본법_63의2.txt",
-   "sha256": "54bf8b86eaab6514a0026ad841fce41a76203f3ea9d03bab05d15a7c038f768c"
+   "sha256": "54bf8b86eaab6514a0026ad841fce41a76203f3ea9d03bab05d15a7c038f768c",
+   "text_sha256": "75790879058845f35c4354c96c463dd78301fc221c509eb5ab068ada9bfa97f7"
   },
   "MS-102": {
    "path": "docs/merged-lectures/병역법/본법_65.txt",
-   "sha256": "1e12501ae3422eb9ed20a23cac55ce47d4681523f5e0bd05c73fb41d1ea435fd"
+   "sha256": "1e12501ae3422eb9ed20a23cac55ce47d4681523f5e0bd05c73fb41d1ea435fd",
+   "text_sha256": "0a48adc97ba646d7f90409658fdf15f78d7ca849935864354435a32bf40ecb65"
   },
   "MS-104": {
    "path": "docs/merged-lectures/병역법/본법_66.txt",
-   "sha256": "e0cbc0ceaefc822d39b5deab9a90c7be05ebc4900ea84cb95ab44edd2c8b0370"
+   "sha256": "e0cbc0ceaefc822d39b5deab9a90c7be05ebc4900ea84cb95ab44edd2c8b0370",
+   "text_sha256": "5c641d3804b2b0a9d9c3b49ea8a2ce8beb23f073669fda499c956c1670a83d99"
   },
   "MS-106": {
    "path": "docs/merged-lectures/병역법/본법_68.txt",
-   "sha256": "dc9c359e311643827698310509fcea2488198e3a31663b39e9d37aa617da6c92"
+   "sha256": "dc9c359e311643827698310509fcea2488198e3a31663b39e9d37aa617da6c92",
+   "text_sha256": "a2c920e76a9ddaabce6ceddf8e13eee76cc79ff69c0cab6a7f34ea9db2a1ab82"
   },
   "MS-107": {
    "path": "docs/merged-lectures/병역법/본법_69.txt",
-   "sha256": "10feeab19898f96d3ff0d902588e39ffb22a8f032aee4db6e7c96c7f1e790687"
+   "sha256": "10feeab19898f96d3ff0d902588e39ffb22a8f032aee4db6e7c96c7f1e790687",
+   "text_sha256": "bbf9cc375c2c25e8f75b39db0a570a64a28c5f20955d6888860d5abd30404e17"
   },
   "MS-112": {
    "path": "docs/merged-lectures/병역법/본법_73.txt",
-   "sha256": "b9067bf57c921d59319398bd1bcb3282a6dfc1e94328cdd662634f0b5a44f9b3"
+   "sha256": "b9067bf57c921d59319398bd1bcb3282a6dfc1e94328cdd662634f0b5a44f9b3",
+   "text_sha256": "874b5de3747fd4d9bf77cf25e64433beb8c6091e6ae4cc25781417ab74e34bd2"
   },
   "MS-113": {
    "path": "docs/merged-lectures/병역법/본법_74.txt",
-   "sha256": "4c52c49fbc7d74baa4fd90459de191a6a55aa839ef19cdb939e3795fc62ee898"
+   "sha256": "4c52c49fbc7d74baa4fd90459de191a6a55aa839ef19cdb939e3795fc62ee898",
+   "text_sha256": "45b2c801d7ef1004f6cd51b98c78b0fb12470d434b445dbdc1fff17e07bf4747"
   },
   "MS-119": {
    "path": "docs/merged-lectures/병역법/본법_75.txt",
-   "sha256": "e5b76d98c3d33678716dfd49de735aee7a242550fbe44a5782be46a292427d89"
+   "sha256": "e5b76d98c3d33678716dfd49de735aee7a242550fbe44a5782be46a292427d89",
+   "text_sha256": "c604bfac195d66513c78de1aa52804512c5cfe5eee6d60de4cd419c165e9ee94"
   },
   "MS-124": {
    "path": "docs/merged-lectures/병역법/본법_77의2.txt",
-   "sha256": "46fd65e9701082d9fb2dc87035d4622b083788d3504be9816e1fbcea9af2bc72"
+   "sha256": "46fd65e9701082d9fb2dc87035d4622b083788d3504be9816e1fbcea9af2bc72",
+   "text_sha256": "76ca8710cae93ea490e1746fa2024d68419db085209e11f5b50dd2cb0d00cac9"
   },
   "MS-126": {
    "path": "docs/merged-lectures/병역법/본법_77의4.txt",
-   "sha256": "a1ffc534931158de7cb6058408a1a29059f70b1ccde0ad3c46224c821aa2c9e1"
+   "sha256": "a1ffc534931158de7cb6058408a1a29059f70b1ccde0ad3c46224c821aa2c9e1",
+   "text_sha256": "c9cc7f787f01557e680aac073833122a0c586c0f7edc2ab49ff8217247988ef0"
   },
   "MS-127": {
    "path": "docs/merged-lectures/병역법/본법_77의5.txt",
-   "sha256": "805e87d02d243c941116bac70a0b6f7e100c0fb7369942df82e2a2a966ee7e9f"
+   "sha256": "805e87d02d243c941116bac70a0b6f7e100c0fb7369942df82e2a2a966ee7e9f",
+   "text_sha256": "dbaeeee156995cefc93471498dfa52847da014634e8deb979a11eb404d6c4b44"
   },
   "MS-130": {
    "path": "docs/merged-lectures/병역법/본법_79.txt",
-   "sha256": "5f53775e2512a2c01a1eaa6121eaf3c00349f7d9110e6555991fc8990df0690b"
+   "sha256": "5f53775e2512a2c01a1eaa6121eaf3c00349f7d9110e6555991fc8990df0690b",
+   "text_sha256": "ce0d7d48d9f319d5f72b716b7bf81960828c2a0bfb2ccb7dbeaf02ba8a2bef70"
   },
   "MS-141": {
    "path": "docs/merged-lectures/병역법/본법_83.txt",
-   "sha256": "578c41647782d6f40ed32ef4e92d056b26b5678340336432cb6b062e505d306a"
+   "sha256": "578c41647782d6f40ed32ef4e92d056b26b5678340336432cb6b062e505d306a",
+   "text_sha256": "ca690d8ef6a408cedd9f7058107f031571e1432eaf8a4e661ff721ef68225603"
   },
   "MS-147": {
    "path": "docs/merged-lectures/병역법/본법_87.txt",
-   "sha256": "b4a0141e2458bad1863ccedd502545ad2a0e4422562c7375a8c0bee6c72d43e2"
+   "sha256": "b4a0141e2458bad1863ccedd502545ad2a0e4422562c7375a8c0bee6c72d43e2",
+   "text_sha256": "97022041a20156b3e13b9bf2f68b589ae0f123893c8bf45d7721b27f55e6dd58"
   },
   "MS-157": {
    "path": "docs/merged-lectures/병역법/본법_91.txt",
-   "sha256": "af014cbdc3452dfa6e94200681ad34618e3eab0e7dcd1756fd412f9b8929470d"
+   "sha256": "af014cbdc3452dfa6e94200681ad34618e3eab0e7dcd1756fd412f9b8929470d",
+   "text_sha256": "ceaa21dd5396997fa44fc576b411e8b3d1cd8ede376a5503c73df2fbc2af8aa6"
   },
   "MS-161": {
    "path": "docs/merged-lectures/병역법/본법_93.txt",
-   "sha256": "7b4011f2a4f482e20d66adff6a32e5337457db2c4bc04ae5d43eb194103326f3"
+   "sha256": "7b4011f2a4f482e20d66adff6a32e5337457db2c4bc04ae5d43eb194103326f3",
+   "text_sha256": "92c004a73de3f9fd44f662ead9f4af7884f2f2ebade01a2f2dd77d538801e384"
   },
   "MS-163": {
    "path": "docs/merged-lectures/병역법/본법_94.txt",
-   "sha256": "8be93eab698a5f2e71fb8007a1465d341a09ed0addc52688844d67802fa29f9c"
+   "sha256": "8be93eab698a5f2e71fb8007a1465d341a09ed0addc52688844d67802fa29f9c",
+   "text_sha256": "8045c5b0586e9aadf4c7ef3379335a8f216429189920d47235478492c01447e9"
   },
   "RL-003": {
    "path": "docs/merged-lectures/예비군법/본법_3.txt",
-   "sha256": "fe8e3fa9dd44d7da30e596a115433bc76060d03a8cb168ae1404307c063d9e94"
+   "sha256": "fe8e3fa9dd44d7da30e596a115433bc76060d03a8cb168ae1404307c063d9e94",
+   "text_sha256": "1b4d27857e9e9151d7606ccbac85e9474e07634aedf6edcd7bf455672d46130f"
   },
   "RL-005": {
    "path": "docs/merged-lectures/예비군법/본법_3의3.txt",
-   "sha256": "7daaadb90c948b569258327006b7259bc866378cd6170c1405eddd0cefbb2684"
+   "sha256": "7daaadb90c948b569258327006b7259bc866378cd6170c1405eddd0cefbb2684",
+   "text_sha256": "b147ba1d20f4b5c1f3df57dae86e69cb3c2c6ca8d28a6bff745551b51050e235"
   },
   "RL-006": {
    "path": "docs/merged-lectures/예비군법/본법_4.txt",
-   "sha256": "94f21c6deac39d8bb27debb0ee390715983fbe3cfd65d9c7421f040d70e829ce"
+   "sha256": "94f21c6deac39d8bb27debb0ee390715983fbe3cfd65d9c7421f040d70e829ce",
+   "text_sha256": "5e7164c3e36e0a8c5f2379dcacc47514633fb500f8b7c9d713446ebdbeb2a3ab"
   },
   "RL-007": {
    "path": "docs/merged-lectures/예비군법/본법_5.txt",
-   "sha256": "b54f6b1b1c6c86e0f42f17859f0f72166d0816e66f5222fc5a7724bc669bca88"
+   "sha256": "b54f6b1b1c6c86e0f42f17859f0f72166d0816e66f5222fc5a7724bc669bca88",
+   "text_sha256": "6b2c88e41e561557c83303fe1ec7b0d784c2a2c5b1110c80df37d6429520598c"
   },
   "RL-009": {
    "path": "docs/merged-lectures/예비군법/본법_6의2.txt",
-   "sha256": "05a7983a3302dbef1ceafcf1111d50ff7e7564274438f1c43d8317a8ce091a82"
+   "sha256": "05a7983a3302dbef1ceafcf1111d50ff7e7564274438f1c43d8317a8ce091a82",
+   "text_sha256": "843f6faea0b79037e041c040428ef399c1f5eb893223c4b9054129d34acd17b3"
   },
   "RL-014": {
    "path": "docs/merged-lectures/예비군법/본법_8의2.txt",
-   "sha256": "6af4ba1bdb181caf13813d1fb30ba10bf273bbe99fe9ae9191c782217e753c12"
+   "sha256": "6af4ba1bdb181caf13813d1fb30ba10bf273bbe99fe9ae9191c782217e753c12",
+   "text_sha256": "9e3daf4c0c4725982b21ad08a139ab003d55f7fb04f4edf8554f3c377c980a84"
   },
   "RL-019": {
    "path": "docs/merged-lectures/예비군법/본법_10의4.txt",
-   "sha256": "f07d2cae8be1a33b17d9de45268839925177bc905f9372c81c83d7a70ceca083"
+   "sha256": "f07d2cae8be1a33b17d9de45268839925177bc905f9372c81c83d7a70ceca083",
+   "text_sha256": "03ce10781cb0192c2c317c492c4a28336afed0d5f1605c5647d6c3b418c7bb3e"
   },
   "RL-020": {
    "path": "docs/merged-lectures/예비군법/본법_10의5.txt",
-   "sha256": "98ee2bccac502349ceec62093f5e331398a554a8a9b7390beb09ad72c9b2d587"
+   "sha256": "98ee2bccac502349ceec62093f5e331398a554a8a9b7390beb09ad72c9b2d587",
+   "text_sha256": "995b600de091bac8f8cd7e641eee42a252988128cd9b0d0551bcbbe3ef3899b8"
   },
   "RL-024": {
    "path": "docs/merged-lectures/예비군법/본법_14.txt",
-   "sha256": "1c026f1857ab9a033b9f6af68ce2dd4532636e340270388a98950f495ff7bbc6"
+   "sha256": "1c026f1857ab9a033b9f6af68ce2dd4532636e340270388a98950f495ff7bbc6",
+   "text_sha256": "d60f01c57496c12b7cc7cc5cdb088fc647dda0b64a3e1639a5d7f93e1cfa82d0"
   },
   "RL-025": {
    "path": "docs/merged-lectures/예비군법/본법_14의2.txt",
-   "sha256": "2963decf3a42b93f01a09f5b55f3d44120556775791da4886aa5251bdae2b18f"
+   "sha256": "2963decf3a42b93f01a09f5b55f3d44120556775791da4886aa5251bdae2b18f",
+   "text_sha256": "e07d63b62c7d6776834c3e5adf3ebbb5f07f5143a4ab80a3baac9830003fd307"
   },
   "RL-031": {
    "path": "docs/merged-lectures/예비군법/육성규칙_1-5.txt",
-   "sha256": "eb28eed10e907831786a175dec6b3d1c6e1bab4479a8d5ceb4c498d8c87a02a7"
+   "sha256": "eb28eed10e907831786a175dec6b3d1c6e1bab4479a8d5ceb4c498d8c87a02a7",
+   "text_sha256": "f6984d8c4eaf4148eb51136d2b652b4c8b330fe7c973d89805c9a0b714c4b394"
   },
   "RL-033": {
    "path": "docs/merged-lectures/예비군법/육성규칙_16-18.txt",
-   "sha256": "bc00c5f7bed777f6a92d181da6b0e705fd952334aed02ad92977e926a8e0a9c4"
+   "sha256": "bc00c5f7bed777f6a92d181da6b0e705fd952334aed02ad92977e926a8e0a9c4",
+   "text_sha256": "7f362881647e9c061c984990ec1d8fb79af99a50e18ec005606336f947e040ff"
   },
   "TB-002": {
    "path": "docs/merged-lectures/통합방위법/통합방위법_제2조.txt",
-   "sha256": "7ad7905e5afe06ee6557ebb6703ebaf02214747023ee5b0070e1ff93132b0b7a"
+   "sha256": "7ad7905e5afe06ee6557ebb6703ebaf02214747023ee5b0070e1ff93132b0b7a",
+   "text_sha256": "9ebb871e958c5f0a9ba74c128d78172eae5d310ede14276c37e2f2f3dfd2152c"
   },
   "TB-006": {
    "path": "docs/merged-lectures/통합방위법/통합방위법_제6조.txt",
-   "sha256": "aa63516a404abae9034162cc4f31e576398b28d89e1fb7e7de8a22f4eab2ce68"
+   "sha256": "aa63516a404abae9034162cc4f31e576398b28d89e1fb7e7de8a22f4eab2ce68",
+   "text_sha256": "2a8132dde411a0fc44a9741c2a5fd80c1b5ab905325891fde91b45a612c06188"
   },
   "TB-012": {
    "path": "docs/merged-lectures/통합방위법/통합방위법_제11조.txt",
-   "sha256": "a2954905e96e64d245ffa99807bdd55713018af2c0e9bd38c45846b3b38f4f1e"
-  },
-  "TB-014": {
-   "path": "docs/merged-lectures/통합방위법/통합방위법_제13조.txt",
-   "sha256": "7c489e2dacee1d76ebdf8d3543537e4ace5e1f8a76a4e6133e993df1d1decaf4"
+   "sha256": "a2954905e96e64d245ffa99807bdd55713018af2c0e9bd38c45846b3b38f4f1e",
+   "text_sha256": "2162e7e9c3b246ce73d0e3777c7ab64279522f56fbc7ecdfa6678eabee8bbf6b"
   },
   "TB-017": {
    "path": "docs/merged-lectures/통합방위법/통합방위법_제16조.txt",
-   "sha256": "0f7b3bb7462af83ee4afde92e1cb14263656c3a5926edefd6b658296a459d481"
+   "sha256": "0f7b3bb7462af83ee4afde92e1cb14263656c3a5926edefd6b658296a459d481",
+   "text_sha256": "544b4ac7480bd57547edf390a281ebcc5237d96c84c267f8b1132b3d87fef975"
   },
   "TB-018": {
    "path": "docs/merged-lectures/통합방위법/통합방위법_제17조.txt",
-   "sha256": "ae658eab0186763a0bb477a9d230347d3a1d2c4c26674a09166b6bb88ea1d38f"
+   "sha256": "ae658eab0186763a0bb477a9d230347d3a1d2c4c26674a09166b6bb88ea1d38f",
+   "text_sha256": "99cd5fdc78e9f6b7cca60d5280ec636fb9ad14a7a722636a8bac9d962a2f91e0"
   },
   "TB-023": {
    "path": "docs/merged-lectures/통합방위법/통합방위법_제22조.txt",
-   "sha256": "ea56015be5ae8be852aa5a2700fe3501b90e97003e4a0e89cb94e690849ef7a8"
+   "sha256": "ea56015be5ae8be852aa5a2700fe3501b90e97003e4a0e89cb94e690849ef7a8",
+   "text_sha256": "c6277da9a9506b0f85ca33f11900991d678a83ac947db608df239ab2613821a9"
   },
   "TB-025": {
    "path": "docs/merged-lectures/통합방위법/통합방위법_제24조.txt",
-   "sha256": "ebc095a2e53d1a3f2eaf0aa5d7e33fb1387c40b7cac97008702f0b420ad34190"
+   "sha256": "ebc095a2e53d1a3f2eaf0aa5d7e33fb1387c40b7cac97008702f0b420ad34190",
+   "text_sha256": "0b3df7375ad3110750e2fcaa1221adebfc3c41cf324a4e4cef56c9625d1aaf12"
   }
  },
  "times": [],
- "revision": 2
+ "revision": 3,
+ "no_live_text": [
+  "DR-047",
+  "DR-052",
+  "MS-009",
+  "MS-019",
+  "MS-054",
+  "MS-102",
+  "MS-124",
+  "RL-005"
+ ]
 }

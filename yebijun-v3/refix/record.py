@@ -12,6 +12,7 @@ for course in sorted({i[:2] for i, _ in items}):
     renderer = None
     for ident, units in items:
         if ident[:2] != course: continue
+        if not (src / f'{ident}.txt').exists(): print(ident, 'no text, skipped', flush=True); continue
         text = (src / f'{ident}.txt').read_text('utf-8').strip('\r\n') + '\n'
         plan = planning.build_plan(ident, text); overlay = runtime.course_pronunciation('single_pass', course)
         if overlay: plan = overlay.apply_to_plan(plan)
@@ -34,5 +35,5 @@ for course in sorted({i[:2] for i, _ in items}):
                         row.update(ok=True, file=name, seconds=round(r['sample_count'] / r['sample_rate'], 2))
                 rows.append(row); print(ident, k, seed, row['status'], row.get('seconds'), round(time.time() - t00), flush=True)
                 (out / 'rows.json').write_text(json.dumps(rows))
-    runtime.close_renderer(renderer)
+    if renderer: runtime.close_renderer(renderer)
 print('units', len({(r['id'], r['unit']) for r in rows}), 'takes', len(rows), 'ok', sum(r['ok'] for r in rows))
