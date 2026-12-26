@@ -28,6 +28,10 @@ def squeeze(seg, keep=9, longest=18):
     for a, b in cuts: out.append(seg[cur:a]); cur = b
     return np.concatenate(out + [seg[cur:]])
 
+def trim(x):
+    """Drop silence at both ends beyond 50 ms."""
+    l = np.flatnonzero(loud(x)); return x[max(0, l[0] - 1) * HOP:(l[-1] + 2) * HOP]
+
 def measure(x, timing):
     bad = []
     for t in timing:
@@ -45,7 +49,10 @@ def one(ver, lid, work):
     if abs(len(x) - meta['sample_count']) > 2400: raise SystemExit(f'{lid}: decoded length differs')
     x = np.concatenate([x[:meta['sample_count']], np.zeros(max(0, meta['sample_count'] - len(x)), np.float32)])
     swap = {int(k): v for k, v in kit['swap'].items()}; sq = set(kit['squeeze']); wav = {}
-    for w in set(swap.values()): (work / 'w.wav').write_bytes(window.get(f'bisang-fix-wav-v1/{w}.wav')); wav[w] = pcm(work / 'w.wav')
+    for w in set(swap.values()):  # 'n142+n143' = one long sentence recorded in parts, 0.4 s between them
+        got = []
+        for p in w.split('+'): (work / 'w.wav').write_bytes(window.get(f'bisang-fix-wav-v1/{p}.wav')); got += [trim(pcm(work / 'w.wav')) if '+' in w else pcm(work / 'w.wav'), np.zeros(9600, np.float32)]
+        wav[w] = np.concatenate(got[:-1])
     pieces, cur, shift, done, cut = [], 0, 0, [], []
     for t in meta['sentence_timing']:
         a, b = t['start_sample'], t['end_sample']; pieces.append(x[cur:a]); cur = b; seg = x[a:b]
