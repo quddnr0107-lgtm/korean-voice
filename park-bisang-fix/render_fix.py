@@ -13,7 +13,7 @@ if len(timing['sentence_timing']) != len(kit['sent']) or kit['sb']['states'][-1]
 for n in ('sb', 'sent'): (work / f'{n}.json').write_text(json.dumps(kit[n], ensure_ascii=False), encoding='utf-8')
 for p in kit['photos']: (work / 'photos' / f'{p}.jpg').write_bytes(window.get(f'bisang-fix-kit-v1/photos/{p}.jpg'))
 t0 = time.time()
-r = subprocess.run([sys.executable, '-I', str(HERE / 'render_v3.py'), str(work / 'sb.json'), str(work / 'sent.json'), str(work / 'out'), '--sans-r', str(f / 'NotoSansCJK-Regular.ttc'), '--sans-b', str(f / 'NotoSansCJK-Bold.ttc'),
+r = subprocess.run([sys.executable, '-I', str(HERE / ('render_v3_gy.py' if lid in json.loads((HERE / 'gy-lessons.json').read_text()) else 'render_v3.py')), str(work / 'sb.json'), str(work / 'sent.json'), str(work / 'out'), '--sans-r', str(f / 'NotoSansCJK-Regular.ttc'), '--sans-b', str(f / 'NotoSansCJK-Bold.ttc'),
                     '--serif', str(f / 'NotoSerifCJK-Regular.ttc'), '--timing', str(work / 't.json'), '--audio', str(work / 'a.mp3'), '--photos', str(work / 'photos')], capture_output=True, text=True)
 mp4 = next(iter(sorted((work / 'out').glob('*.mp4'))), None)
 if r.returncode or not mp4: raise SystemExit(f'{lid}: render failed (exit {r.returncode})')

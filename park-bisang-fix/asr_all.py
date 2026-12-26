@@ -24,7 +24,7 @@ def hear(job):
     return out
 def main():
     import window
-    pre, md, work = sys.argv[1], sys.argv[2], Path(sys.argv[3]); work.mkdir(parents=True, exist_ok=True); fixed = set(json.loads((Path(__file__).parent / 'lessons.json').read_text()))
+    pre, md, work = sys.argv[1], sys.argv[2], Path(sys.argv[3]); work.mkdir(parents=True, exist_ok=True); fixed = set(json.loads((Path(__file__).parent / 'lessons.json').read_text())) | set(json.loads((Path(__file__).parent / 'gy-lessons.json').read_text()))
     with ProcessPoolExecutor(4) as ex:
         for lid in sys.argv[4:]:
             base = pre if pre.startswith('bisang-audio-src') or lid in fixed else 'bisang-audio-src-20261219/'

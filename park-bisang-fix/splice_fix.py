@@ -6,6 +6,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import window
 SR, HOP = 24000, 1200
+GY = set(json.loads((Path(__file__).parent / 'gy-lessons.json').read_text()))  # 경비지도사 임시 번호
 
 def pcm(path, fmt='f32le', typ=np.float32):
     return np.frombuffer(subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-i', str(path), '-ac', '1', '-ar', str(SR), '-f', fmt, '-'], capture_output=True, check=True).stdout, typ)
@@ -44,8 +45,9 @@ def measure(x, timing):
 def one(ver, lid, work):
     out = f'bisang-audio-{ver}/{lid}'
     if window.exists(out + '.json') and window.exists(out + '.mp3'): print(lid, 'already stored'); return
-    kit = json.loads(window.get(f'bisang-fix-kit-v1/lesson/{lid}.json')); meta = json.loads(window.get(f'bisang-audio-src-20261219/{lid}.json'))
-    (work / 'a.mp3').write_bytes(window.get(f'bisang-audio-src-20261219/{lid}.mp3')); x = pcm(work / 'a.mp3')
+    src = 'bisang-audio-v3' if lid in GY else 'bisang-audio-src-20261219'
+    kit = json.loads(window.get(f'bisang-fix-kit-v1/lesson/{lid}.json')); meta = json.loads(window.get(f'{src}/{lid}.json'))
+    (work / 'a.mp3').write_bytes(window.get(f'{src}/{lid}.mp3')); x = pcm(work / 'a.mp3')
     if abs(len(x) - meta['sample_count']) > 2400: raise SystemExit(f'{lid}: decoded length differs')
     x = np.concatenate([x[:meta['sample_count']], np.zeros(max(0, meta['sample_count'] - len(x)), np.float32)])
     swap = {int(k): v for k, v in kit['swap'].items()}; sq = set(kit['squeeze']); wav = {}

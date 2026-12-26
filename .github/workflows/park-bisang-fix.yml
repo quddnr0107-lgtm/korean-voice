@@ -35,7 +35,7 @@ jobs:
               if mode=='asr': all_=json.load(open('park-bisang-fix/all-lessons.json'))
               if mode=='seal': w.append('all')
               if mode=='render': vv=w[2]; assert re.fullmatch('v[4-7]',vv)
-              ids=all_ if w[-1]=='all' else w[-1].split(','); assert ids and set(ids)<=set(all_)
+              gy=json.load(open('park-bisang-fix/gy-lessons.json')); ids=all_ if w[-1]=='all' else gy if w[-1]=='gy' else w[-1].split(','); assert ids and set(ids)<=set(all_)|set(gy)
               k={'splice':20,'seal':10,'asr':20}.get(mode,len(ids)); assert mode in ('splice','render','seal','asr') and k<=256
               m=[{'n':i,'ids':' '.join(ids[i::k])} for i in range(k) if ids[i::k]]
           print('mode='+mode); print('av='+av); print('vv='+vv); print('matrix='+json.dumps({'include':m},separators=(',',':')))
