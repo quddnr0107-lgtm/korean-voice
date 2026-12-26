@@ -1,7 +1,7 @@
 name: Park Sojeong bisang voice repair (protected)
 # 비상계획관 강의 음성 고치기. 원고·음성·화면 구성표·사진은 이 저장소에 없다 — 잡이 GitHub OIDC 로 yebijun 의 비공개 창구에서 받아
 # 임시 폴더에서 쓰고 지운다. 결과도 비공개 R2 로만 간다. 로그에는 번호와 숫자만 찍는다.
-# 시작: park-bisang-fix/go/NNN 추가. 내용 = "synth" | "splice v2 all|ID,ID" | "render v2 v4 all|ID,ID" | "seal v2"
+# 시작: park-bisang-fix/go/NNN 추가. 내용 = "synth" | "splice v2 all|ID,ID" | "render v2 v4 all|ID,ID" | "seal v2" | "asr src|v2 all|ID,ID"
 on:
   push:
     branches: [production/park-bisang-fix-20261226]
@@ -31,11 +31,12 @@ jobs:
           av=vv=''
           if mode=='synth': m=[{'n':i,'ids':''} for i in range(20)]
           else:
-              av=w[1]; assert re.fullmatch('v[2-5]',av)
+              av=w[1]; assert re.fullmatch('v[2-5]|src',av) and (av!='src' or mode=='asr')
+              if mode=='asr': all_=json.load(open('park-bisang-fix/all-lessons.json'))
               if mode=='seal': w.append('all')
               if mode=='render': vv=w[2]; assert re.fullmatch('v[4-7]',vv)
               ids=all_ if w[-1]=='all' else w[-1].split(','); assert ids and set(ids)<=set(all_)
-              k={'splice':20,'seal':10}.get(mode,len(ids)); assert mode in ('splice','render','seal') and k<=256
+              k={'splice':20,'seal':10,'asr':20}.get(mode,len(ids)); assert mode in ('splice','render','seal','asr') and k<=256
               m=[{'n':i,'ids':' '.join(ids[i::k])} for i in range(k) if ids[i::k]]
           print('mode='+mode); print('av='+av); print('vv='+vv); print('matrix='+json.dumps({'include':m},separators=(',',':')))
           PY
@@ -239,3 +240,32 @@ jobs:
           PY
           gh release upload "$RELEASE" bisang-sealed-index.json bisang-audio-catalog.json --repo "$GITHUB_REPOSITORY" --clobber
           gh release view "$RELEASE" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets|length'
+  asr:
+    needs: plan
+    if: needs.plan.outputs.mode == 'asr'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions: { contents: read, id-token: write }
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Recognizers (public models)
+        run: |
+          set -eu
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          python3 -m venv "$RUNNER_TEMP/asr" && "$RUNNER_TEMP/asr/bin/pip" install -q sherpa-onnx rapidfuzz numpy
+          mkdir "$RUNNER_TEMP/m" && cd "$RUNNER_TEMP/m" && B=https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models
+          for n in sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17:sv sherpa-onnx-whisper-turbo:wh; do curl -sSfL --retry 5 -o m.tar.bz2 $B/${n%%:*}.tar.bz2; tar xjf m.tar.bz2; mv ${n%%:*} ${n##*:}; rm m.tar.bz2; done
+      - name: Listen and compare (numbers only in the log)
+        env: { REPORT: "${{ needs.plan.outputs.av == 'src' && '1' || '' }}" }
+        run: |
+          umask 077
+          P=bisang-audio-${{ needs.plan.outputs.av }}/; [ "${{ needs.plan.outputs.av }}" = src ] && P=bisang-audio-src-20261219/
+          "$RUNNER_TEMP/asr/bin/python" park-bisang-fix/asr_all.py "$P" "$RUNNER_TEMP/m" "$RUNNER_TEMP/s" ${{ matrix.ids }} 2> "$RUNNER_TEMP/err" || { grep -vE "resampler|sample_rate|token limit|^$" "$RUNNER_TEMP/err" | tail -4; exit 1; }
+      - if: always()
+        run: rm -rf "$RUNNER_TEMP/s"
