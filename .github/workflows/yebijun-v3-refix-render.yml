@@ -1,0 +1,196 @@
+name: Owner-only yebijun 보라 voice repair 2 (splice, video, playback pack)
+# 지금 음성(암호화 릴리스)에 고친 문장·한숨·쉼 편집을 적용하고 영상을 다시 만든다.
+# 비공개 입력은 소유자 수신 키로 봉인된 암호문으로만 받고, 보호 환경의 키로 오프라인에서만 연다. 밖으로 나가는 것도 암호문뿐이다.
+on:
+  push:
+    branches: [owner/yebijun-v3-render-20261219]
+    paths: [yebijun-v3/refix/render-request.json]
+permissions:
+  contents: write
+concurrency:
+  group: yebijun-v3-refix-render
+  cancel-in-progress: false
+env:
+  REQ: yebijun-v3/refix/render-request.json
+  F: /usr/share/fonts/opentype/noto
+jobs:
+  smoke:
+    if: github.repository == 'quddnr0107-lgtm/korean-voice'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          r = json.load(open(os.environ['REQ'])); assert 0 < len(r['chunks']) + len(r['late']) <= 200
+          m = [{'n': n, 'lessons': i, 'late': 'yes'} for n, i in enumerate(r['late'])]
+          m += [{'n': n + len(m), 'lessons': ' '.join(c), 'late': ''} for n, c in enumerate(r['chunks'])]
+          print('matrix=' + json.dumps({'include': m}))
+          PY
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: fe452a9a14d3d848199d47b5841be0a2c6420452
+          persist-credentials: false
+          path: engine
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Install everything the real jobs use
+        run: |
+          (cd engine && bash bora-production/setup_single_pass_runtime.sh && bash bora-production/download_single_pass_model.sh) > "$RUNNER_TEMP/setup.log" 2>&1 || { tail -30 "$RUNNER_TEMP/setup.log"; exit 1; }
+          sudo apt-get install -y -qq fonts-noto-cjk > /dev/null
+          python -m pip install -q --disable-pip-version-check pillow==11.3.0
+          bash yebijun-v3/refix/asr_setup.sh
+      - name: Record, choose, splice, pack and render a made-up mini lesson
+        run: |
+          umask 077; T="$RUNNER_TEMP"; L=TB-001; mkdir -p "$T/home" "$T/src" "$T/fx" "$T/sealed" "$T/assets"
+          UN="$(python yebijun-v3/refix/smoke.py plan engine "$T/in/$L")"
+          python -c "import json,sys;open(sys.argv[2],'w').write(json.load(open(sys.argv[1]))['src'])" "$T/in/$L/late.json" "$T/src/$L.txt"
+          off() { sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env -i PATH="$PATH" HOME="$T/home" RUNNER_TEMP="$T" BORA_MODEL="$BORA_MODEL" BORA_HOST_NETNS="$(readlink /proc/self/ns/net)" ASR_DIR="$T/asr" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 "$@"; }
+          off "$(command -v python)" yebijun-v3/refix/record.py engine "$T/src" "[[\"$L\",$UN]]" 5192,7319 "$T/rec"
+          python yebijun-v3/refix/smoke.py base engine "$T/in/$L" "$T/rec" "$T/plain"
+          off "$T/asrenv/bin/python" yebijun-v3/refix/late.py "$L" "$T/in/$L" "$T/plain/$L/audio.wav" "$T/plain/$L/metadata.json" "$T/rec"
+          python yebijun-v3/refix/apply.py "$T/plain/$L/audio.wav" "$T/plain/$L/metadata.json" "$T/in/$L/edits.json" "$T/in/$L/patches" "$T/fx/$L.wav" "$T/fx/$L.json" "$T/in/$L/override.json"
+          export MEDIA_KEY="$(head -c 32 /dev/urandom | base64)"
+          sudo --preserve-env=MEDIA_KEY unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python)" yebijun-v3/refix/pack48.py "$(readlink /proc/self/ns/net)" "$T/pack" "$L=$T/plain/$L/metadata.json,$T/fx/$L.json,$T/fx/$L.wav"
+          off "$(command -v python)" yebijun-v3/tool/render_v3.py "$T/out/$L" --meta "$T/fx/$L.json" --audio "$T/fx/$L.wav" --story "$T/in/$L/story.json" --photos "$T/assets" --sans-r $F/NotoSansCJK-Regular.ttc --sans-b $F/NotoSansCJK-Bold.ttc --serif $F/NotoSerifCJK-Regular.ttc
+          python yebijun-v3/tool/seal.py "$REQ" "$L" "$T/out/$L/lecture.mp4" "$T/sealed/$L.v3.sealed.bin"; ls -la "$T/pack" "$T/sealed" | awk '{print $5}'
+          for i in $(python -c "import json,os;r=json.load(open(os.environ['REQ']));print(*sorted(r['inputs'])[:3])"); do curl -sSfL --retry 5 -o /tmp/x.bin "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$(python -c "import json,os;print(json.load(open(os.environ['REQ']))['input_commit'])")/voicefix-inputs/$i.bin"; python -c "import hashlib,json,os,sys;assert hashlib.sha256(open('/tmp/x.bin','rb').read()).hexdigest()==json.load(open(os.environ['REQ']))['inputs'][sys.argv[1]]" "$i"; done; echo inputs reachable
+      - name: Draft releases for ciphertext
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for tag in $(python3 -c "import json,os;r=json.load(open(os.environ['REQ']));print(r['release'],*r['pack_releases'].values())"); do
+            gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --draft --title "$tag" --notes "ciphertext only" >/dev/null
+          done
+  render:
+    needs: smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    environment: admin-law-premium-production
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.smoke.outputs.matrix) }}
+    env:
+      LESSONS: ${{ matrix.lessons }}
+      LATE: ${{ matrix.late }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        if: matrix.late
+        with:
+          ref: fe452a9a14d3d848199d47b5841be0a2c6420452
+          persist-credentials: false
+          path: engine
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Install fonts, ffmpeg and Python packages
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk ffmpeg > /dev/null
+          if [ -n "$LATE" ]; then
+            (cd engine && bash bora-production/setup_single_pass_runtime.sh && bash bora-production/download_single_pass_model.sh) > "$RUNNER_TEMP/setup.log" 2>&1 || { tail -30 "$RUNNER_TEMP/setup.log"; exit 1; }
+            bash yebijun-v3/refix/asr_setup.sh
+          fi
+          python -m pip install -q --disable-pip-version-check cryptography==50.0.0 pillow==11.3.0 numpy==2.5.4
+      - name: Download sealed inputs and encrypted live audio (no key)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          umask 077; mkdir -p "$RUNNER_TEMP/sealed-in"
+          C="$(python -c "import json,os;print(json.load(open(os.environ['REQ']))['input_commit'])")"
+          for L in $LESSONS; do for i in $(python -c "import json,os,sys;r=json.load(open(os.environ['REQ']))['inputs'];print(*[k for k in (sys.argv[1],'base-'+sys.argv[1]) if k in r])" "$L"); do
+            curl -sSfL --retry 8 --retry-all-errors --retry-delay 5 -o "$RUNNER_TEMP/sealed-in/$i.bin" "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$C/voicefix-inputs/$i.bin"; done; done
+          for t in 1 2 3; do rm -rf "$RUNNER_TEMP/enc"; python lecture-premium/code/yebijun_v3_export.py download "$RUNNER_TEMP/enc" $LESSONS && break; sleep $((t * 40)); done
+      - name: Open both offline
+        env:
+          ADMIN_LAW_PREMIUM_SOURCE_KEY_B64: ${{ secrets.ADMIN_LAW_PREMIUM_SOURCE_KEY_B64 }}
+          ADMIN_LAW_PREMIUM_MEDIA_KEY_B64: ${{ secrets.ADMIN_LAW_PREMIUM_MEDIA_KEY_B64 }}
+        run: |
+          umask 077; NS="$(readlink /proc/self/ns/net)"
+          sudo --preserve-env=ADMIN_LAW_PREMIUM_SOURCE_KEY_B64 unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
+            "$(command -v python)" yebijun-v3/refix/open_inputs.py "$NS" "$REQ" "$RUNNER_TEMP/sealed-in" "$RUNNER_TEMP/in" $LESSONS $(cd "$RUNNER_TEMP/sealed-in" && ls | sed -n 's/^\(base-.*\)\.bin$/\1/p')
+          sudo --preserve-env=ADMIN_LAW_PREMIUM_MEDIA_KEY_B64 unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
+            "$(command -v python)" lecture-premium/code/yebijun_v3_export.py open "$RUNNER_TEMP/enc" "$RUNNER_TEMP/plain" "$(id -u)" "$NS" $LESSONS
+      - name: Join the live audio and fetch public pictures
+        run: |
+          umask 077
+          for L in $LESSONS; do
+            P="$RUNNER_TEMP/plain/$L"
+            if [ -d "$RUNNER_TEMP/in/base-$L" ]; then ffmpeg -nostdin -v error -i "$RUNNER_TEMP/in/base-$L/base/audio.mp3" -ar 44100 -ac 1 "$P/audio.wav"; cp "$RUNNER_TEMP/in/base-$L/base/metadata.json" "$P/base.json"
+            else python yebijun-v3/tool/join_parts.py "$P" "$P/audio.wav" >/dev/null; cp "$P/metadata.json" "$P/base.json"; fi
+            for t in 1 2 3 4; do python yebijun-v3/tool/assets.py "$RUNNER_TEMP/in/$L/story.json" "$RUNNER_TEMP/assets" >/dev/null 2>&1 && break; sleep $((t * 15)); [ $t = 4 ] && exit 1; done
+          done
+      - name: Record the missing units and choose takes (only lessons still without new takes)
+        if: matrix.late
+        run: |
+          umask 077; T="$RUNNER_TEMP"; mkdir -p "$T/home" "$T/src"
+          SEEDS="$(python -c "import json,os;print(','.join(map(str,json.load(open(os.environ['REQ']))['seeds'])))")"
+          off() { sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env -i PATH="$PATH" HOME="$T/home" RUNNER_TEMP="$T" BORA_MODEL="$BORA_MODEL" BORA_HOST_NETNS="$(readlink /proc/self/ns/net)" ASR_DIR="$T/asr" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 "$@"; }
+          for L in $LESSONS; do
+            I="$T/in/$L"; python -c "import json,sys;open(sys.argv[2],'w').write(json.load(open(sys.argv[1]))['src'])" "$I/late.json" "$T/src/$L.txt"
+            UN="$(python -c "import json,sys;print(json.dumps(json.load(open(sys.argv[1]))['units']))" "$I/late.json")"
+            off "$(command -v python)" yebijun-v3/refix/record.py engine "$T/src" "[[\"$L\",$UN]]" "$SEEDS" "$T/rec-$L"
+            off "$T/asrenv/bin/python" yebijun-v3/refix/late.py "$L" "$I" "$T/plain/$L/audio.wav" "$T/plain/$L/base.json" "$T/rec-$L"
+          done
+      - name: Apply the edits offline
+        run: |
+          umask 077; mkdir -p "$RUNNER_TEMP/fx"
+          for L in $LESSONS; do
+            P="$RUNNER_TEMP/plain/$L"; I="$RUNNER_TEMP/in/$L"; O=(); [ -f "$I/override.json" ] && O=("$I/override.json")
+            echo -n "$L "; python yebijun-v3/refix/apply.py "$P/audio.wav" "$P/base.json" "$I/edits.json" "$I/patches" "$RUNNER_TEMP/fx/$L.wav" "$RUNNER_TEMP/fx/$L.json" "${O[@]}"; rm "$P/audio.wav"
+          done
+      - name: Seal the site playback packs offline
+        id: pack
+        continue-on-error: true
+        env:
+          MEDIA_KEY: ${{ secrets.ADMIN_LAW_PREMIUM_MEDIA_KEY_B64 }}
+        run: |
+          umask 077; A=()
+          for L in $LESSONS; do A+=("$L=$RUNNER_TEMP/plain/$L/metadata.json,$RUNNER_TEMP/fx/$L.json,$RUNNER_TEMP/fx/$L.wav"); done
+          sudo --preserve-env=MEDIA_KEY unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
+            "$(command -v python)" yebijun-v3/refix/pack48.py "$(readlink /proc/self/ns/net)" "$RUNNER_TEMP/pack" "${A[@]}"
+      - name: Render the videos offline and seal video and audio to the owner keys
+        run: |
+          umask 077; mkdir -p "$RUNNER_TEMP/sealed" "$RUNNER_TEMP/up"
+          for L in $LESSONS; do
+            I="$RUNNER_TEMP/in/$L"; O="$RUNNER_TEMP/out/$L"; MS=(); [ -f "$I/manuscript.txt" ] && MS=(--manuscript "$I/manuscript.txt")
+            sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python)" yebijun-v3/tool/render_v3.py "$O" --meta "$RUNNER_TEMP/fx/$L.json" "${MS[@]}" --audio "$RUNNER_TEMP/fx/$L.wav" \
+              --story "$I/story.json" --photos "$RUNNER_TEMP/assets" --sans-r $F/NotoSansCJK-Regular.ttc --sans-b $F/NotoSansCJK-Bold.ttc --serif $F/NotoSerifCJK-Regular.ttc
+            python yebijun-v3/tool/seal.py "$REQ" "$L" "$O/lecture.mp4" "$RUNNER_TEMP/sealed/$L.v3.sealed.bin"
+            echo "$L $(ffprobe -v error -show_entries format=duration,size -of csv=p=0 "$O/lecture.mp4")"; rm -rf "$O"
+            Z="$RUNNER_TEMP/z"; mkdir -p "$Z"; ffmpeg -nostdin -v error -y -i "$RUNNER_TEMP/fx/$L.wav" -c:a libmp3lame -b:a 128k "$Z/audio.mp3"; cp "$RUNNER_TEMP/fx/$L.json" "$Z/metadata.json"; cp "$I/edits.json" "$Z/"
+            (cd "$Z" && zip -q -0 "$RUNNER_TEMP/z.zip" *); python yebijun-v3/tool/seal.py "$REQ" "$L-voicefix" "$RUNNER_TEMP/z.zip" "$RUNNER_TEMP/up/$L.voicefix.sealed.bin"; rm -r "$Z" "$RUNNER_TEMP/z.zip"
+          done
+          rm -rf "$RUNNER_TEMP/plain" "$RUNNER_TEMP/fx" "$RUNNER_TEMP/in" "$RUNNER_TEMP/src"
+      - name: Keep the sealed videos for the private upload job (5 days)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: yebijun-v3-refix-${{ matrix.n }}
+          path: ${{ runner.temp }}/sealed/*.v3.sealed.bin
+          retention-days: 5
+          if-no-files-found: error
+          compression-level: 0
+      - name: Upload sealed audio and packs
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="$(python -c "import json,os;print(json.load(open(os.environ['REQ']))['release'])")"
+          up() { for t in 1 2 3 4 5; do gh release upload "$@" --repo "$GITHUB_REPOSITORY" --clobber && return 0; sleep $((t * 30)); done; return 1; }
+          ls "$RUNNER_TEMP"/up/*.bin >/dev/null 2>&1 && up "$TAG" "$RUNNER_TEMP"/up/*.bin
+          for L in $LESSONS; do
+            [ -f "$RUNNER_TEMP/pack/$L.descriptor.json" ] || { echo "$L no playback pack"; continue; }
+            up "$(python -c "import json,os,sys;print(json.load(open(os.environ['REQ']))['pack_releases'][sys.argv[1][:2]])" "$L")" "$RUNNER_TEMP/pack/$L".*
+          done

@@ -1,0 +1,69 @@
+{
+ "schema": "yebijun-v3-refix-render/v1",
+ "release": "yebijun-v3-refix-20261226",
+ "pack_releases": {
+  "TB": "bora-48k-tb-v2-20261226",
+  "RL": "bora-48k-rl-v2-20261226",
+  "DR": "bora-48k-dr-v2-20261226",
+  "MS": "bora-48k-ms-v2-20261226"
+ },
+ "recipient_public_key": "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA6AIb83b30Q35pUG7xqHUJhxEN8Sv9wOxy8JsBdmXMZgZL6jrxHEkQ3KSgJxoF/OLIypujAdKDz7TM7jCQpe4u07eW1+St5ZKVBTL6eRF/aah7/KEbliXqP0UAGr6CjEGE6GFomn7VR2ztG6eNTwHW4Ly3VNdwop1iGscVdS1MhpmmyDBAJecfzpOkwiwqcrchkD6pqU0+FxTDpnHuEKl+UTIY9kCYJcxZsVuhnM/TQlgrZZxl6eYt5o8//mkFsmzbPCY3mo7NnLkfLx9TIAnEv9fcroiRm7OUn35xlR1xHzJFfNLwvjoHwbNNluexJJn3P+Q6/PZZ/OMsDCQswDTfy61liFwSgJjP7VtM2TCV9U9pL6DeobjqZG5ZrtQ4p3YkJ2ZOdUsm9/gQ6fyJrFwzkhCYvMePvUDqGRBDuAWxnIV/a4Pb+YsbWashVbdYzyTpuH0CwkN0AICxPO3acS6lnaEOWv/Fiz1QGQ6UgmpLBlI6m8MYT7ILrWBjd0FHGbXAgMBAAE=",
+ "recipient_x25519": "5jU8bthej1p2oWExXkUttt78ZBrdLlqRseJUx61toh0=",
+ "input_commit": "d0920042bc4566c7986aa8ef76cc8d7d7eeddc6a",
+ "input_key": {
+  "record": {
+   "header": {
+    "version": "lecture-ingress/v1",
+    "receiver": {
+     "commit": "21a528e9d7619d61528406eba50991d3c271d931",
+     "public_key_b64": "Ea42z0bGTzGzHxVqkk38uauwCmhMI6/YIb56aUK7vwg=",
+     "public_sha256": "47b8a1993581ff309a8d68cabec2070bebde30d4a5ff258071a91b43f7f3c7f4",
+     "repository": "quddnr0107-lgtm/korean-voice",
+     "run_id": "40424627162",
+     "session_id": "8265e63081b962715df68ca17ef090a0",
+     "version": "admin-law-v3-ingress/v1"
+    },
+    "namespace": "integrated-lectures/v1/tongbang",
+    "lesson_id": "TB-001",
+    "bundle_id": "d2ad6deea06cbce0f39667b6ad0bc9bf",
+    "sender_public_b64": "I4IUQFVGXTVsCsagUhNNV7ck0hGZ9+DFiPaMeNkRfFs=",
+    "salt_b64": "BFT9rGKcNeCsrXvYgzTRZpj7uoskHPItkqgzNjglbhc=",
+    "nonce_b64": "34CRO543ywvBIqGn"
+   },
+   "cipher_sha256": "32c0b87b454c9d16d6cc257421ed0035ea0ecade0e109f9d595da258f4fda78b"
+  },
+  "cipher_b64": "4dEAZ+iyRlD4fRprvTt+kygc8JiOoSU1avH8qkwkXcoCJfdMM8ZNJLqLjRUWWsdz",
+  "context_id": "TB-001"
+ },
+ "inputs": {
+  "base-MS-138": "acde72a326d7dff4d461e732c35329985cdf9073c5f76a1555aee497c2e38bfd",
+  "base-DR-044": "119f0c5bcce2987815178ae34f46fd3bff71c2671647bb14228e491151b90a37",
+  "base-DR-047": "869544d2b7bd52b514d737a421c074f994081de716947238bf03f795ccc0095c",
+  "base-MS-046": "11882e8634efa118460e19f7e811a090799e749da52abb4e36d5f38268c2e363",
+  "base-DR-052": "8ffe157fc33017dec49ce3e65c91efbb4d67baf9d9c167842e86b1c110b41713",
+  "base-RL-005": "6b38cf93341ee1d6aaed4ffe0e001c70650a3fcebfeb654f5fd2a7a8d51bc601",
+  "base-MS-102": "cb50d2efad901d0c1c22604efd6e2bec2861093c573ed72981d4d80df23fb12b",
+  "base-MS-103": "930cb99bed6165e8396dc8e7be4d2f9699640657ccfa21de6c0bae9b045dbd9b",
+  "base-MS-124": "60ea2aefe0f2466bdafd35ca67c9d5e68ef511ac5bfe62fce9e0c6249c06c962",
+  "base-MS-019": "3776d1d7235c7180d5be42016e20ef4ca59ae97a6534fce569852cccb97bb440",
+  "base-MS-142": "64e665ad50421ec5abf6c356899604aa054bbd549b2663f8976c702cb6dad346",
+  "base-MS-054": "2eeb7ad246e2d53c339bfbb8eb0c04e9902f8bdd0281ce6733b1ca77ff880176"
+ },
+ "seeds": [
+  7319,
+  20261,
+  3407,
+  1234,
+  8821
+ ],
+ "late": [
+  "TB-001"
+ ],
+ "chunks": [
+  [
+   "TB-002"
+  ]
+ ],
+ "revision": 1,
+ "note": "도구 시험용. 승인하지 않음."
+}
