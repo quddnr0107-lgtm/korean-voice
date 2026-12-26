@@ -1,0 +1,1 @@
+{"version":"bisang-media/v1","key_id":"bisang-media-2026-12","public_key_b64":"rzyuLuWwBz5xOz2FL103/CzP7C929znz3lWeYlS4Yzo=","public_sha256":"98aeb52bb93b858a24eca8095025c68bc95983f2927e1c14e56fbfa9ad0645fb","note":"공개 키만 둔다. 개인 키는 운영자 Worker 비밀값 BISANG_MEDIA_PRIVATE_KEY_B64 에만 있다."}
