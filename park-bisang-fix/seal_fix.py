@@ -7,6 +7,7 @@ import bisang_seal as s, window
 av, out, release, n, k = sys.argv[1], Path(sys.argv[2]), sys.argv[3], int(sys.argv[4]), int(sys.argv[5]); out.mkdir(parents=True, exist_ok=True)
 receiver = json.loads((H / 'receiver.json').read_text()); s.receiver_key(receiver)
 fixed = set(json.loads((H / 'lessons.json').read_text())); ids = json.loads((H / 'all-lessons.json').read_text()); assert len(ids) == 298 and fixed <= set(ids)
+if len(sys.argv) > 6 and sys.argv[6]: assert set(sys.argv[6].split(',')) <= set(ids); ids = sys.argv[6].split(',')  # 몇 편만 다시 봉인
 index, cat = {}, {}
 for lid in ids[n::k]:
     base = f'bisang-audio-{av}/{lid}' if lid in fixed else f'bisang-audio-src-20261219/{lid}'

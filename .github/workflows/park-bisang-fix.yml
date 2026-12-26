@@ -18,6 +18,7 @@ jobs:
       matrix: ${{ steps.q.outputs.matrix }}
       av: ${{ steps.q.outputs.av }}
       vv: ${{ steps.q.outputs.vv }}
+      part: ${{ steps.q.outputs.part }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -33,12 +34,12 @@ jobs:
           else:
               av=w[1]; assert re.fullmatch('v[2-5]|src',av) and (av!='src' or mode=='asr')
               if mode=='asr': all_=json.load(open('park-bisang-fix/all-lessons.json'))
-              if mode=='seal': w.append('all')
+              if mode=='seal' and len(w)==2: w.append('all')
               if mode=='render': vv=w[2]; assert re.fullmatch('v[4-7]',vv)
               gy=json.load(open('park-bisang-fix/gy-lessons.json')); ids=all_ if w[-1]=='all' else gy if w[-1]=='gy' else w[-1].split(','); assert ids and set(ids)<=set(all_)|set(gy)
               k={'splice':20,'seal':10,'asr':20}.get(mode,len(ids)); assert mode in ('splice','render','seal','asr') and k<=256
               m=[{'n':i,'ids':' '.join(ids[i::k])} for i in range(k) if ids[i::k]]
-          print('mode='+mode); print('av='+av); print('vv='+vv); print('matrix='+json.dumps({'include':m},separators=(',',':')))
+          print('mode='+mode); print('av='+av); print('vv='+vv); print('part='+(w[-1] if mode=='seal' and w[-1]!='all' else '')); print('matrix='+json.dumps({'include':m},separators=(',',':')))
           PY
   synth:
     needs: plan
@@ -201,7 +202,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
-    env: { GH_TOKEN: '${{ github.token }}', RELEASE: park-bisang-sealed-20261226 }
+    env: { GH_TOKEN: '${{ github.token }}', RELEASE: park-bisang-sealed-20261226, PART: '${{ needs.plan.outputs.part }}' }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -210,7 +211,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q cryptography==44.0.0
-          "$RUNNER_TEMP/v/bin/python" park-bisang-fix/seal_fix.py "${{ needs.plan.outputs.av }}" "$RUNNER_TEMP/out" "$RELEASE" ${{ matrix.n }} 10
+          "$RUNNER_TEMP/v/bin/python" park-bisang-fix/seal_fix.py "${{ needs.plan.outputs.av }}" "$RUNNER_TEMP/out" "$RELEASE" ${{ matrix.n }} 10 "$PART"
           cd "$RUNNER_TEMP/out" && ls *.bin | xargs -n 20 gh release upload "$RELEASE" --repo "$GITHUB_REPOSITORY" --clobber
           mkdir ../parts && mv part-*.json ../parts/
       - uses: actions/upload-artifact@v4
@@ -226,14 +227,15 @@ jobs:
         with: { pattern: 'seal-part-*', path: parts, merge-multiple: true }
       - run: |
           set -euo pipefail
+          if [ -n "${{ needs.plan.outputs.part }}" ]; then gh release download "$RELEASE" --repo "$GITHUB_REPOSITORY" -p bisang-sealed-index.json -p bisang-audio-catalog.json; mv bisang-sealed-index.json parts/part-index-00a.json; mv bisang-audio-catalog.json parts/part-catalog-00a.json; fi
           python3 - <<'PY'
           import glob,json
           idx=None; cat={}
-          for f in sorted(glob.glob('parts/part-index-*.json')):
+          for f in sorted(glob.glob('parts/part-index-*.json'),key=lambda f:(not f.endswith('00a.json'),f)):
               d=json.load(open(f))
               if idx is None: idx=d
               else: assert {k:v for k,v in d.items() if k!='lessons'}=={k:v for k,v in idx.items() if k!='lessons'}; idx['lessons'].update(d['lessons'])
-          for f in glob.glob('parts/part-catalog-*.json'): cat.update(json.load(open(f)))
+          for f in sorted(glob.glob('parts/part-catalog-*.json'),key=lambda f:(not f.endswith('00a.json'),f)): cat.update(json.load(open(f)))
           assert len(idx['lessons'])==len(cat)==298
           enc=lambda v: json.dumps(v,ensure_ascii=True,sort_keys=True,separators=(',',':'))+'\n'
           open('bisang-sealed-index.json','w').write(enc(idx)); open('bisang-audio-catalog.json','w').write(enc(cat))
