@@ -1,0 +1,20 @@
+name: Owner-only yebijun 보라 voice repair 3 (playback pack index, ciphertext only)
+on:
+  push:
+    branches: [owner/yebijun-v3-render-20261219]
+    paths: [yebijun-v3/refix/packs-request.json]
+permissions:
+  contents: write
+concurrency:
+  group: yebijun-v3-refix-packs
+jobs:
+  packs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 yebijun-v3/refix/packs_index.py
