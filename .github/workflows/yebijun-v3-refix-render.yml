@@ -61,6 +61,7 @@ jobs:
           python yebijun-v3/refix/apply.py "$T/plain/$L/audio.wav" "$T/plain/$L/metadata.json" "$T/in/$L/edits.json" "$T/in/$L/patches" "$T/fx/$L.wav" "$T/fx/$L.json" "$T/in/$L/override.json"
           export MEDIA_KEY="$(head -c 32 /dev/urandom | base64)"
           sudo --preserve-env=MEDIA_KEY unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python)" yebijun-v3/refix/pack48.py "$(readlink /proc/self/ns/net)" "$T/pack" "$L=$T/plain/$L/metadata.json,$T/fx/$L.json,$T/fx/$L.wav"
+          cp -r "$T/in/$L/photos/." "$T/assets/"; python yebijun-v3/tool/assets.py "$T/in/$L/story.json" "$T/assets"
           off "$(command -v python)" yebijun-v3/tool/render_v3.py "$T/out/$L" --meta "$T/fx/$L.json" --audio "$T/fx/$L.wav" --story "$T/in/$L/story.json" --photos "$T/assets" --sans-r $F/NotoSansCJK-Regular.ttc --sans-b $F/NotoSansCJK-Bold.ttc --serif $F/NotoSerifCJK-Regular.ttc
           python yebijun-v3/tool/seal.py "$REQ" "$L" "$T/out/$L/lecture.mp4" "$T/sealed/$L.v3.sealed.bin"; ls -la "$T/pack" "$T/sealed" | awk '{print $5}'
           for i in $(python -c "import json,os;r=json.load(open(os.environ['REQ']));print(*sorted(r['inputs'])[:3])"); do curl -sSfL --retry 5 -o /tmp/x.bin "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$(python -c "import json,os;print(json.load(open(os.environ['REQ']))['input_commit'])")/voicefix-inputs/$i.bin"; python -c "import hashlib,json,os,sys;assert hashlib.sha256(open('/tmp/x.bin','rb').read()).hexdigest()==json.load(open(os.environ['REQ']))['inputs'][sys.argv[1]]" "$i"; done; echo inputs reachable
@@ -137,6 +138,7 @@ jobs:
             P="$RUNNER_TEMP/plain/$L"
             if [ -d "$RUNNER_TEMP/in/base-$L" ]; then ffmpeg -nostdin -v error -i "$RUNNER_TEMP/in/base-$L/base/audio.mp3" -ar 44100 -ac 1 "$P/audio.wav"; cp "$RUNNER_TEMP/in/base-$L/base/metadata.json" "$P/base.json"
             else python yebijun-v3/tool/join_parts.py "$P" "$P/audio.wav" >/dev/null; cp "$P/metadata.json" "$P/base.json"; fi
+            if [ -d "$RUNNER_TEMP/in/$L/photos" ]; then mkdir -p "$RUNNER_TEMP/assets"; cp -r "$RUNNER_TEMP/in/$L/photos/." "$RUNNER_TEMP/assets/"; fi
             for t in 1 2 3 4; do python yebijun-v3/tool/assets.py "$RUNNER_TEMP/in/$L/story.json" "$RUNNER_TEMP/assets" >/dev/null 2>&1 && break; sleep $((t * 15)); [ $t = 4 ] && exit 1; done
           done
       - name: Record the missing units and choose takes (only lessons still without new takes)

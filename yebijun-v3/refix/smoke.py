@@ -9,7 +9,9 @@ if sys.argv[1] == 'plan':
     p = planning.build_plan(L, TEXT); ind.mkdir(parents=True); k = 1
     json.dump(dict(src=TEXT, units=[k], spoken={str(k): p['units'][k]['spoken']}, trims=[], plan_units=[{q: u[q] for q in ('start_cp', 'end_cp', 'paragraph_id')} for u in p['units']]), open(ind / 'late.json', 'w'))
     st = dict(header=['시험', '연습 강의'], asset_ref='x', blocks={'a': dict(label='시험', title='연습', lines=['첫 줄', '둘째 줄'])},
-              scenes=[['1.1', dict(left='a', hl=[0], title='시작', items=[['하나', '설명'], ['둘', '설명']])], ['3.1', dict(left='a', hl=[1], title='가운데', items=[['셋', '설명']])]])
+              scenes=[['1.1', dict(left='a', hl=[0], title='시작', items=[['하나', '설명'], ['둘', '설명']])], ['3.1', dict(left='a', hl=[1], title='가운데', label='재구성 장면', photo='v3/smoke.jpg', items=[])]])
+    from PIL import Image
+    (ind / 'photos/v3').mkdir(parents=True); Image.new('RGB', (1280, 720), (90, 120, 160)).save(ind / 'photos/v3/smoke.jpg')
     json.dump(st, open(ind / 'story.json', 'w')); print(json.dumps(list(range(len(p['units'])))))
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parent)); from apply import pcm, RATE
