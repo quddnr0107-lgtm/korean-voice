@@ -1,0 +1,71 @@
+name: Owner-only yebijun 보라 voice repair 4 (4 revised lessons into the draft playback packs)
+# 80회 기준으로 원고가 바뀐 강의 4편의 음성 재생 묶음을 새로 봉인해, 아직 공개하지 않은 초안 두 개(RL·MS)에서만 바꾼다.
+# 공개·삭제·배포는 하지 않는다. 밖으로 나가는 것은 암호문뿐이다.
+on:
+  push:
+    branches: [owner/yebijun-v3-render-20261219]
+    paths: [yebijun-v3/refix/packs-revised-request.json]
+permissions:
+  contents: write
+concurrency:
+  group: yebijun-v3-refix-packs
+env:
+  REQ: yebijun-v3/refix/packs-revised-request.json
+jobs:
+  revised-packs:
+    if: github.repository == 'quddnr0107-lgtm/korean-voice'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: admin-law-premium-production
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Install ffmpeg and Python packages
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          python -m pip install -q --disable-pip-version-check cryptography==50.0.0 numpy==2.5.4
+      - name: Download sealed inputs and encrypted live lessons (no key)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          umask 077; mkdir -p "$RUNNER_TEMP/sealed-in"
+          LESSONS="$(python -c "import json,os;print(*json.load(open(os.environ['REQ']))['lessons'])")"; echo "LESSONS=$LESSONS" >> "$GITHUB_ENV"
+          C="$(python -c "import json,os;print(json.load(open(os.environ['REQ']))['input_commit'])")"
+          for L in $LESSONS; do curl -sSfL --retry 8 --retry-all-errors --retry-delay 5 -o "$RUNNER_TEMP/sealed-in/base-$L.bin" "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$C/voicefix-inputs/base-$L.bin"; done
+          for t in 1 2 3; do rm -rf "$RUNNER_TEMP/enc"; python lecture-premium/code/yebijun_v3_export.py download "$RUNNER_TEMP/enc" $LESSONS && break; sleep $((t * 40)); done
+      - name: Open both offline
+        env:
+          ADMIN_LAW_PREMIUM_SOURCE_KEY_B64: ${{ secrets.ADMIN_LAW_PREMIUM_SOURCE_KEY_B64 }}
+          ADMIN_LAW_PREMIUM_MEDIA_KEY_B64: ${{ secrets.ADMIN_LAW_PREMIUM_MEDIA_KEY_B64 }}
+        run: |
+          umask 077; NS="$(readlink /proc/self/ns/net)"
+          sudo --preserve-env=ADMIN_LAW_PREMIUM_SOURCE_KEY_B64 unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
+            "$(command -v python)" yebijun-v3/refix/open_inputs.py "$NS" "$REQ" "$RUNNER_TEMP/sealed-in" "$RUNNER_TEMP/in" $(for L in $LESSONS; do echo "base-$L"; done)
+          sudo --preserve-env=ADMIN_LAW_PREMIUM_MEDIA_KEY_B64 unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
+            "$(command -v python)" lecture-premium/code/yebijun_v3_export.py open "$RUNNER_TEMP/enc" "$RUNNER_TEMP/plain" "$(id -u)" "$NS" $LESSONS
+      - name: Normalise the revised recordings (no edits)
+        run: |
+          umask 077; mkdir -p "$RUNNER_TEMP/fx" "$RUNNER_TEMP/none"; echo '[]' > "$RUNNER_TEMP/none.json"
+          for L in $LESSONS; do
+            B="$RUNNER_TEMP/in/base-$L/base"; ffmpeg -nostdin -v error -i "$B/audio.mp3" -ar 44100 -ac 1 "$RUNNER_TEMP/fx/$L.base.wav"
+            echo -n "$L "; python yebijun-v3/refix/apply.py "$RUNNER_TEMP/fx/$L.base.wav" "$B/metadata.json" "$RUNNER_TEMP/none.json" "$RUNNER_TEMP/none" "$RUNNER_TEMP/fx/$L.wav" "$RUNNER_TEMP/fx/$L.json"
+          done
+      - name: Seal the site playback packs offline
+        env:
+          MEDIA_KEY: ${{ secrets.ADMIN_LAW_PREMIUM_MEDIA_KEY_B64 }}
+        run: |
+          umask 077; A=()
+          for L in $LESSONS; do A+=("$L=$RUNNER_TEMP/plain/$L/metadata.json,$RUNNER_TEMP/fx/$L.json,$RUNNER_TEMP/fx/$L.wav"); done
+          sudo --preserve-env=MEDIA_KEY unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
+            "$(command -v python)" yebijun-v3/refix/pack48.py "$(readlink /proc/self/ns/net)" "$RUNNER_TEMP/pack" "${A[@]}"
+          rm -rf "$RUNNER_TEMP/plain" "$RUNNER_TEMP/fx" "$RUNNER_TEMP/in"
+      - name: Swap the 4 lessons in the two drafts and rebuild their indexes (ciphertext only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python yebijun-v3/refix/packs_swap.py "$REQ" "$RUNNER_TEMP/pack"
+          python yebijun-v3/refix/packs_index.py "$REQ"

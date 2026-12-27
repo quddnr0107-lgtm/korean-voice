@@ -14,7 +14,7 @@ def up(tag, *files):
     for t in range(5):
         if subprocess.run(['gh', 'release', 'upload', tag, *files, '--repo', REPO, '--clobber']).returncode == 0: return
     raise SystemExit('upload ' + tag)
-R = json.load(open('yebijun-v3/refix/packs-request.json')); rel = [r for p in (1, 2) for r in api(f'repos/{REPO}/releases?per_page=100&page={p}')]; T = tempfile.mkdtemp()
+R = json.load(open(sys.argv[1] if len(sys.argv) > 1 else 'yebijun-v3/refix/packs-request.json')); rel = [r for p in (1, 2) for r in api(f'repos/{REPO}/releases?per_page=100&page={p}')]; T = tempfile.mkdtemp()
 for c in R['courses']:
     old, new = f'bora-48k-{c.lower()}-v1-20261128', f'bora-48k-{c.lower()}-v2-20261226'; rid = {r['tag_name']: r for r in rel}; assert rid[new]['draft'], new
     O, V = assets(rid[old]['id']), assets(rid[new]['id']); ids = [f'{c}-{k:03d}' for k in range(1, N[c] + 1)]; fixed = [i for i in ids if i in R['fixed']]
