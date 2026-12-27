@@ -64,16 +64,16 @@
    "max_spoken": 144
   },
   "SE-010": {
-   "source_sha256": "edd55768fa6052d13a00b2f08874757dbec89e95623bf8534fa4e48c0ef55e90",
-   "plan_sha256": "2259f75adbee062ff2d19def199c2d11e773cb9a728078c60b4eeeb250691175",
-   "n": 447,
+   "source_sha256": "70cc67d083abbb7e677841830be960c0c63cb52287a13eb4f57b0460454cd243",
+   "plan_sha256": "d41ff6ffbe0f80fc8b62f265c390257379858f1980433b0662c7fe225cd6d7aa",
+   "n": 448,
    "flags": 0,
    "max_spoken": 160
   },
   "SE-011": {
-   "source_sha256": "01b28052d1fb3aad4d8374fb982f0f00a5e07b9c1e96520cdc3df8093dfc9389",
-   "plan_sha256": "d9bf4e8e7d711046fdd90e855eeddddf8492bb31a646f1262e6b0a3b5df034f8",
-   "n": 133,
+   "source_sha256": "01e315de800edfd2a97788d5be78be281c94635ea3a2739f27f1d976c5dc55ac",
+   "plan_sha256": "3c9ce91c91a16bc679c5792afab1a74bfb74abea98923a2cb92413fc9c462a44",
+   "n": 134,
    "flags": 0,
    "max_spoken": 148
   },
@@ -239,9 +239,9 @@
    "max_spoken": 219
   },
   "SE-035": {
-   "source_sha256": "b14cd00d21dfdf62b99b0bf1111921d33e164845463218bc3a56893d32703188",
-   "plan_sha256": "bf37ee2e0e752d16b83d943e8b4e137a3081c06fd9eac05bd81c97d5f51a680b",
-   "n": 232,
+   "source_sha256": "20c05278c612eec02ee1bc792028d93d04087f664ea9a6e079283cb5cd0ba3c9",
+   "plan_sha256": "048d8716a3a7233da16e266b9939773d0e24d199f9ba8fd334b67b7a6e73bd3e",
+   "n": 233,
    "flags": 0,
    "max_spoken": 149
   },
