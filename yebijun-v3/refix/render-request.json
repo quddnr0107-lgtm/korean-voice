@@ -1,15 +1,13 @@
 {
  "schema": "yebijun-v3-refix-render/v1",
- "release": "yebijun-v3-refix-20261226",
+ "release": "yebijun-v3-refix-20261228",
  "pack_releases": {
-  "TB": "bora-48k-tb-v2-20261226",
-  "RL": "bora-48k-rl-v2-20261226",
-  "DR": "bora-48k-dr-v2-20261226",
-  "MS": "bora-48k-ms-v2-20261226"
+  "RL": "bora-48k-rl-v3-20261228",
+  "MS": "bora-48k-ms-v3-20261228"
  },
  "recipient_public_key": "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA6AIb83b30Q35pUG7xqHUJhxEN8Sv9wOxy8JsBdmXMZgZL6jrxHEkQ3KSgJxoF/OLIypujAdKDz7TM7jCQpe4u07eW1+St5ZKVBTL6eRF/aah7/KEbliXqP0UAGr6CjEGE6GFomn7VR2ztG6eNTwHW4Ly3VNdwop1iGscVdS1MhpmmyDBAJecfzpOkwiwqcrchkD6pqU0+FxTDpnHuEKl+UTIY9kCYJcxZsVuhnM/TQlgrZZxl6eYt5o8//mkFsmzbPCY3mo7NnLkfLx9TIAnEv9fcroiRm7OUn35xlR1xHzJFfNLwvjoHwbNNluexJJn3P+Q6/PZZ/OMsDCQswDTfy61liFwSgJjP7VtM2TCV9U9pL6DeobjqZG5ZrtQ4p3YkJ2ZOdUsm9/gQ6fyJrFwzkhCYvMePvUDqGRBDuAWxnIV/a4Pb+YsbWashVbdYzyTpuH0CwkN0AICxPO3acS6lnaEOWv/Fiz1QGQ6UgmpLBlI6m8MYT7ILrWBjd0FHGbXAgMBAAE=",
  "recipient_x25519": "5jU8bthej1p2oWExXkUttt78ZBrdLlqRseJUx61toh0=",
- "input_commit": "05da08dfb2af23c73c25e5ee303bd73993eab004",
+ "input_commit": "b4837df24e9a261acb9384bf7a250ac1b500e8c5",
  "input_key": {
   "record": {
    "header": {
@@ -25,93 +23,26 @@
     },
     "namespace": "integrated-lectures/v1/tongbang",
     "lesson_id": "TB-001",
-    "bundle_id": "a0abf3b1fd3b0eddb4e823e8d95cb1d4",
-    "sender_public_b64": "EeLrS6ltnHKPCMJDcCyY9DIatn1bHLUiHrx0JwvzU1o=",
-    "salt_b64": "6Ps+UKPtZ+JbKJ3vBuS2+BQB1IGpCyXB8DIPvMQKJhI=",
-    "nonce_b64": "C5UCCloRIh66n4Bx"
+    "bundle_id": "de0a3d693ae8ed62956eac583495142d",
+    "sender_public_b64": "xWFc9YQGuomj/FZIWYyKwF5KmuRqwpc1/LBxWY14Gxc=",
+    "salt_b64": "sojouveF+LT/czkcABnRnnTsLNOtRY3Unj6aMi3TywA=",
+    "nonce_b64": "YIB8GB+pVRoaSI0L"
    },
-   "cipher_sha256": "f3de113850f34d4a280dfea3dd1c51a760a9d50bb4377e4a10f15adbc7b617e2"
+   "cipher_sha256": "7fd7c0de23d2d89af09fd042f6cd3be81516b7377059b8e58a93819c311cb884"
   },
-  "cipher_b64": "KLYOPekbXYEkhONYtjKRRmFJ9DB7pO/wQQryDwG/uTGwTsIOZIe8jTVHo2UoGl5u",
+  "cipher_b64": "vuDslwB3B0REK+cZGlb3WenWTsHLcwkFmcBJDX63TgOfV0x7KiaqjXU1bOi/ahRA",
   "context_id": "TB-001"
  },
  "inputs": {
-  "DR-006": "46aa0a976771c080f325aacb41b3341c1f75d6d515da996d1347e3e54c3fa6ad",
-  "DR-008": "7b9673599da117e1e352ec0efbde0a0c081459da9bdd93d69c6b6d7825aaff53",
-  "DR-009": "372dd578ecafba630dbd3d39962138206c978c0d1a3d0422b19cecff621d4e0c",
-  "DR-011": "7d21963192b7db4f08c91dedfab02a204fc902ab375fabd54333652e37aa022a",
-  "DR-018": "3e0422e32a995ff390a52f83158dff40e48a212e37fe88aa12f8c07722380647",
-  "DR-020": "2d95cb514f4a89f45ce41147ac79f177f3e0a55c1b6e0ce4a4904bff5da2f830",
-  "DR-032": "db75e58b26e8d1ddcffde31058d81492808853a9472efbfedfbb95f7b8d04d8e",
-  "DR-035": "1d3720a8f5d0c30d8a7de58b3df627733c2438316c4339ab5ae409575e653592",
-  "DR-039": "5f5851cb6e484ff12572360c33dc85d9a59382a988a4adf823e5397513724f1f",
-  "DR-045": "c336a802e575645b32cb8e2e10677d1fb4af9a62e2841d0ece7479d4a640f8ce",
-  "DR-048": "5b572883b881490b8b2cc2f9816176f669cb76747e556db364fea2ef95134f20",
-  "DR-054": "ef8847c314833be410213979f39dfe8a66e8b0aac4479e4e15e85b5324b3ed22",
-  "DR-060": "f00c4d6760ee6c6cb852c4117baade661866ee712cdaf599d5baed14f4b4db55",
-  "DR-062": "687c436601ac26a50217e355964d58069bd593ef0d7648afc97a04fdc3b0e2a0",
-  "DR-065": "0d6a65f863428dda9c574d52e8b000024c73220650c41c395572828d135bd52c",
-  "DR-074": "a220b18d5afb8d3e7f4db5f8a085070d28274c5b78efea328f396e249ce791f4",
-  "DR-075": "faa5900ca67e783564775205c057cb3f526f5f78ed3ff1d1116610757701470a",
-  "DR-078": "9ae0bdf94322254e4a12a258b841d8cf2a1d6be54081f88f16f9e4644d5cfc04",
-  "MS-005": "c3fc1a0ef25669c31197d354d6c6ee431734244dfb2731cfe42b0e56f3ef2cbc",
-  "MS-012": "880e6028c59502853875e90ab4927dc6405794feb90f7056c470daf047d0fb76",
-  "MS-015": "16b01191c1f5edfd99bc71c0e85501c85abdeb406303319bde6b9b38be238cf3",
-  "MS-017": "ee3190636022ba528e5e873b8d62bce16d17e8f0a002d75fb5da99cf43d29626",
-  "MS-020": "8103514233101e99e287a6e1eac7755eb183d1c5dbd05ff382cc3ca4abc81b47",
-  "MS-022": "7275f29ae04605e1b5a700eaddb6c9ee93c13411763da927054067398f751972",
-  "MS-024": "d90a4186f5ac01677c9c0bf456fd7302589ed5582d9720b4f75f097992066855",
-  "MS-025": "8e1928e38788b4d35d1288acd4f6f13f3ba498bce5da0bd82550e0d14ab71d58",
-  "MS-027": "72e4c0307a93a97405888dad628cf8cf0981de74ecdaf0a400c03d2dfd19664f",
-  "MS-029": "60d063c5447aeed1dcf643162b24c76cd3a7d4b30f57448e8255c23aad98ef1a",
-  "MS-039": "6136a4379d878e1c76c3c6cd97f043b9304ea46f7bf2b79b3d4e72711418cb70",
-  "MS-047": "1f9fc0404f14b6607570df4f786d876dabc1f57419189475a55ecea2e7950c88",
-  "MS-051": "d99b61b9bbf2193ac0e7b92ae3fd01730d06fb318a5ac2136d65030d2de50c9d",
-  "MS-055": "88335a4a75e8db0744ed74f42ab79ae338b0aa3fe80b284111aeb4a7136dfea9",
-  "MS-057": "9fb7ab1fb72d9924403ac142ab518c3afb0aff038787088f01f8cc88a5ccf8a2",
-  "MS-061": "af3660f797c9dc71c763e91011d498e7fa9c4bdd06a04c311b0836738b5a47ed",
-  "MS-065": "88460b8f67a20ef42d11ca5a5e25677bc8c7e764e2f18ba60e333b32e0b8cd11",
-  "MS-068": "c5a61f84ba6821471335f1b820dcb40dc44a0c2e664a1fc3a1a96288bb5c8d36",
-  "MS-073": "28437e3f4aaa14468ee68b046fcfcb4e851a0b406e6be350bd681fecb690f2f6",
-  "MS-079": "11c524e576c7ab3d055f98b61c24cb745572117f31ada5a26a42486c140b6d49",
-  "MS-091": "63c084c653a82d3824b454faaf0631a137df08b1e45be14d65d0cd1c2ec62956",
-  "MS-100": "49e4aefd17f7595e65ab3664e78ae3b894b8252cb18ee74b07ac645d72337a79",
-  "MS-104": "911a3e8f7ce8502bde3079ba2527e5d5b46938518f7e70b67383dcc8e331256b",
-  "MS-107": "c22ac7cdde3d6ad3dad36aa8843f3dbce3dc8b9f5649a08b86e24aa7155bf151",
-  "MS-110": "65d1e3f1de4eb0015d21411c54ecb7ea84faef493f5a5f9df9d172884b5a3dde",
-  "MS-113": "f564c33600f4b03d8442c9dd0aa7163dbd8cdbbb90b51777796e22d37e520a5b",
-  "MS-122": "998ead8e59edad46b31cfa19e61c90cebaf82177f18b9b48fc013f55d78e2937",
-  "MS-134": "a3a50d3d6103b0d616b8521c642a5eaf499ecfac08f88453f7d4bebc5ca4b17e",
-  "MS-135": "8ad1c6a0b64c273dda6a3fc8c1e65cbf11ea81db8c3131bcef0046d467c97ca9",
-  "MS-136": "93e14bb4a77a4c6e1f3bde4099ae91b1683f64fa38305c43f82f8226d0ac7794",
-  "MS-148": "cb9fea2999ca8f9ea53d8da42c2ee545c664b4c74c5b2011f04813911dff26e6",
-  "MS-151": "9de53394298950f18a3b41fc6bf41075561eb6cc07aa8648e008d372152ac748",
-  "MS-155": "889ac460e782af206afc98ec91d564d4abb71ab7b9b8b677e7c8a5016b0529c5",
-  "MS-157": "f861577bf48679374954c427fcf84c11c1726cf08b354a6babae8fba9bade25f",
-  "RL-002": "958b5703b8f0e1edbd230e408952efc2144756e82716f5550456ee2a8e630fe9",
-  "RL-004": "a679d69080773b4ead934512e7af69633a1240ee3c1fe5d7cf0a9a58b57f49d7",
-  "RL-006": "7a6adef0e6713020bcf8a146ea95de94b8c283c9c28aae33063c566900443ccb",
-  "RL-008": "ae8a6b1e41681452aba4e52d533e9ec70b1f0d0784715fd262986629e255939f",
-  "RL-010": "2069cdffe773e62a6fed6fb03ae2f802d523b2eef442dab7d2feee9d9752fc07",
-  "RL-011": "3bf982994fad18d8c7253e1ca63ad9e084a5c848baef02b975a06c142710e862",
-  "RL-013": "aaef3aa27c0fc9888d699b3e0476995bb2a97297e2d95414d52aae15dace9c02",
-  "RL-014": "8b0fe6da181f44f6d114bbccf5b07eb617725be6ff4b9a21a049ace7e75f30e4",
-  "RL-015": "44a98a74812c7731d075ec6f823d2c32aee715d5ce74786fff4569a712ab34be",
-  "RL-020": "72194d4b4bafec8519c89a02d1f3d9dfd14ab439175bdb10c32d449d4109fa35",
-  "RL-021": "d83244977ba8839ac35108b665215ed411fd24b5a2bacdd513f7f8d5a016808c",
-  "RL-024": "7773ec1c1d10b2c23542541ebdfc637deb4b14175a1f0bd3505501405604ce10",
-  "RL-026": "1543a272244d8522c50f89eed4ac858175b7b371e58a1467d2af9aac155e73ba",
-  "RL-031": "a3f74a746e53abe9e4a21e52573b66a1e560fd517b68411a4347ead44aa2e293",
-  "TB-003": "df6ecfec0bf5e56b8b86da5584622f83ad283a42985f07da746b42a4186f3219",
-  "TB-004": "7a608425d5521328686f80912e5863c6c22f0e7778d9d49b5a139665d4465aa8",
-  "TB-005": "e9780155c07c0838e2cdeda6b7619d81ec298cfd35ae1b9cb4aa44d714f43258",
-  "TB-008": "e1d22cc0bc751e617e5f8dec612f3a908d9c57effb726f7c231e75e6125228c2",
-  "TB-012": "b81c2b134b2d933b5a377fc0bc18230a76819dbc3683b0bc4ead3639dcdecb92",
-  "TB-015": "8952168fbabf3946eec4c66c68607df321a48434543513c50c9f1477b9083beb",
-  "TB-018": "6b91fec79b8c1751bb2566690280d5c05134f2e95e9e811da11301b3022559e7",
-  "TB-020": "380da78f54b06b04cec9f1fec839be781d0234dc9f7b2b4a6565d132033222b0",
-  "TB-021": "d56fc07407e72c73b449d05280c38e3e01ee161d8d386142b3a4184ca2ea6ff8",
-  "TB-025": "3fcb4468dbc0e52646e404223d6eea79df8fbdb2433032d206cf7ef10b15dcf4"
+  "RL-027": "2fe9df9b0cf4ad3045ffe18a2a6c0e1df190034a8e8d258c1bfd72386e40874f",
+  "base-RL-027": "4737277ea5bf13a39c8de0d7df0a573b784ac4443c6ce7844c29e579cbe6b03e",
+  "MS-069": "f3b764d3a976719703039953021784852ebfacdf26c5b325e65a09ac0a88c22e",
+  "base-MS-069": "37fc0f31e495c58bc8db54383ea1a03260379e704f45404d70bbd8da9e3d4519",
+  "MS-161": "5136e7b54f677eb5445d34f41041bb9878452094fdecbfe1a9a0b029b9c73746",
+  "base-MS-161": "9684ece9bb4e399a6c558e649ead14da2430c6436df16361d192ab4df74e114c",
+  "MS-148": "8046dc54087cbe0b35f943ed4873ce0d673b1f8b4de5eedd438e81d436f1d6a2",
+  "base-MS-148": "58a053ad7f17584176460fcd03578c8a513dd418184f4eb7fb880e23c3c05227",
+  "MS-149": "3a3fbeaebd66ddc8652a7930b45eaeb83c78c5c6659d8664c37c8169f065b86e"
  },
  "seeds": [
   7319,
@@ -121,123 +52,13 @@
   8821
  ],
  "late": [
-  "MS-022"
+  "MS-149",
+  "RL-027",
+  "MS-069",
+  "MS-161",
+  "MS-148"
  ],
- "chunks": [
-  [
-   "DR-020",
-   "RL-004"
-  ],
-  [
-   "MS-065",
-   "MS-091",
-   "MS-113",
-   "MS-157"
-  ],
-  [
-   "DR-045",
-   "DR-078",
-   "MS-017",
-   "RL-013"
-  ],
-  [
-   "DR-006",
-   "MS-068",
-   "RL-008",
-   "TB-020"
-  ],
-  [
-   "DR-065",
-   "MS-029",
-   "MS-047",
-   "TB-012"
-  ],
-  [
-   "DR-008",
-   "DR-035",
-   "MS-012",
-   "RL-024"
-  ],
-  [
-   "DR-009",
-   "MS-135",
-   "MS-155",
-   "RL-002"
-  ],
-  [
-   "DR-032",
-   "MS-055",
-   "RL-021",
-   "TB-004"
-  ],
-  [
-   "MS-020",
-   "MS-057",
-   "MS-107",
-   "TB-005"
-  ],
-  [
-   "MS-122",
-   "RL-026",
-   "TB-018",
-   "TB-025"
-  ],
-  [
-   "DR-054",
-   "MS-073",
-   "MS-136",
-   "RL-011"
-  ],
-  [
-   "DR-039",
-   "DR-074",
-   "MS-110",
-   "TB-003"
-  ],
-  [
-   "MS-015",
-   "MS-024",
-   "MS-051",
-   "MS-148"
-  ],
-  [
-   "MS-005",
-   "MS-079",
-   "MS-151",
-   "RL-015"
-  ],
-  [
-   "DR-048",
-   "MS-025",
-   "MS-039",
-   "RL-031",
-   "TB-015"
-  ],
-  [
-   "DR-011",
-   "DR-060",
-   "MS-100",
-   "MS-104"
-  ],
-  [
-   "DR-075",
-   "MS-061",
-   "RL-020",
-   "TB-008"
-  ],
-  [
-   "DR-062",
-   "MS-134",
-   "RL-010",
-   "TB-021"
-  ],
-  [
-   "DR-018",
-   "MS-027",
-   "RL-006",
-   "RL-014"
-  ]
- ],
- "revision": 3,
- "note": "사진을 못 받아 멈춘 76편 다시. 사진도 봉인 입력에 넣음."
+ "chunks": [],
+ "revision": 1,
+ "note": "개정 조문에 맞춰 고친 5편. 옛 릴리스는 그대로 두고 새 이름으로만 올림."
 }

@@ -69,7 +69,11 @@ def build(ident, x, meta, src, plan_units, units, takes, trims, outdir):
             q = max(0, round((gap + .12 - have) * RATE)) if j else 0
             if q: fill.append({'z': q}); pos += q
             fill.append({'p': name}); here.append((j, pos, pos + len(p))); pos += len(p)
-        if hi < len(S):
+        if not js:  # pure deletion: one ordinary pause stays between the neighbours
+            nxt = min(j for j, o in same.items() if o == hi) if hi < len(S) else None
+            q = max(0, round(((.35 if nxt is None or para(nxt - 1) else .18) + .24 - (L[0] - L[1][0] + R[1][1] - R[0]) * .01) * RATE))
+            if q: fill.append({'z': q})
+        elif hi < len(S):
             q = max(0, round(((.35 if para(js[-1]) else .18) + .12 - (R[1][1] - R[0]) * .01) * RATE))
             if q: fill.append({'z': q})
         a, b = L[0] * H, min(len(x), R[0] * H); ed.append(dict(a=int(a), b=int(b), fill=fill, why='재녹음', units=js)); where[int(a)] = here

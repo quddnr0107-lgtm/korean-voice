@@ -180,7 +180,8 @@ jobs:
             python yebijun-v3/tool/seal.py "$REQ" "$L" "$O/lecture.mp4" "$RUNNER_TEMP/sealed/$L.v3.sealed.bin"
             echo "$L $(ffprobe -v error -show_entries format=duration,size -of csv=p=0 "$O/lecture.mp4")"; rm -rf "$O"
             Z="$RUNNER_TEMP/z"; mkdir -p "$Z"; ffmpeg -nostdin -v error -y -i "$RUNNER_TEMP/fx/$L.wav" -c:a libmp3lame -b:a 128k "$Z/audio.mp3"; cp "$RUNNER_TEMP/fx/$L.json" "$Z/metadata.json"; cp "$I/edits.json" "$Z/"
-            (cd "$Z" && zip -q -0 "$RUNNER_TEMP/z.zip" *); python yebijun-v3/tool/seal.py "$REQ" "$L-voicefix" "$RUNNER_TEMP/z.zip" "$RUNNER_TEMP/up/$L.voicefix.sealed.bin"; rm -r "$Z" "$RUNNER_TEMP/z.zip"
+            if [ -d "$RUNNER_TEMP/rec-$L" ]; then mkdir "$Z/takes"; cp "$RUNNER_TEMP/rec-$L"/* "$Z/takes/"; fi
+            (cd "$Z" && zip -q -0 -r "$RUNNER_TEMP/z.zip" *); python yebijun-v3/tool/seal.py "$REQ" "$L-voicefix" "$RUNNER_TEMP/z.zip" "$RUNNER_TEMP/up/$L.voicefix.sealed.bin"; rm -r "$Z" "$RUNNER_TEMP/z.zip"
           done
           rm -rf "$RUNNER_TEMP/plain" "$RUNNER_TEMP/fx" "$RUNNER_TEMP/in" "$RUNNER_TEMP/src"
       - name: Keep the sealed videos for the private upload job (5 days)
