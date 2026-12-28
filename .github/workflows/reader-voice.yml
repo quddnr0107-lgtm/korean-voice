@@ -1,0 +1,119 @@
+name: Reader voice (original text and short notes)
+# 원문회독 음성. 조문 원문은 공개 법령이라 글을 그대로 두고, 만든 소리는 받는 쪽 공개 키로 봉인해서만 내보낸다.
+# 시작: reader-voice/go/NNN 추가. 내용 = "haeun <plan> <shards> [pilot]" | "park <items> <shards> [pilot]"
+on:
+  push:
+    branches: [production/reader-voice-20261228]
+    paths: ['reader-voice/go/**']
+permissions:
+  contents: read
+jobs:
+  plan:
+    if: github.repository == 'quddnr0107-lgtm/korean-voice'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      kind: ${{ steps.q.outputs.kind }}
+      file: ${{ steps.q.outputs.file }}
+      of: ${{ steps.q.outputs.of }}
+      pilot: ${{ steps.q.outputs.pilot }}
+      go: ${{ steps.q.outputs.go }}
+      matrix: ${{ steps.q.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: { persist-credentials: false }
+      - id: q
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json,os,re
+          g=sorted(os.listdir('reader-voice/go'))[-1]; assert re.fullmatch('[0-9]{3}',g)
+          w=open('reader-voice/go/'+g).read().split(); assert w[0] in ('haeun','park') and re.fullmatch('[a-z0-9-]+',w[1]) and 1<=int(w[2])<=250
+          only=[int(x) for x in w[4].split(',')] if len(w)>4 else range(int(w[2]))
+          print('kind='+w[0]); print('file='+w[1]); print('of='+w[2]); print('pilot='+('1' if len(w)>3 and w[3]=='pilot' else '')); print('go='+g)
+          print('matrix='+json.dumps({'n':list(only)}))
+          PY
+  haeun:
+    needs: plan
+    if: needs.plan.outputs.kind == 'haeun'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: { persist-credentials: false }
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: { ref: 8e771ebe9594561dc6cf26f53d2c200773ea3613, path: kv, persist-credentials: false }
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: { python-version: '3.12' }
+      - name: Runtime
+        run: |
+          for i in 1 2 3 4; do timeout 90 sudo apt-get update -qq && timeout 150 sudo apt-get install -y -qq ffmpeg >/dev/null && break; sleep 5; done; command -v ffmpeg
+          pip install -q onnxruntime numpy soundfile PyYAML imageio-ffmpeg praat-parselmouth sherpa-onnx rapidfuzz cryptography==44.0.0
+      - name: Public models
+        run: bash reader-voice/models.sh supertonic asr
+      - name: Read
+        run: |
+          export SUPERTONIC_DIR="$RUNNER_TEMP/supertonic3" ASR_DIR="$RUNNER_TEMP/asr" CACHE_DIR="$RUNNER_TEMP/cache" PYTHONWARNINGS=ignore
+          python reader-voice/haeun.py kv "reader-voice/${{ needs.plan.outputs.file }}.json" ${{ matrix.n }} ${{ needs.plan.outputs.of }} "$RUNNER_TEMP/out"
+      - name: Seal
+        run: mkdir -p sealed && python reader-voice/seal.py reader-voice/receivers.json "$RUNNER_TEMP/out" "sealed/${{ needs.plan.outputs.file }}-${{ matrix.n }}.bin" && rm -rf "$RUNNER_TEMP/out"
+      - uses: actions/upload-artifact@v4
+        with: { name: 'sealed-${{ needs.plan.outputs.go }}-${{ matrix.n }}', path: sealed, retention-days: 30, compression-level: 0 }
+  park:
+    needs: plan
+    if: needs.plan.outputs.kind == 'park'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: { persist-credentials: false }
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: { ref: 9729621e16e72a0f2b5d294901427c090fad5168, path: frozen, persist-credentials: false }
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: { python-version: '3.12' }
+      - name: Install pinned public runtime
+        timeout-minutes: 25
+        run: bash frozen/bora-production/setup_runtime.sh >/dev/null && pip install -q sherpa-onnx rapidfuzz
+      - name: Public models
+        timeout-minutes: 30
+        env: { HF_HUB_DISABLE_TELEMETRY: '1', DO_NOT_TRACK: '1', PYTHONPATH: '${{ github.workspace }}/frozen/bora-production/park_sojeong_voice' }
+        run: |
+          bash reader-voice/models.sh asr
+          python reader-voice/park_model.py "$RUNNER_TEMP/park-model"
+      - name: Read
+        env: { PYTHONPATH: '${{ github.workspace }}/frozen/bora-production/park_sojeong_voice', HF_HUB_OFFLINE: '1', TRANSFORMERS_OFFLINE: '1', DO_NOT_TRACK: '1', PYTHONWARNINGS: ignore }
+        run: |
+          export ASR_DIR="$RUNNER_TEMP/asr"
+          python - "reader-voice/${{ needs.plan.outputs.file }}.json" ${{ matrix.n }} ${{ needs.plan.outputs.of }} "$RUNNER_TEMP/items.json" <<'PY'
+          import json,sys
+          x=json.load(open(sys.argv[1])); n,k=int(sys.argv[2]),int(sys.argv[3]); json.dump(x[n::k],open(sys.argv[4],'w')); print(len(x[n::k]),'items')
+          PY
+          python reader-voice/park.py "$RUNNER_TEMP/items.json" "$RUNNER_TEMP/park-model" "$RUNNER_TEMP/out" 285 2> "$RUNNER_TEMP/err" || { tail -5 "$RUNNER_TEMP/err"; exit 1; }
+      - name: Seal
+        run: mkdir -p sealed && python reader-voice/seal.py reader-voice/receivers.json "$RUNNER_TEMP/out" "sealed/${{ needs.plan.outputs.file }}-${{ matrix.n }}.bin" && rm -rf "$RUNNER_TEMP/out"
+      - uses: actions/upload-artifact@v4
+        with: { name: 'sealed-${{ needs.plan.outputs.go }}-${{ matrix.n }}', path: sealed, retention-days: 30, compression-level: 0 }
+  pilot:
+    needs: [plan, haeun, park]
+    if: always() && needs.plan.outputs.pilot == '1' && (needs.haeun.result == 'success' || needs.park.result == 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'sealed-${{ needs.plan.outputs.go }}-*', path: got, merge-multiple: true }
+      - name: Keep the small sealed sample on a side branch (ciphertext only)
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/s" && mv got/*.bin "$RUNNER_TEMP/s/"
+          git checkout -q --orphan pilot && git rm -rfq . && rm -rf got && mkdir "go-${{ needs.plan.outputs.go }}" && mv "$RUNNER_TEMP"/s/*.bin "go-${{ needs.plan.outputs.go }}/"
+          git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          git add . && git commit -qm "sealed sample ${{ needs.plan.outputs.go }}" && git push -q origin HEAD:"refs/heads/data/reader-voice-sample-${{ needs.plan.outputs.go }}"
