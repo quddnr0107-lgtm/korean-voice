@@ -6,6 +6,7 @@ kv, plan, n, k, out = Path(sys.argv[1]), json.loads(Path(sys.argv[2]).read_text(
 sys.path[:0] = [str(kv / 'server'), str(Path(os.environ['SUPERTONIC_DIR']) / 'py'), str(Path(__file__).resolve().parent)]
 import numpy as np, soundfile as sf
 import server as S, helper, listen
+REDO = 'redo' in sys.argv[2]
 M = S.RC.get('k2'); assert M.RECIPE_TAG == 'k2' and S.RC.steps_for('k2') == 16
 S.load(); sr = S._tts.sample_rate; made = {}; rep = []
 def take(text, r, seed):
@@ -13,13 +14,30 @@ def take(text, r, seed):
     wav, dur = S._tts._infer([text], ['ko'], S._styles[('k2', 'female')], 16, speed)
     w = np.asarray(wav, np.float32).reshape(-1)[:int(float(np.asarray(dur).reshape(-1)[0]) * sr)]
     return M.shape(w, sr, text, hard)
+def tighten(w):
+    k = sr // 100; n = len(w) // k; db = 10 * np.log10((w[:n * k].reshape(n, k) ** 2).mean(1) + 1e-12); q = db < db.max() - 45; keep = np.ones(len(w), bool); i = 0
+    while i < n:
+        j = i
+        while j < n and q[j]: j += 1
+        if j - i > 60: keep[(i + 25) * k:(j - 25) * k] = False
+        i = j + 1
+    return w[keep]
+def same(t):
+    # 소리가 같은 모음(ㅐ·ㅔ, ㅒ·ㅖ, ㅙ·ㅚ·ㅞ)은 같은 것으로 본다
+    o = ''
+    for c in t.replace('붙이', '부치').replace('죠', '조'):
+        n = ord(c) - 0xAC00
+        if 0 <= n < 11172: v = n % 588 // 28; c = chr(0xAC00 + n + ({1: 5, 3: 7, 10: 15, 11: 15}.get(v, v) - v) * 28)
+        o += c
+    return o
 def chunk(text, r):
     key = f'{text}|{r}'
     if key in made: return made[key]
     base = int(hashlib.sha256(key.encode()).hexdigest()[:7], 16); han = sum('가' <= c <= '힣' for c in text); good = []; all_ = []
-    for t in range(12):
-        w = take(text, r, base + t); sec = len(w) / sr
+    for t in range(48 if REDO else 12):
+        w = take(text, r, base + t); w = tighten(w) if REDO else w; sec = len(w) / sr
         c, e, heard = listen.check(w, sr, text) if han >= 3 else (0, 0, '')
+        if REDO and heard: c, e = listen.cer(same(listen.norm(text)), same(listen.norm(heard)))
         hum = M.hum_tail(w, sr) is True; q = listen.longest_quiet(w, sr); h = M.hnr(w, sr)
         fits = .08 * han <= sec <= .32 * han + 1.0; row = (hum, not fits, q > .7, c, -h, t); all_.append((row, w, heard))
         if not hum and fits and q <= .7 and c <= .04 and abs(e) < 2: good.append((row, w, heard))
