@@ -65,6 +65,7 @@ jobs:
   park:
     needs: plan
     if: needs.plan.outputs.kind == 'park'
+    permissions: { contents: write }
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     strategy:
@@ -87,11 +88,15 @@ jobs:
         run: |
           bash reader-voice/models.sh asr
           python reader-voice/park_model.py "$RUNNER_TEMP/park-model"
+      - name: Receive the locked text (one-time key, this runner only)
+        if: needs.plan.outputs.file == 'meet'
+        env: { GIT_REPO: 'https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git' }
+        run: python reader-voice/meet.py ${{ needs.plan.outputs.go }} ${{ matrix.n }} "$RUNNER_TEMP/items.json" 120
       - name: Read
         env: { PYTHONPATH: '${{ github.workspace }}/frozen/bora-production/park_sojeong_voice', HF_HUB_OFFLINE: '1', TRANSFORMERS_OFFLINE: '1', DO_NOT_TRACK: '1', PYTHONWARNINGS: ignore }
         run: |
           export ASR_DIR="$RUNNER_TEMP/asr"
-          python - "reader-voice/${{ needs.plan.outputs.file }}.json" ${{ matrix.n }} ${{ needs.plan.outputs.of }} "$RUNNER_TEMP/items.json" <<'PY'
+          [ "${{ needs.plan.outputs.file }}" = meet ] || python - "reader-voice/${{ needs.plan.outputs.file }}.json" ${{ matrix.n }} ${{ needs.plan.outputs.of }} "$RUNNER_TEMP/items.json" <<'PY'
           import json,sys
           x=json.load(open(sys.argv[1])); n,k=int(sys.argv[2]),int(sys.argv[3]); json.dump(x[n::k],open(sys.argv[4],'w')); print(len(x[n::k]),'items')
           PY
