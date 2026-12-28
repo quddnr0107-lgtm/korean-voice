@@ -100,7 +100,7 @@ jobs:
           import json,sys
           x=json.load(open(sys.argv[1])); n,k=int(sys.argv[2]),int(sys.argv[3]); json.dump(x[n::k],open(sys.argv[4],'w')); print(len(x[n::k]),'items')
           PY
-          python reader-voice/park.py "$RUNNER_TEMP/items.json" "$RUNNER_TEMP/park-model" "$RUNNER_TEMP/out" 285 2> "$RUNNER_TEMP/err" || { tail -5 "$RUNNER_TEMP/err"; exit 1; }
+          python reader-voice/park.py "$RUNNER_TEMP/items.json" "$RUNNER_TEMP/park-model" "$RUNNER_TEMP/out" 250 2> "$RUNNER_TEMP/err" || { tail -5 "$RUNNER_TEMP/err"; exit 1; }
       - name: Seal
         run: mkdir -p sealed && python reader-voice/seal.py reader-voice/receivers.json "$RUNNER_TEMP/out" "sealed/${{ needs.plan.outputs.file }}-${{ matrix.n }}.bin" && rm -rf "$RUNNER_TEMP/out"
       - uses: actions/upload-artifact@v4
