@@ -28,9 +28,9 @@ def level(src, dst):
     e = subprocess.run(['ffmpeg', '-nostdin', '-hide_banner', '-i', str(src), '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
     v = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', e)[-1]); g = max(-6, min(6, -18.7 - v)) if v > -60 else 0
     subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-i', str(src), '-af', f'volume={g:.2f}dB,alimiter=limit=0.87:attack=3:release=60:level=disabled', '-map_metadata', '-1', '-ar', '24000', '-ac', '1', '-c:a', 'libmp3lame', '-b:a', '48k', str(dst)], check=True)
-def sentence(text):
+def sentence(text, more=False):
     han = sum('가' <= c <= '힣' for c in text); commas = text.count(',') + text.count('·'); all_ = []
-    for seed in (5192, 5301, 5302, 5303, 5304, 5305):
+    for seed in ((5192, 5301, 5302, 5303, 5304, 5305) if not more else range(5401, 5413)):
         try: w = tighten(trim(take(text, seed)))
         except Exception as e: continue
         sec = len(w) / 24000; q = listen.longest_quiet(w, 24000); c, e, heard = listen.check(w, 24000, text)
@@ -43,7 +43,15 @@ for it in items:
     parts = []; notes = []
     try:
         for s in spoken.sentences(it['text']):
-            text = spoken.say(s, norm); b = sentence(text); parts += ([np.zeros(12000, np.float32)] if parts else []) + [b[1]]
+            text = spoken.say(s, norm); b = sentence(text)
+            if it.get('more') and b[0][0]:
+                # 다시 읽기: 씨앗을 더 써 보고, 영문 약자는 글자 그대로도 읽혀 본다
+                tries = [b, sentence(text, True)]; keep = []
+                t2 = spoken.say(re.sub(r'[A-Z]{2,}', lambda m: keep.append(m[0]) or f'가나{"다" * len(keep)}라', s), norm)
+                for i in range(len(keep), 0, -1): t2 = t2.replace(f'가나{"다" * i}라', keep[i - 1])
+                if keep: tries.append(sentence(t2, True))
+                b = min(tries, key=lambda x: x[0])
+            parts += ([np.zeros(12000, np.float32)] if parts else []) + [b[1]]
             if b[0][0]: notes.append({'seed': b[0][2], 'm': b[2], 'heard': b[3], 'spoken': text})
     except Exception as e: print('FAILED', it['id'], type(e).__name__, flush=True); continue
     w = np.concatenate(parts); wav = out / 'x.wav'; mp3 = out / (it['id'] + '.mp3'); sf.write(wav, w * (.89 / max(.01, float(np.abs(w).max()))), 24000)
