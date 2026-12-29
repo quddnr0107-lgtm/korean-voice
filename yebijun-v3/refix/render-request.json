@@ -1,13 +1,12 @@
 {
  "schema": "yebijun-v3-refix-render/v1",
- "release": "yebijun-v3-refix-20261228",
+ "release": "yebijun-v3-refix-20261229",
  "pack_releases": {
-  "RL": "bora-48k-rl-v3-20261228",
-  "MS": "bora-48k-ms-v3-20261228"
+  "DR": "bora-48k-dr-v3-20261229"
  },
  "recipient_public_key": "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA6AIb83b30Q35pUG7xqHUJhxEN8Sv9wOxy8JsBdmXMZgZL6jrxHEkQ3KSgJxoF/OLIypujAdKDz7TM7jCQpe4u07eW1+St5ZKVBTL6eRF/aah7/KEbliXqP0UAGr6CjEGE6GFomn7VR2ztG6eNTwHW4Ly3VNdwop1iGscVdS1MhpmmyDBAJecfzpOkwiwqcrchkD6pqU0+FxTDpnHuEKl+UTIY9kCYJcxZsVuhnM/TQlgrZZxl6eYt5o8//mkFsmzbPCY3mo7NnLkfLx9TIAnEv9fcroiRm7OUn35xlR1xHzJFfNLwvjoHwbNNluexJJn3P+Q6/PZZ/OMsDCQswDTfy61liFwSgJjP7VtM2TCV9U9pL6DeobjqZG5ZrtQ4p3YkJ2ZOdUsm9/gQ6fyJrFwzkhCYvMePvUDqGRBDuAWxnIV/a4Pb+YsbWashVbdYzyTpuH0CwkN0AICxPO3acS6lnaEOWv/Fiz1QGQ6UgmpLBlI6m8MYT7ILrWBjd0FHGbXAgMBAAE=",
  "recipient_x25519": "5jU8bthej1p2oWExXkUttt78ZBrdLlqRseJUx61toh0=",
- "input_commit": "b4837df24e9a261acb9384bf7a250ac1b500e8c5",
+ "input_commit": "86b9cff07c82fd02a73549c22bf137b70f9879b0",
  "input_key": {
   "record": {
    "header": {
@@ -23,26 +22,18 @@
     },
     "namespace": "integrated-lectures/v1/tongbang",
     "lesson_id": "TB-001",
-    "bundle_id": "de0a3d693ae8ed62956eac583495142d",
-    "sender_public_b64": "xWFc9YQGuomj/FZIWYyKwF5KmuRqwpc1/LBxWY14Gxc=",
-    "salt_b64": "sojouveF+LT/czkcABnRnnTsLNOtRY3Unj6aMi3TywA=",
-    "nonce_b64": "YIB8GB+pVRoaSI0L"
+    "bundle_id": "164e035de9563865c92ac3df68b924e4",
+    "sender_public_b64": "/C8S59FndA2XMlOYw6pDhvnUmb0zhizaNuRfKbXGGQQ=",
+    "salt_b64": "p08/mFTcuEkSyyHLxiAEV+2srmKeCZVwHY+oxGNo4HI=",
+    "nonce_b64": "W+NWUJzkY4dtJ3oR"
    },
-   "cipher_sha256": "7fd7c0de23d2d89af09fd042f6cd3be81516b7377059b8e58a93819c311cb884"
+   "cipher_sha256": "db06b058d743cefd66aaa0054ea00eeadb01de0c77f4187d65e5ff7906a8c11a"
   },
-  "cipher_b64": "vuDslwB3B0REK+cZGlb3WenWTsHLcwkFmcBJDX63TgOfV0x7KiaqjXU1bOi/ahRA",
+  "cipher_b64": "kyZBNGgtfcnbRD9GY5onbhKRzQ3Di7U+BTRsnV5F9Ipgj5YJfwbccvprliW8eNAx",
   "context_id": "TB-001"
  },
  "inputs": {
-  "RL-027": "2fe9df9b0cf4ad3045ffe18a2a6c0e1df190034a8e8d258c1bfd72386e40874f",
-  "base-RL-027": "4737277ea5bf13a39c8de0d7df0a573b784ac4443c6ce7844c29e579cbe6b03e",
-  "MS-069": "f3b764d3a976719703039953021784852ebfacdf26c5b325e65a09ac0a88c22e",
-  "base-MS-069": "37fc0f31e495c58bc8db54383ea1a03260379e704f45404d70bbd8da9e3d4519",
-  "MS-161": "5136e7b54f677eb5445d34f41041bb9878452094fdecbfe1a9a0b029b9c73746",
-  "base-MS-161": "9684ece9bb4e399a6c558e649ead14da2430c6436df16361d192ab4df74e114c",
-  "MS-148": "8046dc54087cbe0b35f943ed4873ce0d673b1f8b4de5eedd438e81d436f1d6a2",
-  "base-MS-148": "58a053ad7f17584176460fcd03578c8a513dd418184f4eb7fb880e23c3c05227",
-  "MS-149": "3a3fbeaebd66ddc8652a7930b45eaeb83c78c5c6659d8664c37c8169f065b86e"
+  "DR-028": "8fc183df2b1111c4d7b50c12967331c1e4af0e6df77f9bf37babc766d8cadffc"
  },
  "seeds": [
   7319,
@@ -52,13 +43,9 @@
   8821
  ],
  "late": [
-  "MS-149",
-  "RL-027",
-  "MS-069",
-  "MS-161",
-  "MS-148"
+  "DR-028"
  ],
  "chunks": [],
  "revision": 1,
- "note": "개정 조문에 맞춰 고친 5편. 옛 릴리스는 그대로 두고 새 이름으로만 올림."
+ "note": "국방부훈령 28강 한 편. 별표 20의 근거 조문을 현행 훈령에 맞춤. 옛 릴리스는 그대로 두고 새 이름으로만 올림."
 }
