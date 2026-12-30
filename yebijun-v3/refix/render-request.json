@@ -1,12 +1,12 @@
 {
  "schema": "yebijun-v3-refix-render/v1",
- "release": "yebijun-v3-refix-20261230",
+ "release": "yebijun-v3-refix-20261230b",
  "pack_releases": {
-  "DR": "bora-48k-dr-v3-20261230"
+  "DR": "bora-48k-dr-v3-20261230b"
  },
  "recipient_public_key": "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA6AIb83b30Q35pUG7xqHUJhxEN8Sv9wOxy8JsBdmXMZgZL6jrxHEkQ3KSgJxoF/OLIypujAdKDz7TM7jCQpe4u07eW1+St5ZKVBTL6eRF/aah7/KEbliXqP0UAGr6CjEGE6GFomn7VR2ztG6eNTwHW4Ly3VNdwop1iGscVdS1MhpmmyDBAJecfzpOkwiwqcrchkD6pqU0+FxTDpnHuEKl+UTIY9kCYJcxZsVuhnM/TQlgrZZxl6eYt5o8//mkFsmzbPCY3mo7NnLkfLx9TIAnEv9fcroiRm7OUn35xlR1xHzJFfNLwvjoHwbNNluexJJn3P+Q6/PZZ/OMsDCQswDTfy61liFwSgJjP7VtM2TCV9U9pL6DeobjqZG5ZrtQ4p3YkJ2ZOdUsm9/gQ6fyJrFwzkhCYvMePvUDqGRBDuAWxnIV/a4Pb+YsbWashVbdYzyTpuH0CwkN0AICxPO3acS6lnaEOWv/Fiz1QGQ6UgmpLBlI6m8MYT7ILrWBjd0FHGbXAgMBAAE=",
  "recipient_x25519": "5jU8bthej1p2oWExXkUttt78ZBrdLlqRseJUx61toh0=",
- "input_commit": "85fde9891e892748125ce3c3fae7f148cf7fc9fe",
+ "input_commit": "cc7b682a3209dbf7c7a1675b8b633d6966e18b08",
  "input_key": {
   "record": {
    "header": {
@@ -22,20 +22,18 @@
     },
     "namespace": "integrated-lectures/v1/tongbang",
     "lesson_id": "TB-001",
-    "bundle_id": "ef686d7ae46db904de8f9531d6d15806",
-    "sender_public_b64": "5r062/bPmsDgikLYkIu39Rm5/JDjqR9wQhxPin8lVEM=",
-    "salt_b64": "T16ooGvM+E2F10Fk3joHcWp36NwJhJzSmYe/59hv4Rc=",
-    "nonce_b64": "Eg6hWzqIgXDQ1LOw"
+    "bundle_id": "d470c5a1954df7571ab1c1598c5c6713",
+    "sender_public_b64": "GQdzvr+E07QsE3rO+BUziWBuXljP7b2h2JSuHldaMkE=",
+    "salt_b64": "rHVxtw5rpjqNzw5n1R3rODpfG+SisxtTff3tKtfWrxo=",
+    "nonce_b64": "4Ggpv5D7iE4VThyu"
    },
-   "cipher_sha256": "6cb8c58f0a64d6f0311baf376255e5eca55e8a60d754f8b8b9fe311b9a08b2c2"
+   "cipher_sha256": "509ca3788d63259ac4b9d177c2008ac3b576fe09d927126bb151cde0c5dff057"
   },
-  "cipher_b64": "l60nQ5a25ISC+XZdlLs/P6YtGRoWRMJJj3xrgKo2kPMaDh1Fdrb+d5auQK1dAm5f",
+  "cipher_b64": "2EHxHhsA9yZbsvtsBTxcR2ReQNSdSnJ2agjOZ98XALf5+SBVNe5CeT437sKlVBL6",
   "context_id": "TB-001"
  },
  "inputs": {
-  "DR-007": "345b3f98b2de17a881efc38c993db2c481b9526a4f937e5462175c3bdd73cf6e",
-  "DR-015": "fc35137fd1a60b1a46be0e1cc94e8ab89af94575495ccffc1e2e0a94255838d6",
-  "DR-032": "2879babb4496350cfbacfbe7aabfde22954efad0f176e67f1dcfc3f3e01470ca"
+  "DR-032": "d0097e8abbd4fafbc72110de8417a0517940893cc54e398076934c7ec799c463"
  },
  "seeds": [
   7319,
@@ -45,11 +43,9 @@
   8821
  ],
  "late": [
-  "DR-007",
-  "DR-015",
   "DR-032"
  ],
  "chunks": [],
  "revision": 1,
- "note": "국방부훈령 7강·15강·32강 세 편. 각 군(육군·해군)과 근거 조문 설명을 현행에 맞춤. 옛 릴리스는 그대로 두고 새 이름으로만 올림."
+ "note": "국방부훈령 32강 한 편. 「세 군」을 「각 군」으로 맞춤. 옛 릴리스는 그대로 두고 새 이름으로만 올림."
 }
