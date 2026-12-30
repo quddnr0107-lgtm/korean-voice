@@ -12,7 +12,7 @@ jobs:
     if: github.repository == 'quddnr0107-lgtm/korean-voice' && github.event.repository.private == false
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    outputs: { matrix: '${{ steps.q.outputs.matrix }}', runs: '${{ steps.q.outputs.runs }}' }
+    outputs: { matrix: '${{ steps.q.outputs.matrix }}', runs: '${{ steps.q.outputs.runs }}', publish: '${{ steps.q.outputs.publish }}' }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with: { persist-credentials: false }
@@ -22,6 +22,7 @@ jobs:
           import json,os,re
           g=sorted(os.listdir('law2027/go'))[-1]; assert re.fullmatch('[0-9]{3}',g); w=open('law2027/go/'+g).read().split()
           if w[0]=='collect': assert all(re.fullmatch('[0-9]{8,14}',x) for x in w[1:]); print('runs='+' '.join(w[1:])); raise SystemExit
+          if w[0]=='publish': print('publish=1'); raise SystemExit
           k=int(w[0]); assert 1<=k<=20
           print('matrix='+json.dumps({'include':[{'n':i} for i in range(k)]}))
           PY
@@ -165,3 +166,19 @@ jobs:
           set -eu
           mkdir boxes; for r in ${{ needs.plan.outputs.runs }}; do gh run download "$r" --repo "$GITHUB_REPOSITORY" -p 'out-*' -D "d$r"; for f in d$r/*/*.box; do mv "$f" "boxes/$r-$(basename "$f")"; done; done; ls boxes | wc -l
           gh release create "$TAG" boxes/*.box --repo "$GITHUB_REPOSITORY" --prerelease --latest=false --target "$GITHUB_SHA" --title "봉인된 녹음 조각(재난안전법 개정분)" --notes "주인만 풀 수 있는 봉인본. 평문 없음."
+  # 봉인본(.bin) 10개를 사이트가 읽는 릴리스에 새 이름으로만 더한다. 있던 파일은 바꾸거나 지우지 않는다(--clobber 없음).
+  publish:
+    needs: plan
+    if: needs.plan.outputs.publish != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: { contents: write }
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: { ref: boxes/law2027-20261230, path: b, persist-credentials: false }
+      - run: |
+          set -eu
+          ls b/media | grep -vE '^DS-[0-9]{3}\.(audio|timing)\.[0-9a-f]{32}\.bin$' && exit 1
+          test "$(ls b/media | wc -l)" = 10
+          gh release upload park-bisang-sealed-20261226 b/media/*.bin --repo "$GITHUB_REPOSITORY"
