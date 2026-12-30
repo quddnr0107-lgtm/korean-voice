@@ -3,7 +3,7 @@ name: Reader voice (original text and short notes)
 # 시작: reader-voice/go/NNN 추가. 내용 = "haeun <plan> <shards> [pilot]" | "park <items> <shards> [pilot]"
 on:
   push:
-    branches: [production/reader-voice-20261228]
+    branches: [production/reader-voice-law2027-20261230]
     paths: ['reader-voice/go/**']
 permissions:
   contents: read
