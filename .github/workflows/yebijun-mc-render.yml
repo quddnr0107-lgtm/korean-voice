@@ -1,0 +1,108 @@
+name: Owner-only yebijun delivery screens (video only, no recording)
+# 지휘관 2026-12-30: 화면의 깨진 글자와 강 번호만 고쳐 납품용 영상을 다시 만든다. 녹음은 그대로 쓴다.
+# 비공개 입력은 암호문으로만 받고 보호 환경의 키로 오프라인에서만 연다. 밖으로 나가는 것도 암호문 아티팩트뿐이다. 릴리스는 만들지도 바꾸지도 않는다.
+on:
+  push:
+    branches: [owner/yebijun-v3-render-20261219]
+    paths: [yebijun-v3/mc/request.json]
+permissions:
+  contents: write # 초안 릴리스에 있는 암호문 녹음을 읽는 데 필요
+concurrency:
+  group: yebijun-mc-render
+  cancel-in-progress: false
+env:
+  REQ: yebijun-v3/mc/request.json
+  OLD: yebijun-v3/mc/request-20261228.json
+  PACKS: yebijun-v3/refix/packs-revised-request.json
+  F: /usr/share/fonts/opentype/noto
+jobs:
+  plan:
+    if: github.repository == 'quddnr0107-lgtm/korean-voice'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - id: p
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import hashlib, json, os, sys, urllib.request
+          r = json.load(open(os.environ['REQ']))
+          for q, ids in ((r, list(r['inputs'])), (json.load(open(os.environ['OLD'])), r['old_story']), (json.load(open(os.environ['PACKS'])), ['base-' + i for i in r['base']])):
+              for i in ids:
+                  b = urllib.request.urlopen(f"https://raw.githubusercontent.com/{os.environ['GITHUB_REPOSITORY']}/{q['input_commit']}/voicefix-inputs/{i}.bin").read()
+                  assert hashlib.sha256(b).hexdigest() == q['inputs'][i], i
+          print('all inputs reachable', file=sys.stderr)
+          print('matrix=' + json.dumps({'include': [{'n': n, 'lessons': ' '.join(c)} for n, c in enumerate(r['chunks'])]}))
+          PY
+  render:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    environment: admin-law-premium-production
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      LESSONS: ${{ matrix.lessons }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk ffmpeg > /dev/null
+          python -m pip install -q --disable-pip-version-check cryptography==50.0.0 pillow==11.3.0
+          pick() { python -c "import json,os,sys;r=json.load(open(os.environ['REQ']));print(*[i for i in os.environ['LESSONS'].split() if i in r[sys.argv[1]]])" "$1"; }
+          { echo "OLDS=$(pick old_story)"; echo "BASES=$(pick base)"; echo "LIVE=$(pick live)"; echo "ASSET=$(pick asset)"; } >> "$GITHUB_ENV"
+      - name: Download ciphertext (no key)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          umask 077; T="$RUNNER_TEMP"; mkdir -p "$T/s" "$T/so" "$T/sb" "$T/au"
+          get() { C="$(python -c "import json,sys;print(json.load(open(sys.argv[1]))['input_commit'])" "$1")"; curl -sSfL --retry 8 --retry-all-errors --retry-delay 5 -o "$3/$2.bin" "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$C/voicefix-inputs/$2.bin"; }
+          for L in $LESSONS; do get "$REQ" "$L" "$T/s"; done; for L in $OLDS; do get "$OLD" "$L" "$T/so"; done; for L in $BASES; do get "$PACKS" "base-$L" "$T/sb"; done
+          for L in $ASSET; do id="$(python -c "import json,os,sys;print(json.load(open(os.environ['REQ']))['asset'][sys.argv[1]])" "$L")"
+            for t in 1 2 3 4 5; do gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$id" > "$T/au/$L.bin" && break; sleep $((t * 20)); [ $t = 5 ] && exit 1; done; done
+          if [ -n "$LIVE" ]; then for t in 1 2 3; do rm -rf "$T/enc"; python lecture-premium/code/yebijun_v3_export.py download "$T/enc" $LIVE && break; sleep $((t * 40)); [ $t = 3 ] && exit 1; done; fi; true
+      - name: Open offline
+        env:
+          ADMIN_LAW_PREMIUM_SOURCE_KEY_B64: ${{ secrets.ADMIN_LAW_PREMIUM_SOURCE_KEY_B64 }}
+          ADMIN_LAW_PREMIUM_MEDIA_KEY_B64: ${{ secrets.ADMIN_LAW_PREMIUM_MEDIA_KEY_B64 }}
+        run: |
+          umask 077; NS="$(readlink /proc/self/ns/net)"; T="$RUNNER_TEMP"
+          op() { sudo --preserve-env=ADMIN_LAW_PREMIUM_SOURCE_KEY_B64 unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python)" yebijun-v3/refix/open_inputs.py "$NS" "$@"; }
+          op "$REQ" "$T/s" "$T/in" $LESSONS
+          [ -z "$OLDS" ] || op "$OLD" "$T/so" "$T/old" $OLDS
+          [ -z "$BASES" ] || op "$PACKS" "$T/sb" "$T/base" $(for L in $BASES; do echo "base-$L"; done)
+          [ -z "$LIVE" ] || sudo --preserve-env=ADMIN_LAW_PREMIUM_MEDIA_KEY_B64 unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
+            "$(command -v python)" lecture-premium/code/yebijun_v3_export.py open "$T/enc" "$T/plain" "$(id -u)" "$NS" $LIVE
+      - name: Fetch public pictures, render offline, seal
+        run: |
+          umask 077; T="$RUNNER_TEMP"; mkdir -p "$T/assets" "$T/sealed"
+          for L in $LESSONS; do
+            I="$T/in/$L"; O="$T/out/$L"; [ -f "$I/story.json" ] || cp "$T/old/$L/story.json" "$I/story.json"
+            for p in "$I/photos" "$T/old/$L/photos"; do [ ! -d "$p" ] || cp -r "$p/." "$T/assets/"; done
+            for t in 1 2 3 4; do python yebijun-v3/tool/assets.py "$I/story.json" "$T/assets" >/dev/null 2>&1 && break; sleep $((t * 15)); [ $t = 4 ] && exit 1; done
+            if [ -f "$T/au/$L.bin" ]; then python yebijun-v3/mc/audio.py "$T/au/$L.bin" "$I" "$L" "$I/audio.mp3"; A="$I/audio.mp3"
+            elif [ -d "$T/base/base-$L" ]; then A="$T/base/base-$L/base/audio.mp3"
+            else python yebijun-v3/tool/join_parts.py "$T/plain/$L" "$I/audio.wav" > /dev/null; A="$I/audio.wav"; fi
+            sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python)" yebijun-v3/mc/render_mc.py "$O" --meta "$I/metadata.json" --audio "$A" --number "$(cat "$I/number.txt")" \
+              --story "$I/story.json" --photos "$T/assets" --sans-r $F/NotoSansCJK-Regular.ttc --sans-b $F/NotoSansCJK-Bold.ttc --serif $F/NotoSerifCJK-Regular.ttc
+            python yebijun-v3/tool/seal.py "$REQ" "$L" "$O/lecture.mp4" "$T/sealed/$L.v3.sealed.bin"
+            echo "$L $(ffprobe -v error -show_entries format=duration,size -of csv=p=0 "$O/lecture.mp4")"; rm -rf "$O" "$I"
+          done
+      - name: Keep the sealed videos for the private delivery job
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: yebijun-mc-${{ matrix.n }}
+          path: ${{ runner.temp }}/sealed/*.v3.sealed.bin
+          retention-days: 7
+          if-no-files-found: error
+          compression-level: 0
