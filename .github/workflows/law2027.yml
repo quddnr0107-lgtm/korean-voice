@@ -12,7 +12,7 @@ jobs:
     if: github.repository == 'quddnr0107-lgtm/korean-voice' && github.event.repository.private == false
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    outputs: { matrix: '${{ steps.q.outputs.matrix }}' }
+    outputs: { matrix: '${{ steps.q.outputs.matrix }}', runs: '${{ steps.q.outputs.runs }}' }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with: { persist-credentials: false }
@@ -20,11 +20,14 @@ jobs:
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json,os,re
-          g=sorted(os.listdir('law2027/go'))[-1]; assert re.fullmatch('[0-9]{3}',g); k=int(open('law2027/go/'+g).read()); assert 1<=k<=20
+          g=sorted(os.listdir('law2027/go'))[-1]; assert re.fullmatch('[0-9]{3}',g); w=open('law2027/go/'+g).read().split()
+          if w[0]=='collect': assert all(re.fullmatch('[0-9]{8,14}',x) for x in w[1:]); print('runs='+' '.join(w[1:])); raise SystemExit
+          k=int(w[0]); assert 1<=k<=20
           print('matrix='+json.dumps({'include':[{'n':i} for i in range(k)]}))
           PY
   synth:
     needs: plan
+    if: needs.plan.outputs.matrix != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 240
     permissions: { contents: read }
@@ -150,3 +153,15 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { pattern: 'out-*', path: boxes, merge-multiple: true }
       - run: gh release create "$TAG" boxes/*.box --repo "$GITHUB_REPOSITORY" --prerelease --latest=false --target "$GITHUB_SHA" --title "봉인된 녹음 조각(재난안전법 개정분)" --notes "주인만 풀 수 있는 봉인본. 평문 없음."
+  collect-runs:
+    needs: plan
+    if: needs.plan.outputs.runs != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions: { contents: write, actions: read }
+    env: { GH_TOKEN: '${{ github.token }}', TAG: 'law2027-sealed-${{ github.run_id }}' }
+    steps:
+      - run: |
+          set -eu
+          mkdir boxes; for r in ${{ needs.plan.outputs.runs }}; do gh run download "$r" --repo "$GITHUB_REPOSITORY" -p 'out-*' -D "d$r"; for f in d$r/*/*.box; do mv "$f" "boxes/$r-$(basename "$f")"; done; done; ls boxes | wc -l
+          gh release create "$TAG" boxes/*.box --repo "$GITHUB_REPOSITORY" --prerelease --latest=false --target "$GITHUB_SHA" --title "봉인된 녹음 조각(재난안전법 개정분)" --notes "주인만 풀 수 있는 봉인본. 평문 없음."
