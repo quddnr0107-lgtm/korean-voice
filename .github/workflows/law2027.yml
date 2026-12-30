@@ -1,0 +1,140 @@
+name: Park Sojeong new sentences for revised law lectures (sealed)
+# 재난안전법 개정분 강의에 새로 들어가는 문장만 녹음한다. 원고는 이 저장소에 없다: 기계마다 한 번 쓰는 열쇠를 만들고, 그 열쇠로 봉한 문장만 받는다.
+# 결과도 주인 열쇠로 봉해서만 낸다. 로그에는 번호와 숫자만 찍는다. 시작: law2027/go/NNN 추가(내용 = 기계 수 1~20).
+on:
+  push:
+    branches: [production/park-bisang-law2027-20261230]
+    paths: ['law2027/go/**']
+permissions:
+  contents: read
+jobs:
+  plan:
+    if: github.repository == 'quddnr0107-lgtm/korean-voice' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs: { matrix: '${{ steps.q.outputs.matrix }}' }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: { persist-credentials: false }
+      - id: q
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json,os,re
+          g=sorted(os.listdir('law2027/go'))[-1]; assert re.fullmatch('[0-9]{3}',g); k=int(open('law2027/go/'+g).read()); assert 1<=k<=20
+          print('matrix='+json.dumps({'include':[{'n':i} for i in range(k)]}))
+          PY
+  synth:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    permissions: { contents: read }
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 9729621e16e72a0f2b5d294901427c090fad5168
+          path: frozen
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Install pinned public runtime
+        timeout-minutes: 25
+        run: bash frozen/bora-production/setup_runtime.sh
+      - name: Download and hash-check only the pinned public model
+        timeout-minutes: 15
+        env:
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          DO_NOT_TRACK: '1'
+        run: |
+          export PYTHONPATH="$GITHUB_WORKSPACE/frozen/bora-production/park_sojeong_voice"
+          python - <<'PY'
+          import os, time
+          from pathlib import Path
+          from huggingface_hub import snapshot_download
+          import synthesize_park_sojeong as s
+          p=s.load_profile()['model']
+          path=Path(os.environ['RUNNER_TEMP'])/'park-model'
+          waits=(45,120,240)
+          deadline=time.monotonic()+780
+          for retry in range(len(waits)+1):
+              try:
+                  snapshot_download(repo_id=p['repository'],revision=p['revision'],
+                                    allow_patterns=list(p['files']),local_dir=path,max_workers=2)
+                  break
+              except Exception as exc:
+                  cause=exc
+                  response=None
+                  while cause is not None:
+                      candidate=getattr(cause,'response',None)
+                      if getattr(candidate,'status_code',None)==429:
+                          response=candidate
+                          break
+                      cause=cause.__cause__ or cause.__context__
+                  if response is None or retry==len(waits):
+                      raise
+                  from email.utils import parsedate_to_datetime
+                  header=response.headers.get('Retry-After')
+                  delay=0
+                  if header:
+                      try:
+                          delay=int(header)
+                      except ValueError:
+                          delay=max(0,int(parsedate_to_datetime(header).timestamp()-time.time())+1)
+                  delay=max(waits[retry],delay)
+                  if time.monotonic()+delay>=deadline:
+                      raise
+                  print(f'Upstream asked to wait; backing off {delay}s before bounded retry.')
+                  time.sleep(delay)
+          s.verify_model(path)
+          print('All pinned model file digests passed.')
+          PY
+      - name: Speech recognizer for the self-check (public model)
+        run: |
+          set -eu
+          python -m venv "$RUNNER_TEMP/asr" && "$RUNNER_TEMP/asr/bin/pip" install -q sherpa-onnx soundfile rapidfuzz numpy
+          cd "$RUNNER_TEMP" && N=sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17
+          curl -sSfL --retry 5 -o m.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$N.tar.bz2 && tar xjf m.tar.bz2 && mv $N asrmodel && rm m.tar.bz2
+      - name: One-time key for this machine (only the public half leaves)
+        run: python law2027/box.py keygen "$RUNNER_TEMP/k" && mkdir -p "$RUNNER_TEMP/s"
+      - uses: actions/upload-artifact@v4
+        with: { name: 'pub-${{ matrix.n }}', path: '${{ runner.temp }}/k/pub', retention-days: 1 }
+      - name: Wait for the sealed sentences
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          set -eu
+          umask 077
+          for i in $(seq 1 120); do
+            if gh api -H 'Accept: application/vnd.github.raw' "repos/$GITHUB_REPOSITORY/contents/${{ github.run_id }}/${{ matrix.n }}.box?ref=boxes/law2027-20261230" > "$RUNNER_TEMP/s/in.box" 2>/dev/null; then break; fi; sleep 10
+          done
+          python law2027/box.py open "$RUNNER_TEMP/k" "$RUNNER_TEMP/s/in.box" "$RUNNER_TEMP/s/items.json"; rm -rf "$RUNNER_TEMP/k"
+          python -c "import json,os;print(len(json.load(open(os.environ['RUNNER_TEMP']+'/s/items.json'))),'sentences')"
+      - name: Re-render the listed sentences with other seeds (network-free namespace)
+        run: |
+          set -eu
+          umask 077
+          export PYTHONPATH="$GITHUB_WORKSPACE/frozen/bora-production/park_sojeong_voice"
+          export HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 DO_NOT_TRACK=1 ORT_DISABLE_TELEMETRY=1
+          status=0
+          sudo --preserve-env=PYTHONPATH,HF_HUB_DISABLE_TELEMETRY,HF_HUB_OFFLINE,TRANSFORMERS_OFFLINE,DO_NOT_TRACK,ORT_DISABLE_TELEMETRY -- \
+            unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python)" law2027/synth_fix.py --host-netns "$(readlink /proc/self/ns/net)" --uid "$(id -u)" \
+            --items "$RUNNER_TEMP/s/items.json" --model "$RUNNER_TEMP/park-model" --out "$RUNNER_TEMP/s/out" > "$RUNNER_TEMP/s/log" 2>&1 || status=$?
+          grep -E '^n[0-9]{3} \[\[[0-9., \[A-Za-z]*\]\]$' "$RUNNER_TEMP/s/log" || true
+          if [ "$status" -ne 0 ]; then grep -oE '^[A-Za-z]*(Error|Exit)[A-Za-z]*' "$RUNNER_TEMP/s/log" | tail -1 || true; echo 'Isolated repair failed.'; exit 1; fi
+      - name: Choose by recognition and seal for the owner
+        run: |
+          set -eu
+          umask 077
+          "$RUNNER_TEMP/asr/bin/python" law2027/pick.py "$RUNNER_TEMP/s/items.json" "$RUNNER_TEMP/s/out" "$RUNNER_TEMP/asrmodel" "$RUNNER_TEMP/s/o.tar"
+          mkdir "$RUNNER_TEMP/box" && python law2027/box.py seal law2027/receiver.hex "$RUNNER_TEMP/s/o.tar" "$RUNNER_TEMP/box/${{ matrix.n }}.box"
+      - uses: actions/upload-artifact@v4
+        with: { name: 'out-${{ matrix.n }}', path: '${{ runner.temp }}/box', retention-days: 3 }
+      - name: Remove temporary files
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/s"
