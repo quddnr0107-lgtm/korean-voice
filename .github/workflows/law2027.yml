@@ -102,9 +102,10 @@ jobs:
           cd "$RUNNER_TEMP" && N=sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17
           curl -sSfL --retry 5 -o m.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$N.tar.bz2 && tar xjf m.tar.bz2 && mv $N asrmodel && rm m.tar.bz2
       - name: One-time key for this machine (only the public half leaves)
-        run: python law2027/box.py keygen "$RUNNER_TEMP/k" && mkdir -p "$RUNNER_TEMP/s"
+        id: k
+        run: python law2027/box.py keygen "$RUNNER_TEMP/k" && mkdir -p "$RUNNER_TEMP/s" && echo "pub=$(cat "$RUNNER_TEMP/k/pub/pub.hex")" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
-        with: { name: 'pub-${{ matrix.n }}', path: '${{ runner.temp }}/k/pub', retention-days: 1 }
+        with: { name: 'pub-${{ matrix.n }}-${{ steps.k.outputs.pub }}', path: '${{ runner.temp }}/k/pub', retention-days: 1 }
       - name: Wait for the sealed sentences
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
@@ -138,3 +139,14 @@ jobs:
       - name: Remove temporary files
         if: always()
         run: rm -rf "$RUNNER_TEMP/s"
+  collect:
+    needs: synth
+    if: always() && needs.synth.result != 'cancelled' && needs.synth.result != 'skipped'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions: { contents: write }
+    env: { GH_TOKEN: '${{ github.token }}', TAG: 'law2027-sealed-${{ github.run_id }}' }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'out-*', path: boxes, merge-multiple: true }
+      - run: gh release create "$TAG" boxes/*.box --repo "$GITHUB_REPOSITORY" --prerelease --latest=false --target "$GITHUB_SHA" --title "봉인된 녹음 조각(재난안전법 개정분)" --notes "주인만 풀 수 있는 봉인본. 평문 없음."
