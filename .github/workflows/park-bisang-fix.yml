@@ -1,7 +1,7 @@
 name: Park Sojeong bisang voice repair (protected)
 # 비상계획관 강의 음성 고치기. 원고·음성·화면 구성표·사진은 이 저장소에 없다 — 잡이 GitHub OIDC 로 yebijun 의 비공개 창구에서 받아
 # 임시 폴더에서 쓰고 지운다. 결과도 비공개 R2 로만 간다. 로그에는 번호와 숫자만 찍는다.
-# 시작: park-bisang-fix/go/NNN 추가. 내용 = "synth" | "splice v2 all|ID,ID" | "render v2 v4 all|ID,ID" | "seal v2" | "asr src|v2 all|ID,ID"
+# 시작: park-bisang-fix/go/NNN 추가. 내용 = "synth" | "synth law"(2027 개정분 5편: splice v3 · render v3 v5 · asr v3) | "splice v2 all|ID,ID" | "render v2 v4 all|ID,ID" | "seal v2" | "asr src|v2 all|ID,ID"
 on:
   push:
     branches: [production/park-bisang-fix-20261226]
@@ -30,7 +30,7 @@ jobs:
           g=sorted(os.listdir('park-bisang-fix/go'))[-1]; assert re.fullmatch('[0-9]{3}',g)
           w=open('park-bisang-fix/go/'+g).read().split(); mode=w[0]; all_=json.load(open('park-bisang-fix/lessons.json'))
           av=vv=''
-          if mode=='synth': m=[{'n':i,'ids':''} for i in range(20)]
+          if mode=='synth': av=w[1] if len(w)>1 else ''; assert av in ('','law'); m=[{'n':i,'ids':''} for i in range(20)]
           else:
               av=w[1]; assert re.fullmatch('v[2-5]|src',av) and (av!='src' or mode=='asr')
               if mode=='asr': all_=json.load(open('park-bisang-fix/all-lessons.json'))
@@ -127,7 +127,7 @@ jobs:
           python3 - <<'PY'
           import json,os,sys
           sys.path.insert(0,'park-bisang-fix'); import window
-          it=json.loads(window.get('bisang-fix-kit-v1/synth.json')); it=sorted(it,key=lambda x:-x['chars'])[${{ matrix.n }}::20]
+          it=json.loads(window.get('bisang-fix-kit-v1/shards.json'))['items'] if '${{ needs.plan.outputs.av }}'=='law' else json.loads(window.get('bisang-fix-kit-v1/synth.json')); it=sorted(it,key=lambda x:-x['chars'])[${{ matrix.n }}::20]
           open(os.environ['RUNNER_TEMP']+'/s/items.json','w').write(json.dumps(it)); print(len(it),'sentences')
           PY
       - name: Re-render the listed sentences with other seeds (network-free namespace)
@@ -163,7 +163,7 @@ jobs:
           persist-credentials: false
       - run: for i in 1 2 3 4; do timeout 90 sudo apt-get update -qq && timeout 150 sudo apt-get install -y -qq ffmpeg python3-numpy >/dev/null && break; sleep 5; done; command -v ffmpeg >/dev/null
       - name: Splice, re-measure, store privately (numbers only in the log)
-        run: umask 077; /usr/bin/python3 park-bisang-fix/splice_fix.py "${{ needs.plan.outputs.av }}" "$RUNNER_TEMP/s" ${{ matrix.ids }}
+        run: umask 077; S=splice_fix.py; [ "${{ needs.plan.outputs.av }}" = v3 ] && S=splice_law.py; /usr/bin/python3 park-bisang-fix/$S "${{ needs.plan.outputs.av }}" "$RUNNER_TEMP/s" ${{ matrix.ids }}
       - if: always()
         run: rm -rf "$RUNNER_TEMP/s"
   render:
@@ -182,7 +182,7 @@ jobs:
           persist-credentials: false
       - run: for i in 1 2 3 4; do timeout 90 sudo apt-get update -qq && timeout 150 sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-cjk-extra ffmpeg python3-pil python3-numpy >/dev/null && break; sleep 5; done; command -v ffmpeg >/dev/null
       - name: Render and store privately
-        run: umask 077; /usr/bin/python3 park-bisang-fix/render_fix.py "${{ needs.plan.outputs.av }}" "${{ needs.plan.outputs.vv }}" "${{ matrix.ids }}" "$RUNNER_TEMP/v" /usr/share/fonts/opentype/noto
+        run: umask 077; S=render_fix.py; [ "${{ needs.plan.outputs.vv }}" = v5 ] && S=render_law.py; /usr/bin/python3 park-bisang-fix/$S "${{ needs.plan.outputs.av }}" "${{ needs.plan.outputs.vv }}" "${{ matrix.ids }}" "$RUNNER_TEMP/v" /usr/share/fonts/opentype/noto
       - if: always()
         run: rm -rf "$RUNNER_TEMP/v"
   seal-release:
