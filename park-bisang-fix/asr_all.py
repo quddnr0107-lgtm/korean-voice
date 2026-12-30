@@ -27,7 +27,7 @@ def main():
     pre, md, work = sys.argv[1], sys.argv[2], Path(sys.argv[3]); work.mkdir(parents=True, exist_ok=True); fixed = set(json.loads((Path(__file__).parent / 'lessons.json').read_text())) | set(json.loads((Path(__file__).parent / 'gy-lessons.json').read_text()))
     with ProcessPoolExecutor(4) as ex:
         for lid in sys.argv[4:]:
-            base = pre if pre.startswith(('bisang-audio-src', 'bisang-audio-v3/')) or lid in fixed else 'bisang-audio-src-20261219/'
+            base = pre if pre.startswith('bisang-audio-src') or lid in fixed else 'bisang-audio-src-20261219/'
             meta = json.loads(window.get(f'{base}{lid}.json')); (work / 'a.mp3').write_bytes(window.get(f'{base}{lid}.mp3'))
             pcm = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-i', str(work / 'a.mp3'), '-ac', '1', '-ar', '24000', '-f', 's16le', '-'], capture_output=True, check=True).stdout
             np.save(work / 'a.npy', np.frombuffer(pcm, np.int16)); T = {t['index']: t for t in meta['sentence_timing']}; rows = [(t['index'], t['start_sample'], t['end_sample']) for t in meta['sentence_timing']]
