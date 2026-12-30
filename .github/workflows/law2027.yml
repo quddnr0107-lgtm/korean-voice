@@ -112,7 +112,7 @@ jobs:
           set -eu
           umask 077
           for i in $(seq 1 120); do
-            if gh api -H 'Accept: application/vnd.github.raw' "repos/$GITHUB_REPOSITORY/contents/${{ github.run_id }}/${{ matrix.n }}.box?ref=boxes/law2027-20261230" > "$RUNNER_TEMP/s/in.box" 2>/dev/null; then break; fi; sleep 10
+            if gh api -H 'Accept: application/vnd.github.raw' "repos/$GITHUB_REPOSITORY/contents/${{ github.run_id }}/${{ matrix.n }}.box?ref=boxes/law2027-20261230" 2>/dev/null > "$RUNNER_TEMP/s/in.b64" && base64 -d "$RUNNER_TEMP/s/in.b64" > "$RUNNER_TEMP/s/in.box"; then break; fi; sleep 10
           done
           python law2027/box.py open "$RUNNER_TEMP/k" "$RUNNER_TEMP/s/in.box" "$RUNNER_TEMP/s/items.json"; rm -rf "$RUNNER_TEMP/k"
           python -c "import json,os;print(len(json.load(open(os.environ['RUNNER_TEMP']+'/s/items.json'))),'sentences')"
