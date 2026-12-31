@@ -166,7 +166,7 @@ jobs:
           set -eu
           mkdir boxes; for r in ${{ needs.plan.outputs.runs }}; do gh run download "$r" --repo "$GITHUB_REPOSITORY" -p 'out-*' -D "d$r"; for f in d$r/*/*.box; do mv "$f" "boxes/$r-$(basename "$f")"; done; done; ls boxes | wc -l
           gh release create "$TAG" boxes/*.box --repo "$GITHUB_REPOSITORY" --prerelease --latest=false --target "$GITHUB_SHA" --title "봉인된 녹음 조각(재난안전법 개정분)" --notes "주인만 풀 수 있는 봉인본. 평문 없음."
-  # 봉인본(.bin) 10개를 사이트가 읽는 릴리스에 새 이름으로만 더한다. 있던 파일은 바꾸거나 지우지 않는다(--clobber 없음).
+  # 봉인본(.bin) 8개를 사이트가 읽는 릴리스에 새 이름으로만 더한다. 있던 파일은 바꾸거나 지우지 않는다(--clobber 없음).
   publish:
     needs: plan
     if: needs.plan.outputs.publish != ''
@@ -179,6 +179,6 @@ jobs:
         with: { ref: boxes/law2027-20261230, path: b, persist-credentials: false }
       - run: |
           set -eu
-          ls b/media | grep -vE '^DS-[0-9]{3}\.(audio|timing)\.[0-9a-f]{32}\.bin$' && exit 1
-          test "$(ls b/media | wc -l)" = 10
-          gh release upload park-bisang-sealed-20261226 b/media/*.bin --repo "$GITHUB_REPOSITORY"
+          ls b/media-decree2027 | grep -vE '^DS-[0-9]{3}\.(audio|timing)\.[0-9a-f]{32}\.bin$' && exit 1
+          test "$(ls b/media-decree2027 | wc -l)" = 8
+          gh release upload park-bisang-sealed-20261226 b/media-decree2027/*.bin --repo "$GITHUB_REPOSITORY"
