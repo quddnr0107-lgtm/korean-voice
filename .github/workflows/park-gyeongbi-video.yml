@@ -151,12 +151,17 @@ jobs:
           export PYTHONPATH="$GITHUB_WORKSPACE/frozen/bora-production/park_sojeong_voice"
           export HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 DO_NOT_TRACK=1 ORT_DISABLE_TELEMETRY=1
           status=0
-          sudo --preserve-env=PYTHONPATH,HF_HUB_DISABLE_TELEMETRY,HF_HUB_OFFLINE,TRANSFORMERS_OFFLINE,DO_NOT_TRACK,ORT_DISABLE_TELEMETRY,GITHUB_RUN_ID -- \
+          export PROGRESS="$RUNNER_TEMP/park-progress.txt"
+          sudo --preserve-env=PYTHONPATH,HF_HUB_DISABLE_TELEMETRY,HF_HUB_OFFLINE,TRANSFORMERS_OFFLINE,DO_NOT_TRACK,ORT_DISABLE_TELEMETRY,GITHUB_RUN_ID,PROGRESS -- \
             unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- "$(command -v python)" park-gyeongbi/insert_sentences.py --lesson "$LESSON" \
             --host-netns "$(readlink /proc/self/ns/net)" --uid "$(id -u)" \
             --spec "$RUNNER_TEMP/spec.json" --model "$RUNNER_TEMP/park-model" --out "$RUNNER_TEMP/park-fix" > "$RUNNER_TEMP/park-private.log" 2>&1 || status=$?
           rm -rf "$RUNNER_TEMP/spec.json" "$RUNNER_TEMP/park-private.log"
+          cat "$RUNNER_TEMP/park-progress.txt" 2>/dev/null || true; rm -f "$RUNNER_TEMP/park-progress.txt"
           if [ "$status" -ne 0 ]; then echo 'Isolated insert failed before export.'; exit 1; fi
+      - name: Progress numbers (only if the render step was stopped)
+        if: failure() || cancelled()
+        run: cat "$RUNNER_TEMP/park-progress.txt" 2>/dev/null || true
       - name: Hand the new sentence to this run's draft release (not public)
         env:
           GH_TOKEN: ${{ github.token }}

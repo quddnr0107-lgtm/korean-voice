@@ -32,6 +32,10 @@ def main():
     from sentence_ranges import exact_ranges
     synth.source_ranges = exact_ranges
     # Same order as the proven single-sentence path: every plan before the model is loaded.
+    prog = os.environ.get('PROGRESS')                  # numbers only, so a slow run shows where it is
+    def note(*v):
+        if prog:
+            with open(prog, 'a') as f: print(*v, file=f)
     plans = []
     for idx, text in jobs:
         source = (text + '\n').encode('utf-8')
@@ -43,6 +47,7 @@ def main():
         synth.validate_plan(plan, source, profile); synth.require_renderable(plan)
     synth.verify_model(a.model, profile)
     model = synth.load_model(a.model, profile)
+    note('plans', len(plans), 'model loaded')
     orig_seed = torch.manual_seed
     a.out.mkdir(parents=True, exist_ok=False)
     rows = []
@@ -58,6 +63,7 @@ def main():
             finally:
                 torch.manual_seed = orig_seed
             ok, dur, sil = quality(wave, chars)
+            note('sentence', idx or 0, 'seed', seed, 'chars', chars, 'dur', dur, 'sil', sil, 'ok', ok)
             score = (not ok, sil, dur)
             if best is None or score < best[0]: best = (score, seed, wave, dur, sil, ok)
             if ok: break
