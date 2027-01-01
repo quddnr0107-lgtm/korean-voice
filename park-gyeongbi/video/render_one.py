@@ -83,19 +83,23 @@ def splice(lid, work, timing, fixdir):
     rows = {r['index']: r for r in meta['sentences'] if r['fixed'] and r['index'] not in set(timing.get('fixed_sentences', []))}  # already spliced in the stored voice
     # A new sentence goes in after sentence "after" (insert_sentences.py). Never twice: a stored voice that already has it skips it.
     inserts = {r['after']: r for r in meta.get('inserts', []) if not timing.get('inserted_sentences')}
+    # A sentence whose words changed (replace in the storyboard) swaps its audio and its caption text. Never twice.
+    done = set(timing.get('replaced_sentences', []))
+    replaces = {r['index']: r for r in meta.get('replaces', []) if r['index'] not in done}
     assert all(r['text'] not in [t['text'] for t in timing['sentence_timing']] for r in inserts.values()), 'insert already present'
     gap = timing['gap_samples']
-    squeezed, added = [], []
+    squeezed, added, replaced = [], [], []
     pieces, cursor, shift, n = [], 0, 0, 0
     for t in timing['sentence_timing']:
         a, b = t['start_sample'], t['end_sample']
         pieces.append(x[cursor:a]); cursor = b
-        r = rows.get(t['index'])
+        r = rows.get(t['index']) or replaces.get(t['index'])
         if r:
             w = np.frombuffer(subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-i', str(fixdir / r['file']), '-ac', '1', '-ar', '24000', '-f', 'f32le', '-'],
                                              capture_output=True, check=True).stdout, np.float32)
             if len(w) != r['samples']: raise SystemExit(f'{lid}: bad fix file')
             seg = w; n += 1
+            if t['index'] in replaces: t['text'] = r['text']; replaced.append(t['index'])
         else:
             seg = x[a:b]
             if t['index'] in squeeze_ix:
@@ -112,7 +116,10 @@ def splice(lid, work, timing, fixdir):
             added.append({'index': None, 'after': t['index'], 'start_sample': start, 'end_sample': start + len(w), 'text': r['text']}); n += 1
     pieces.append(x[cursor:])
     y = np.concatenate(pieces)
-    if not rows and not squeezed and not added: return 0
+    if not rows and not squeezed and not added and not replaced: return 0
+    if replaced:
+        timing['replaced_sentences'] = sorted(done | set(replaced))
+        timing['replace_seeds'] = {**timing.get('replace_seeds', {}), **{str(i): replaces[i]['seed'] for i in replaced}}
     if added:   # put the new sentences in place and number everything again; earlier lists follow their sentences
         old = timing['sentence_timing']; new, move = [], {}
         for t in old:
@@ -137,7 +144,7 @@ def splice(lid, work, timing, fixdir):
                     '-b:a', '48k', '-ar', '24000', '-ac', '1', '-write_xing', '1', str(work / 'a.mp3')], input=y.astype(np.float32).tobytes(), check=True, capture_output=True)
     for k in ('sha256', 'bytes'): timing.pop(k, None)
     timing['sha256'] = hashlib.sha256((work / 'a.mp3').read_bytes()).hexdigest(); timing['bytes'] = (work / 'a.mp3').stat().st_size
-    print(lid, 'spliced', n, 'sentences', 'squeezed', len(squeezed), 'inserted', len(added))
+    print(lid, 'spliced', n, 'sentences', 'squeezed', len(squeezed), 'inserted', len(added), 'replaced', len(replaced))
     return n + len(squeezed)
 
 def main(lid, work, fonts):
@@ -146,6 +153,7 @@ def main(lid, work, fonts):
     if status == 200: print(lid, 'already stored'); return
     sb = json.loads(call('GET', f'/kit/{lid}.json')[1].decode().replace('\u2715', '\u00d7'))  # ✕ has no glyph in Noto CJK
     sb.pop('insert', None)                              # the new sentence's text is used by insert_sentences.py, not drawn
+    sb.pop('replace', None)                             # so are the changed sentences' words
     timing = json.loads(call('GET', f'/audio/{lid}.json')[1])
     (work / 'a.mp3').write_bytes(call('GET', f'/audio/{lid}.mp3')[1])
     fixed = splice(lid, work, timing, Path(os.environ['FIX_DIR']) if os.environ.get('FIX_DIR') else None)
@@ -183,8 +191,18 @@ def prep(lid, spec_path):
     sb = json.loads(call('GET', f'/kit/{lid}.json')[1])
     timing = json.loads(call('GET', f'/audio/{lid}.json')[1])
     ins = sb.get('insert')
-    if not ins: raise SystemExit(f'{lid}: storyboard has no new sentence')
     n = len(timing['sentence_timing'])
+    rp = sb.get('replace')
+    if rp and not ins:   # changed words for existing sentences: same count, and each stored sentence must still be the old one
+        texts = {t['index']: t['text'] for t in timing['sentence_timing']}
+        if sb['states'][-1]['to'] != n or len({r['index'] for r in rp}) != len(rp): raise SystemExit(f'{lid}: storyboard and voice disagree')
+        for r in rp:
+            if not (1 <= r['index'] <= n) or not all(k in texts[r['index']] for k in r['must']) or r['text'] == texts[r['index']]:
+                raise SystemExit(f'{lid}: sentence to replace is not the expected one')
+        Path(spec_path).write_text(json.dumps({'replace': [{'index': r['index'], 'text': r['text']} for r in rp], 'n': n,
+                                               'plan_sha256': timing['plan_sha256']}, ensure_ascii=False), encoding='utf-8')
+        print(lid, 'replace', len(rp), 'of', n); return
+    if not ins: raise SystemExit(f'{lid}: storyboard has no new sentence')
     if not (1 <= ins['after'] < n) or sb['states'][-1]['to'] != n + 1: raise SystemExit(f'{lid}: storyboard and voice disagree')
     Path(spec_path).write_text(json.dumps({'after': ins['after'], 'text': ins['text'], 'n': n, 'plan_sha256': timing['plan_sha256']}, ensure_ascii=False), encoding='utf-8')
     print(lid, 'insert after', ins['after'], 'of', n)
