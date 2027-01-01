@@ -31,16 +31,22 @@ def main():
     gyeongbi_ids.patch(synth)
     from sentence_ranges import exact_ranges
     synth.source_ranges = exact_ranges
-    profile = synth.load_profile(); synth.verify_model(a.model, profile)
-    model = synth.load_model(a.model, profile)
-    orig_seed = torch.manual_seed
-    a.out.mkdir(parents=True, exist_ok=False)
-    rows = []
+    # Same order as the proven single-sentence path: every plan before the model is loaded.
+    plans = []
     for idx, text in jobs:
         source = (text + '\n').encode('utf-8')
         plan = synth.make_plan(source, a.lesson)
         require(len(plan['chunks']) == 1)
+        plans.append((idx, text, source, plan))
+    profile = synth.load_profile()
+    for idx, text, source, plan in plans:
         synth.validate_plan(plan, source, profile); synth.require_renderable(plan)
+    synth.verify_model(a.model, profile)
+    model = synth.load_model(a.model, profile)
+    orig_seed = torch.manual_seed
+    a.out.mkdir(parents=True, exist_ok=False)
+    rows = []
+    for idx, text, source, plan in plans:
         spoken = plan['chunks'][0]['spoken_text']; chars = len(spoken.replace(' ', ''))
         best = None
         for seed in SEEDS:
